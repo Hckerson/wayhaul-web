@@ -13,9 +13,17 @@ import { payInvoices } from "@/lib/mocks/invoice-pay";
 import { findInvoice, invoiceRemittance, listPaymentMethods } from "@/lib/mocks/invoices";
 import { acceptInvitation, checkInvitation, recordLocationConsent } from "@/lib/mocks/team";
 import { DRIVER_HANDLERS } from "@/lib/mocks/driver-routes";
+import { CARRIER_DASHBOARD_HANDLERS } from "@/lib/mocks/carrier-dashboard-routes";
 import { FLEET_HANDLERS } from "@/lib/mocks/fleet-routes";
+import { TENDER_HANDLERS } from "@/lib/mocks/tender-routes";
+import { QUOTE_REQUEST_HANDLERS } from "@/lib/mocks/quote-request-routes";
+import { INVOICE_HANDLERS } from "@/lib/mocks/invoice-routes";
+import { MESSAGING_HANDLERS } from "@/lib/mocks/messaging-routes";
 import { LOAD_BOARD_HANDLERS } from "@/lib/mocks/load-board-routes";
+import { DASHBOARD_HANDLERS } from "@/lib/mocks/dashboard-routes";
 import { POSTING_HANDLERS } from "@/lib/mocks/posting-routes";
+import { BID_HANDLERS } from "@/lib/mocks/bid-routes";
+import { SAVED_HANDLERS } from "@/lib/mocks/saved-routes";
 import { inviteDriver } from "@/lib/mocks/team-invite";
 import { FREIGHT_HANDLERS } from "@/lib/mocks/freight-routes";
 import { pathOf, resolveRoute } from "@/lib/mocks/match-route";
@@ -56,8 +64,16 @@ const HANDLERS: Record<string, MockHandler> = {
     ...FREIGHT_HANDLERS,
     ...DRIVER_HANDLERS,
     ...FLEET_HANDLERS,
+    ...QUOTE_REQUEST_HANDLERS,
+    ...INVOICE_HANDLERS,
+    ...MESSAGING_HANDLERS,
+    ...CARRIER_DASHBOARD_HANDLERS,
+    ...TENDER_HANDLERS,
     ...LOAD_BOARD_HANDLERS,
+    ...DASHBOARD_HANDLERS,
     ...POSTING_HANDLERS,
+    ...BID_HANDLERS,
+    ...SAVED_HANDLERS,
 };
 
 const randomLatency = () => MOCK_LATENCY_MS.min + Math.random() * (MOCK_LATENCY_MS.max - MOCK_LATENCY_MS.min);

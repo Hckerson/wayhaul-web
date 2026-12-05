@@ -4,9 +4,9 @@ import type { RoleKey } from "@/lib/types";
 
 const HOMES = [
     { roles: ROLE_GROUPS.internal, home: null },
-    { roles: ROLE_GROUPS.carrier, home: appRoutes.dispatchBoard() },
+    { roles: ROLE_GROUPS.carrier, home: appRoutes.carrierHome() },
     { roles: ROLE_GROUPS.driver, home: appRoutes.driverHome() },
-    { roles: ROLE_GROUPS.shipper, home: appRoutes.shipments() },
+    { roles: ROLE_GROUPS.shipper, home: appRoutes.shipperHome() },
 ] as const;
 
 export const roleHome = (roles: readonly RoleKey[]) => HOMES.find((entry) => hasAnyRole(roles, entry.roles))?.home ?? null;

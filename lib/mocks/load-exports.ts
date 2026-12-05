@@ -3,12 +3,14 @@ import { HTTP_STATUS, TIME_MS } from "@/lib/constants";
 import type { ExportJobDto, LoadExportFiltersDto } from "@/lib/contract/schemas";
 import { MOCK_EXPORTS } from "@/lib/data/mocks/exports";
 import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
+import { MOCK_SETTLEMENTS } from "@/lib/data/mocks/settlements";
 import { MOCK_ORGANISATIONS } from "@/lib/data/mocks/team";
 import { FREIGHT_MESSAGES, visibleLoad, withCaller, type MockCaller } from "@/lib/mocks/freight-access";
 import { freightStore } from "@/lib/mocks/freight-store";
 import { fail, ok } from "@/lib/mocks/http";
 import { EXPORT_RULES } from "@/lib/loads/shipments";
 import { deliveryOf, findLoads, pickupOf } from "@/lib/mocks/load-query";
+import { remittanceCsv } from "@/lib/mocks/settlement-views";
 import type { MockExport, MockLoad } from "@/lib/types";
 import { csvLine } from "@/lib/utils/csv";
 import { fillTemplate } from "@/lib/utils/fill-template";
@@ -20,7 +22,7 @@ const iso = (moment: number) => new Date(moment).toISOString();
 const durationOf = (job: MockExport) => (job.loadIds.length > EXPORT_RULES.instantRows ? MOCK_EXPORTS.jobMs : MOCK_EXPORTS.quickMs);
 const readyAt = (job: MockExport) => job.createdAt + durationOf(job);
 const expiresAt = (job: MockExport) => readyAt(job) + MOCK_EXPORTS.ttlHours * TIME_MS.hour;
-const fileNameOf = (job: MockExport) => fillTemplate(MOCK_EXPORTS.fileName, { date: iso(job.createdAt).slice(0, 10) });
+const fileNameOf = (job: MockExport) => fillTemplate(job.dataset === "remittances" ? MOCK_SETTLEMENTS.remittanceFileName : MOCK_EXPORTS.fileName, { date: iso(job.createdAt).slice(0, 10) });
 
 const statusOf = (job: MockExport, now: number): ExportJobDto["status"] => {
     if (now >= expiresAt(job)) return "expired";
@@ -41,6 +43,7 @@ const rowOf = (load: MockLoad) =>
     ]);
 
 const csvOf = (job: MockExport) => {
+    if (job.dataset === "remittances") return remittanceCsv(job.loadIds);
     const loads = freightStore().loads;
     const rows = job.loadIds.flatMap((id) => {
         const load = loads.get(id);
@@ -54,7 +57,7 @@ const viewOf = (job: MockExport, now: number): ExportJobDto => {
     const done = status === "ready" || status === "expired";
     return {
         id: job.id,
-        dataset: "loads",
+        dataset: job.dataset,
         format: "csv",
         status,
         rowCount: job.loadIds.length,
@@ -70,7 +73,7 @@ const viewOf = (job: MockExport, now: number): ExportJobDto => {
 export const settleExports = (now = new Date().getTime()) => {
     const notifications = freightStore().notifications;
     for (const job of jobs().values()) {
-        if (job.notified || job.loadIds.length <= EXPORT_RULES.instantRows || statusOf(job, now) !== "ready") continue;
+        if (job.notified || job.dataset !== "loads" || job.loadIds.length <= EXPORT_RULES.instantRows || statusOf(job, now) !== "ready") continue;
         job.notified = true;
         const id = nanoid();
         notifications.set(id, { id, userId: job.userId, event: "exportReady", loadId: null, exportId: job.id, createdAt: iso(readyAt(job)), readAt: null });
@@ -82,22 +85,24 @@ const filteredIds = (caller: MockCaller, filters: LoadExportFiltersDto | undefin
     return query.success ? findLoads(caller, query.data, now).map((load) => load.id) : null;
 };
 
+export const queueExport = (path: string, caller: MockCaller, dataset: MockExport["dataset"], loadIds: readonly string[], now: number) => {
+    const running = [...jobs().values()].filter((job) => job.organisation === caller.organisation && now < readyAt(job)).length;
+    if (running >= MOCK_EXPORTS.concurrent) {
+        return fail(HTTP_STATUS.tooManyRequests, MOCK_EXPORTS.messages.busy, path, { "Retry-After": String(MOCK_EXPORTS.retryAfterSeconds) });
+    }
+    const job: MockExport = { id: `exp_${nanoid()}`, dataset, userId: caller.user.id, organisation: caller.organisation, loadIds, createdAt: now, notified: false };
+    jobs().set(job.id, job);
+    return ok(HTTP_STATUS.ok, viewOf(job, now));
+};
+
 export const createExport = withCaller(({ path, body }, _params, caller) => {
     const input = exportRequestSchema.safeParse(body);
     if (!input.success) return fail(HTTP_STATUS.badRequest, FREIGHT_MESSAGES.invalid, path);
 
     const now = new Date().getTime();
-    const running = [...jobs().values()].filter((job) => job.organisation === caller.organisation && now < readyAt(job)).length;
-    if (running >= MOCK_EXPORTS.concurrent) {
-        return fail(HTTP_STATUS.tooManyRequests, MOCK_EXPORTS.messages.busy, path, { "Retry-After": String(MOCK_EXPORTS.retryAfterSeconds) });
-    }
-
     const loadIds = input.data.loadIds ? input.data.loadIds.filter((id) => visibleLoad(caller, id)) : filteredIds(caller, input.data.filters, now);
     if (!loadIds) return fail(HTTP_STATUS.badRequest, FREIGHT_MESSAGES.invalid, path);
-
-    const job: MockExport = { id: `exp_${nanoid()}`, userId: caller.user.id, organisation: caller.organisation, loadIds, createdAt: now, notified: false };
-    jobs().set(job.id, job);
-    return ok(HTTP_STATUS.ok, viewOf(job, now));
+    return queueExport(path, caller, "loads", loadIds, now);
 });
 
 const ownJob = (exportId: string, userId: string) => {

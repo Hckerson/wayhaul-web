@@ -2,6 +2,7 @@ import type {
     ChargeDto,
     DocumentDto,
     EtaDto,
+    ExportJobDto,
     FacilityPlaceDto,
     LoadEventDto,
     NotificationDto,
@@ -119,6 +120,7 @@ export interface MockNotification extends NotificationDto {
 
 export interface MockExport {
     id: string;
+    dataset: ExportJobDto["dataset"];
     userId: string;
     organisation: string | null;
     loadIds: readonly string[];

@@ -11,17 +11,19 @@ interface Props {
     money: ReactNode;
     documents: ReactNode;
     timeline: ReactNode;
+    conversation?: ReactNode;
 }
 
 const SLOT = "flex flex-col gap-4 empty:hidden";
 const COLUMN = "contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4";
 
-export default function LoadSections({ actions, coverage, assignment, tracking, share, stops, money, documents, timeline }: Props) {
+export default function LoadSections({ actions, coverage, assignment, tracking, share, stops, money, documents, timeline, conversation }: Props) {
     return (
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
             <div className={COLUMN}>
                 <div className={clsx(SLOT, "order-3")}>{tracking}</div>
                 <div className={clsx(SLOT, "order-8")}>{timeline}</div>
+                <div className={clsx(SLOT, "order-9")}>{conversation}</div>
             </div>
             <div className={COLUMN}>
                 <div className={clsx(SLOT, "order-1")}>{actions}</div>

@@ -23,3 +23,18 @@ export const dueText = (invoice: InvoiceDto, now: number | null) => {
     if (days === 0) return fillTemplate(INVOICE_COPY.due.today, { date });
     return days > 0 ? fillTemplate(INVOICE_COPY.due.left, { date, days: String(days) }) : fillTemplate(INVOICE_COPY.due.overdue, { date, days: String(-days) });
 };
+
+const { payment } = INVOICE_COPY;
+
+export const methodOptions = (methods: readonly PaymentMethodDto[]) =>
+    methods.map((option) => ({
+        value: option.id,
+        label: methodName(option),
+        detail: [payment.types[option.type], option.isDefault ? payment.default : null, option.status === "failed" ? payment.failed : null, option.status === "pendingVerification" ? payment.pending : null]
+            .filter(Boolean)
+            .join(" · "),
+        disabledReason: option.status === "pendingVerification" ? payment.verifyFirst : undefined,
+    }));
+
+export const defaultMethod = (methods: readonly PaymentMethodDto[]) =>
+    methods.find((method) => method.isDefault && method.status !== "pendingVerification") ?? methods.find((method) => method.status === "verified");

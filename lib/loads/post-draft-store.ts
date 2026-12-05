@@ -17,7 +17,7 @@ const parse = (raw: string | null): StoredDraft => {
     if (!raw) return NONE;
     try {
         const draft = storedDraftSchema.parse(JSON.parse(raw));
-        return Date.now() - draft.savedAt > POSTING.draftDays * TIME_MS.day ? NONE : { kind: "found", draft };
+        return new Date().getTime() - draft.savedAt > POSTING.draftDays * TIME_MS.day ? NONE : { kind: "found", draft };
     } catch {
         return CORRUPT;
     }
@@ -42,7 +42,7 @@ export const postDraftStore = {
     },
     server: (): StoredDraft => NONE,
     save: (userId: string, draft: PostDraft) => {
-        storage.setItem(keyOf(userId), JSON.stringify({ ...draft, savedAt: Date.now() }));
+        storage.setItem(keyOf(userId), JSON.stringify({ ...draft, savedAt: new Date().getTime() }));
     },
     clear: (userId: string) => {
         storage.removeItem(keyOf(userId));

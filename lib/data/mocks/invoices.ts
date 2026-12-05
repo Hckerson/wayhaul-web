@@ -7,6 +7,8 @@ export const MOCK_INVOICING = {
     paidAfterDays: 18,
     seededPayer: "Mara Lindqvist",
     seededMethod: "pm_ach_ops",
+    creditLimitCents: 25_000_000,
+    cardChargeLimitCents: 100_000,
     contested: "HL-LDHKZFWC",
     contestedMinutesAgo: 3,
     documentNames: { pod: "POD {load}.pdf", rateConfirmation: "Rate confirmation {load}.pdf", lumperReceipt: "Lumper receipt {load}.pdf" },
@@ -27,6 +29,8 @@ export const MOCK_INVOICING = {
         verification: "This bank account isn't verified yet.",
     },
 };
+
+export const MOCK_INVOICE_DISPUTES: Partial<Record<string, number>> = { "HL-8DS6WJ4L": 9_000 };
 
 export const MOCK_INVOICE_ACCESSORIALS: Partial<Record<string, { amountCents: number; description: string }>> = {
     "HL-WC33HXDU": { amountCents: 18_500, description: "Lumper at delivery" },

@@ -23,7 +23,7 @@ export default function LoadBoardEmpty({ query, onChange }: Props) {
     const count = activeFilters(query);
 
     return (
-        <div className="border-border flex flex-col gap-3 border-y py-8">
+        <div className="border-border flex flex-col gap-3 border-y py-6">
             <p className="text-text text-lg">{copy.title}</p>
             {count > 0 ? <p className="text-text-secondary text-xs">{pluralize(count, copy.filters)}</p> : null}
             <div className="flex flex-wrap gap-2">

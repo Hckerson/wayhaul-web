@@ -1,6 +1,6 @@
 # Artifact Index — Haulr Design OS
 
-`Version 1.3.13` · `2026-11-21` · Start: [START_HERE](./START_HERE.md) · Master index: [DESIGN-OS-COMPLETE](./DESIGN-OS-COMPLETE.md)
+`Version 1.3.25` · `2026-11-30` · Start: [START_HERE](./START_HERE.md) · Master index: [DESIGN-OS-COMPLETE](./DESIGN-OS-COMPLETE.md)
 
 A detailed guide to each phase: what it is, who needs it, when to open it, what it contains and how it feeds the phases after it.
 
@@ -175,18 +175,18 @@ The [IMPLEMENTATION_PROMPT](./IMPLEMENTATION_PROMPT.md) packages all three, plus
 
 ## Build Status Roll-up
 
-A view over [Phase 8 §9](./phase-8-implementation-roadmap.md#9-per-feature-build-status) as of 2026-11-21. It summarises statuses and never substitutes for the phases: a feature missing here still exists if its phase defines it (Critical Rules › Scope Preservation).
+A view over [Phase 8 §9](./phase-8-implementation-roadmap.md#9-per-feature-build-status) as of 2026-11-30. It summarises statuses and never substitutes for the phases: a feature missing here still exists if its phase defines it (Critical Rules › Scope Preservation).
 
 | Artifact type | Total | Specified | Scheduled | In progress | Built | Verified | Deferred |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Flows (XF, XD, XS) | 43 | 31 | 1 | 11 | 0 | 0 | 0 |
-| Pages | 66 | 40 | 1 | 25 | 0 | 0 | 0 |
-| Sections | 238 | 150 | 7 | 81 | 0 | 0 | 0 |
-| Interaction contracts | 68 | 14 | 4 | 50 | 0 | 0 | 0 |
+| Flows (XF, XD, XS) | 43 | 26 | 0 | 17 | 0 | 0 | 0 |
+| Pages | 66 | 29 | 0 | 37 | 0 | 0 | 0 |
+| Sections | 238 | 111 | 0 | 127 | 0 | 0 | 0 |
+| Interaction contracts | 68 | 9 | 0 | 59 | 0 | 0 | 0 |
 
-**In progress items:** XF-02, XF-05, XF-06, XF-07, XF-09, XF-10, XF-14, XF-17, XS-01, XS-07, XS-10; PG-01, PG-02, PG-05, PG-06, PG-07, PG-08, PG-09, PG-10, PG-11, PG-12, PG-13, PG-14, PG-15, PG-20, PG-26, PG-31, PG-33, PG-34, PG-39, PG-40, PG-53, PG-54, PG-55, PG-56, PG-65; SC-01.1 … SC-01.4, SC-02.1 … SC-02.3, SC-05.1 … SC-05.4, SC-06.1 … SC-06.3, SC-07.1 … SC-07.3, SC-08.1, SC-08.2, SC-09.1, SC-10.1, SC-10.2, SC-11.1, SC-11.2, SC-12.1, SC-13.1, SC-14.1, SC-14.2, SC-15.1, SC-15.2, SC-20.1 … SC-20.3, SC-26.1 … SC-26.3, SC-31.1 … SC-31.3, SC-33.1 … SC-33.3, SC-33.5, SC-34.1 … SC-34.4, SC-39.1 … SC-39.3, SC-39.5 … SC-39.7, SC-40.1 … SC-40.8, SC-40.10, SC-40.15, SC-53.1, SC-54.1, SC-55.1, SC-56.1 … SC-56.4, SC-65.1 … SC-65.4, SH-01, SH-02, SH-03, SH-05, SH-06, SH-14, SH-15; IC-01 … IC-12, IC-14, IC-16, IC-18 … IC-27, IC-29 … IC-32, IC-36, IC-38, IC-39, IC-41, IC-43, IC-44 … IC-46, IC-49, IC-50, IC-52 … IC-57, IC-59, IC-60, IC-61, IC-65, IC-67, IC-68. The starter supplied the sign-in page, register route and hook, session route and button primitive; the home page and the access pages followed against the mocked backend, then the lane rate estimator, accept invitation, bulk load import and stage 2 (public tracking, shipments and load details) in the workspace frame, then stages 3, 4, 6 and 7 (the dispatch board, the driver app, the load board with booking, and invoice payment). All need the remaining Haulr behaviour and Phase 9 verification.
+**In progress items:** XF-01, XF-02, XF-03, XF-04, XF-05, XF-06, XF-07, XF-09, XF-10, XF-14, XF-17, XS-01, XS-04, XS-07, XS-09, XS-10, XS-18; PG-01, PG-02, PG-05, PG-06, PG-07, PG-08, PG-09, PG-10, PG-11, PG-12, PG-13, PG-14, PG-15, PG-18, PG-19, PG-20, PG-26, PG-27, PG-28, PG-29, PG-30, PG-31, PG-33, PG-34, PG-35, PG-36, PG-37, PG-38, PG-39, PG-40, PG-41, PG-53, PG-54, PG-55, PG-56, PG-65, PG-66; SC-01.1 … SC-01.4, SC-02.1 … SC-02.3, SC-05.1 … SC-05.4, SC-06.1 … SC-06.3, SC-07.1 … SC-07.3, SC-08.1, SC-08.2, SC-09.1, SC-10.1, SC-10.2, SC-11.1, SC-11.2, SC-12.1, SC-13.1, SC-14.1, SC-14.2, SC-15.1, SC-15.2, SC-18.1 … SC-18.5, SC-19.1 … SC-19.5, SC-20.1 … SC-20.3, SC-26.1 … SC-26.3, SC-27.1 … SC-27.7, SC-28.1 … SC-28.4, SC-29.1, SC-29.2, SC-30.1 … SC-30.3, SC-31.1 … SC-31.3, SC-33.1 … SC-33.5, SC-34.1 … SC-34.4, SC-35.1, SC-35.2, SC-36.1, SC-36.2, SC-37.1, SC-37.2, SC-38.1 … SC-38.3, SC-39.1 … SC-39.3, SC-39.5 … SC-39.7, SC-40.1 … SC-40.8, SC-40.10, SC-40.11, SC-40.15, SC-41.1, SC-41.2, SC-53.1, SC-54.1, SC-55.1, SC-56.1 … SC-56.4, SC-65.1 … SC-65.4, SC-66.1 … SC-66.3, SH-01 … SH-05, SH-06, SH-07, SH-08, SH-13, SH-14, SH-15; IC-01 … IC-12, IC-14 … IC-16, IC-18 … IC-28, IC-29 … IC-35, IC-36, IC-38 … IC-41, IC-43, IC-44 … IC-47, IC-49, IC-50 … IC-59, IC-60, IC-61, IC-65, IC-67, IC-68. The starter supplied the sign-in page, register route and hook, session route and button primitive; the home page and the access pages followed against the mocked backend, then the lane rate estimator, accept invitation, bulk load import and stage 2 (public tracking, shipments and load details) in the workspace frame, then stages 3 to 7 (the dispatch board, the driver app, post a load, the load board with booking, and invoice payment). All need the remaining Haulr behaviour and Phase 9 verification.
 
-**By solo stage (pages, counted in the stage where they start):** 1: 9 (system pages and access pages built) · 2: 3 (all built) · 3: 1 (built) · 4: 2 (built) · 5: 2 (PG-05 built ahead) · 6: 2 (built) · 7: 1 (built) — 20 in the slice. Of the other 46, PG-06, PG-07, PG-08, PG-09, PG-15 and PG-56 are built ahead of the order; the rest are Specified and queued after stage 7.
+**By solo stage (pages, counted in the stage where they start):** 1: 9 (system pages and access pages built) · 2: 3 (all built) · 3: 1 (built) · 4: 2 (built) · 5: 2 (built) · 6: 2 (built) · 7: 1 (built) — 20 in the slice. Of the other 46, PG-06, PG-07, PG-08, PG-09, PG-15 and PG-56 were built ahead of the order and PG-18, PG-19, PG-28, PG-29, PG-30, PG-35, PG-36, PG-37, PG-38, PG-41 and PG-66 after it; the rest are Specified and queued after stage 7.
 
 **Staffed plan, by sprint (reference):** S1: 9 · S2: 7 · S3: 8 · S4: 12 · S5: 5 · S6: 10 · S7: 10 · S8: 5 — 66 in total.
 

@@ -2,7 +2,7 @@ import { TIME_MS } from "@/lib/constants";
 import type { InvoiceDto, InvoiceLineDto, InvoicePaymentDto, InvoicePaymentResultDto } from "@/lib/contract/schemas";
 import { invoiceIdOf } from "@/lib/billing/constants";
 import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
-import { MOCK_INVOICE_ACCESSORIALS, MOCK_INVOICING, MOCK_PAYMENT_METHODS } from "@/lib/data/mocks/invoices";
+import { MOCK_INVOICE_ACCESSORIALS, MOCK_INVOICE_DISPUTES, MOCK_INVOICING, MOCK_PAYMENT_METHODS } from "@/lib/data/mocks/invoices";
 import { MOCK_ORGANISATIONS } from "@/lib/data/mocks/team";
 import { CURRENCY } from "@/lib/loads/constants";
 import { freightStore } from "@/lib/mocks/freight-store";
@@ -107,7 +107,7 @@ export const invoiceOf = (load: MockLoad): InvoiceDto => {
         id,
         number: id,
         loadId: load.id,
-        status: paid >= total ? "paid" : "open",
+        status: load.status === "Disputed" ? "disputed" : paid >= total ? "paid" : "open",
         shipper: { id: load.shipper, name: MOCK_ORGANISATIONS[load.shipper].name },
         carrier: load.carrier ? { id: load.carrier, name: MOCK_ORGANISATIONS[load.carrier].name } : null,
         lane: { origin: placeOf(load.stops[0].facility), destination: placeOf(load.stops[load.stops.length - 1].facility), deliveredAt: deliveredAt(load) },
@@ -118,7 +118,7 @@ export const invoiceOf = (load: MockLoad): InvoiceDto => {
         lines,
         totalCents: total,
         paidCents: paid,
-        disputedCents: 0,
+        disputedCents: load.status === "Disputed" ? Math.min(MOCK_INVOICE_DISPUTES[load.id] ?? 0, Math.max(0, total - paid)) : 0,
         balanceCents: Math.max(0, total - paid),
         agreedRateCents: lines.find((line) => line.kind === "linehaul")?.amountCents ?? 0,
         rateConfirmationVersion: documentOf(load, "rateConfirmation")?.version ?? null,

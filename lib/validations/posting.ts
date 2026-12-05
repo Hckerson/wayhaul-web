@@ -16,7 +16,7 @@ import { POSTING, REQUIREMENTS, typesInOrder, UN_NUMBER, windowsInOrder } from "
 
 const isNumber = (text: string) => text.trim() !== "" && Number.isFinite(Number(text));
 
-const future = (iso: string) => Date.parse(iso) > Date.now();
+const future = (iso: string) => Date.parse(iso) > new Date().getTime();
 
 const ordered = (start: string, end: string) => Date.parse(end) > Date.parse(start);
 

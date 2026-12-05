@@ -60,7 +60,7 @@ const silent = (load: MockLoad, now: number) => {
 };
 
 export const findLoads = (caller: MockCaller, filters: LoadListFilters, now: number) => {
-    const { status, equipment, q, late, origin, destination, carrier, exceptions, batch, sort } = filters;
+    const { status, equipment, q, late, origin, destination, carrier, exceptions, batch, sort, needsAssignment, shipper, driver } = filters;
     return [...freightStore().loads.values()]
         .filter(sees(caller))
         .filter((load) => !status?.length || status.includes(load.status))
@@ -73,5 +73,8 @@ export const findLoads = (caller: MockCaller, filters: LoadListFilters, now: num
         .filter((load) => !carrier || load.carrier === carrier)
         .filter((load) => exceptions !== "true" || silent(load, now))
         .filter((load) => !batch || load.importBatchId === batch)
+        .filter((load) => needsAssignment !== "true" || (load.status === "Booked" && !load.driver))
+        .filter((load) => !shipper || load.shipper === shipper)
+        .filter((load) => !driver || load.driver === driver)
         .sort(sorter(sort));
 };

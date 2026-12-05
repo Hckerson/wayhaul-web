@@ -30,7 +30,7 @@ export default function LoadBoardFields({ draft, onDraft }: Props) {
     const period = draft.from && draft.to ? { start: draft.from.slice(0, DAY), end: draft.to.slice(0, DAY) } : null;
 
     return (
-        <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div className="flex flex-col gap-2">
                 <LocationField id={`${id}-origin`} label={copy.origin} placeholder={copy.placePlaceholder} value={draft.origin ?? ""} places={copy.places} onChange={(value) => set({ origin: text(value) })} />
                 <RadiusField id={`${id}-origin-radius`} label={copy.radius} value={draft.originRadius ?? LOAD_BOARD.radius.fallback} isDisabled={!draft.origin} onChange={(miles) => set({ originRadius: miles })} />

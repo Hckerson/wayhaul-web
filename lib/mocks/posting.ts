@@ -8,6 +8,8 @@ import { freightStore } from "@/lib/mocks/freight-store";
 import { fail, ok, playScenario } from "@/lib/mocks/http";
 import { priceDraft, quoteBurst } from "@/lib/mocks/posting-quote";
 import { extrasOf, freightFields, iso, nextLoadId, ownDraft, postingDrafts, postings, stopsOf, toDraftDto } from "@/lib/mocks/posting-store";
+import { noteDraftChange, quoteRequests } from "@/lib/mocks/quote-request-store";
+import { startTender } from "@/lib/mocks/tender-progress";
 import type { MockCharge, MockLoad } from "@/lib/types";
 import { fillTemplate } from "@/lib/utils/fill-template";
 import { futureStops, loadDraftRequestSchema, loadDraftUpdateSchema, postLoadRequestSchema, quoteRequestSchema } from "@/lib/validations/posting";
@@ -24,6 +26,7 @@ const canPost = (caller: MockCaller) => Boolean(caller.organisation) && can(call
 const ownFacilities = (caller: MockCaller, stops: readonly DraftStopDto[]) => stops.every((stop) => MOCK_FACILITIES[stop.facilityId]?.organisation === caller.organisation);
 
 const draftFor = (caller: MockCaller, draftId: string) => {
+    quoteRequests();
     const load = ownDraft(caller, draftId);
     return load && can(caller.user.roles, "postLoads") ? load : null;
 };
@@ -34,6 +37,7 @@ const write = (load: MockLoad, caller: MockCaller, stops: readonly DraftStopDto[
     const kept = extrasOf(load);
     const same = before === JSON.stringify(toDraftDto(load).stops) + JSON.stringify(freight);
     postingDrafts().set(load.id, { ...kept, freight, quote: same ? kept.quote : null });
+    if (!same) noteDraftChange(load.id, caller.user.name, now);
 };
 
 export const createDraft = withCaller(({ path, body }, _params, caller) => {
@@ -135,6 +139,7 @@ export const postDraft = withCaller(({ path, body }, { draftId }, caller) => {
         updatedBy: caller.user.name,
     });
     recordEvent(load.id, caller, { type: "statusChanged", category: "status", fromStatus: "Draft", toStatus: status, note: input.data.note ?? note });
+    if (status === "Posted") startTender(load, input.data.strategy, now);
     const result = { loadId: load.id, status, approvers: quote.approval.approvers, decideBy: quote.approval.required ? quote.validUntil : null };
     postings().set(input.data.idempotencyKey, result);
     return ok(HTTP_STATUS.created, result);

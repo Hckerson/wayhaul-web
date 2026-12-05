@@ -6,6 +6,7 @@ import { freightStore } from "@/lib/mocks/freight-store";
 import { fail, ok } from "@/lib/mocks/http";
 import { findLoads } from "@/lib/mocks/load-query";
 import { toLoadDetail, toLoadSummary } from "@/lib/mocks/load-views";
+import { etaOf } from "@/lib/mocks/fleet";
 import type { ChargeDto } from "@/lib/contract/schemas";
 import type { LoadStatus, MockCharge, MockLoad } from "@/lib/types";
 import { loadListQuerySchema, queryOf, stopInstructionsSchema } from "@/lib/validations/freight";
@@ -21,16 +22,20 @@ export const listLoads = withCaller(({ path }, _params, caller) => {
     const items = found.slice(start, start + limit);
 
     return ok(HTTP_STATUS.ok, {
-        items: items.map((load) => toLoadSummary(load, now)),
+        items: items.map((load) => toLoadSummary(load, caller, now)),
         nextCursor: start + limit < found.length ? (items.at(-1)?.id ?? null) : null,
         total: found.length,
     });
 });
 
 export const countLoads = withCaller((_request, _params, caller) => {
-    const counts = new Map<LoadStatus, number>();
-    [...freightStore().loads.values()].filter(sees(caller)).forEach((load) => counts.set(load.status, (counts.get(load.status) ?? 0) + 1));
-    return ok(HTTP_STATUS.ok, [...counts].map(([status, count]) => ({ status, count })));
+    const now = new Date().getTime();
+    const counts = new Map<LoadStatus, { count: number; late: number }>();
+    [...freightStore().loads.values()].filter(sees(caller)).forEach((load) => {
+        const entry = counts.get(load.status) ?? { count: 0, late: 0 };
+        counts.set(load.status, { count: entry.count + 1, late: entry.late + (etaOf(load, now)?.late ? 1 : 0) });
+    });
+    return ok(HTTP_STATUS.ok, [...counts].map(([status, entry]) => ({ status, ...entry })));
 });
 
 export const findLoad = withCaller(({ path }, { loadId }, caller) => {

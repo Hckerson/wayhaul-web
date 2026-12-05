@@ -47,7 +47,7 @@ const settlePod = (load: MockLoad, caller: MockCaller, now: number) => {
     return pod;
 };
 
-const hasPod = (load: MockLoad) =>
+export const hasPod = (load: MockLoad) =>
     driverStore().pods.has(load.id) ||
     [...freightStore().documents.values()].some((document) => document.loadId === load.id && document.type === "pod" && document.scanStatus !== "rejected");
 

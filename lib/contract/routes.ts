@@ -3,11 +3,19 @@ import type { Endpoint } from "@/lib/types/api";
 import { queryString } from "@/lib/utils/query-string";
 import type {
     AcceptedDto,
+    AttachmentUploadDto,
+    AttentionPageDto,
     AuthResponseDto,
+    BidDto,
+    BidListDto,
+    BidResultDto,
     BulkTrackingLinkResultDto,
+    CarrierMatchDto,
     CheckCallResponseDto,
     DocumentDto,
+    DocumentPreviewDto,
     DownloadLinkDto,
+    DriverInvitationDto,
     DriverPodPageTicketDto,
     DriverPositionsAcceptedDto,
     DriverTripDto,
@@ -15,9 +23,12 @@ import type {
     EmailDto,
     ExportJobDto,
     FacilityOptionDto,
+    FleetDriverDto,
     FleetOptionsDto,
     FleetPlanDto,
+    FleetRosterDto,
     FleetUnavailableDto,
+    FleetVehicleDto,
     HealthResponseDto,
     ImportBatchDto,
     ImportBatchPageDto,
@@ -26,8 +37,11 @@ import type {
     ImportUploadTicketDto,
     InvitationDto,
     InvitationSentDto,
+    InvoiceBatchResultDto,
     InvoiceDto,
+    InvoiceListPageDto,
     InvoicePaymentResultDto,
+    LaneEvidenceDto,
     LoadBoardPageDto,
     LoadBookedDto,
     LoadBookingDto,
@@ -40,23 +54,50 @@ import type {
     LoadPageDto,
     LoadPositionsDto,
     LoadQuoteDto,
+    LoadWatchDto,
     LocationConsentReceiptDto,
     MapPositionDto,
+    MessageAttachmentDto,
+    MessageDto,
+    MessagePageDto,
+    MetricSetDto,
     MfaStatusDto,
+    MyBidDto,
     NetworkStatsDto,
     NotificationPageDto,
+    OnboardingDto,
     OrganisationStandingDto,
     PasswordResetDto,
+    PayablesDto,
     PaymentMethodDto,
     PeriodSeriesResponseDto,
     PeriodTotalResponseDto,
     PlaceDto,
     PostLoadResultDto,
+    PreferredCarrierDto,
+    PreferredCarrierRemovedDto,
     PublicTrackingDto,
     QuickFindDto,
+    QuickPayOutcomeDto,
+    QuickPayQuoteDto,
+    QuoteDeskItemDto,
+    QuoteDeskRequestDto,
+    QuoteRequestDto,
     RateEstimateDto,
+    RecommendationDismissalDto,
     RecommendedLoadDto,
     SavedEstimateDto,
+    SavedSearchDeletedDto,
+    SavedSearchDto,
+    SavedSearchListDto,
+    SettlementDto,
+    SettlementPageDto,
+    SettlementSummaryDto,
+    TenderProgressDto,
+    TenderRuleDeletedDto,
+    TenderRuleDto,
+    ThreadDto,
+    ThreadPageDto,
     TicketReceiptDto,
     TicketSummaryDto,
     TrackingLinkDto,
@@ -65,6 +106,7 @@ import type {
     UnreadCountDto,
     UploadTicketDto,
     UserResponseDto,
+    WatchedLoadListDto,
 } from "./schemas";
 
 export const routes = {
@@ -87,6 +129,14 @@ export const routes = {
         `/api/stats/users/total${queryString(query)}` as Endpoint<PeriodTotalResponseDto>,
     statsUsersSeries: (query: { period: "day" | "month" | "year" }) =>
         `/api/stats/users/series${queryString(query)}` as Endpoint<PeriodSeriesResponseDto>,
+    attentionList: (query: { scope: "shipper" | "carrier"; limit?: number }) =>
+        `/api/attention${queryString(query)}` as Endpoint<AttentionPageDto>,
+    settlementsSummary: () =>
+        "/api/settlements/summary" as Endpoint<SettlementSummaryDto>,
+    fleetDismissRecommendation: (loadId: string) =>
+        `/api/fleet/recommendations/${loadId}/dismiss` as Endpoint<RecommendationDismissalDto>,
+    loadBoardWatch: (loadId: string) =>
+        `/api/load-board/${loadId}/watch` as Endpoint<LoadWatchDto>,
     loadDraftsCreate: () => "/api/loads/drafts" as Endpoint<LoadDraftDto>,
     loadDraftsFindOne: (draftId: string) =>
         `/api/loads/drafts/${draftId}` as Endpoint<LoadDraftDto>,
@@ -118,6 +168,9 @@ export const routes = {
         carrier?: string;
         exceptions?: boolean;
         batch?: string;
+        needsAssignment?: boolean;
+        shipper?: string;
+        driver?: string;
     }) => `/api/loads${queryString(query)}` as Endpoint<LoadPageDto>,
     loadsCounts: () => "/api/loads/counts" as Endpoint<LoadCountDto[]>,
     loadsFindOne: (loadId: string) =>
@@ -181,6 +234,24 @@ export const routes = {
         `/api/loads/${loadId}/booking` as Endpoint<LoadBookingDto>,
     loadsBook: (loadId: string) =>
         `/api/loads/${loadId}/book` as Endpoint<LoadBookedDto>,
+    metricsGet: (query?: {
+        scope?: "shipper";
+        period?: "week" | "30d" | "quarter";
+    }) => `/api/metrics${queryString(query)}` as Endpoint<MetricSetDto>,
+    organisationsOnboarding: () =>
+        "/api/organisations/onboarding" as Endpoint<OnboardingDto>,
+    bidsList: (loadId: string) =>
+        `/api/loads/${loadId}/bids` as Endpoint<BidListDto>,
+    bidsSubmit: (loadId: string) =>
+        `/api/loads/${loadId}/bids` as Endpoint<BidDto>,
+    bidsMine: (loadId: string) =>
+        `/api/loads/${loadId}/my-bid` as Endpoint<MyBidDto>,
+    bidsRespond: (bidId: string) =>
+        `/api/bids/${bidId}/respond` as Endpoint<BidResultDto>,
+    bidsDecideApproval: (bidId: string) =>
+        `/api/bids/${bidId}/approval` as Endpoint<BidResultDto>,
+    bidsCarrierRespond: (bidId: string) =>
+        `/api/bids/${bidId}/carrier-respond` as Endpoint<BidResultDto>,
     loadsCancellation: (loadId: string) =>
         `/api/loads/${loadId}/cancellation` as Endpoint<LoadCancellationDto>,
     loadsUpdateStopInstructions: (loadId: string, stopId: string) =>
@@ -216,6 +287,10 @@ export const routes = {
         `/api/loads/${loadId}/documents` as Endpoint<UploadTicketDto>,
     documentsComplete: (documentId: string) =>
         `/api/documents/${documentId}/complete` as Endpoint<DocumentDto>,
+    documentsPreview: (documentId: string) =>
+        `/api/documents/${documentId}/preview` as Endpoint<DocumentPreviewDto>,
+    driversPreviewDocument: (loadId: string, documentId: string) =>
+        `/api/driver/trips/${loadId}/documents/${documentId}/preview` as Endpoint<DocumentPreviewDto>,
     documentsDownload: (documentId: string) =>
         `/api/documents/${documentId}/download` as Endpoint<DownloadLinkDto>,
     notificationsList: (query?: { cursor?: string; limit?: number }) =>
@@ -321,4 +396,147 @@ export const routes = {
         "/api/invoices/payments" as Endpoint<InvoicePaymentResultDto>,
     invoicesRemittance: (paymentId: string) =>
         `/api/invoice-payments/${paymentId}/remittance` as Endpoint<DownloadLinkDto>,
+    fleetVehicles: (query?: {
+        equipment?: "dry-van" | "reefer" | "flatbed";
+        kind?: "truck" | "trailer";
+    }) =>
+        `/api/fleet/vehicles${queryString(query)}` as Endpoint<
+            FleetVehicleDto[]
+        >,
+    fleetAddVehicle: () => "/api/fleet/vehicles" as Endpoint<FleetVehicleDto>,
+    fleetUpdateVehicle: (vehicleId: string) =>
+        `/api/fleet/vehicles/${vehicleId}` as Endpoint<FleetVehicleDto>,
+    fleetRetireVehicle: (vehicleId: string) =>
+        `/api/fleet/vehicles/${vehicleId}/retire` as Endpoint<FleetVehicleDto>,
+    fleetDrivers: () => "/api/fleet/drivers" as Endpoint<FleetRosterDto>,
+    fleetDeactivateDriver: (driverId: string) =>
+        `/api/fleet/drivers/${driverId}/deactivate` as Endpoint<FleetDriverDto>,
+    teamResendInvitation: (invitationId: string) =>
+        `/api/team/invitations/${invitationId}/resend` as Endpoint<DriverInvitationDto>,
+    teamRevokeInvitation: (invitationId: string) =>
+        `/api/team/invitations/${invitationId}/revoke` as Endpoint<DriverInvitationDto>,
+    loadDraftsQuoteRequests: (draftId: string) =>
+        `/api/loads/drafts/${draftId}/quote-requests` as Endpoint<
+            QuoteRequestDto[]
+        >,
+    loadDraftsRequestCustomQuote: (draftId: string) =>
+        `/api/loads/drafts/${draftId}/quote-requests` as Endpoint<QuoteRequestDto>,
+    loadDraftsWithdrawQuoteRequest: (draftId: string, requestId: string) =>
+        `/api/loads/drafts/${draftId}/quote-requests/${requestId}/withdraw` as Endpoint<QuoteRequestDto>,
+    quoteDeskQueue: (query?: {
+        status?: string;
+        equipment?: string;
+        due?: "overdue" | "today";
+    }) =>
+        `/api/ops/quote-requests${queryString(query)}` as Endpoint<
+            QuoteDeskItemDto[]
+        >,
+    quoteDeskFindOne: (requestId: string) =>
+        `/api/ops/quote-requests/${requestId}` as Endpoint<QuoteDeskRequestDto>,
+    quoteDeskEvidence: (requestId: string) =>
+        `/api/ops/quote-requests/${requestId}/evidence` as Endpoint<LaneEvidenceDto>,
+    quoteDeskClaim: (requestId: string) =>
+        `/api/ops/quote-requests/${requestId}/claim` as Endpoint<QuoteDeskRequestDto>,
+    quoteDeskRelease: (requestId: string) =>
+        `/api/ops/quote-requests/${requestId}/release` as Endpoint<QuoteDeskRequestDto>,
+    quoteDeskPrice: (requestId: string) =>
+        `/api/ops/quote-requests/${requestId}/price` as Endpoint<QuoteDeskRequestDto>,
+    quoteDeskDecline: (requestId: string) =>
+        `/api/ops/quote-requests/${requestId}/decline` as Endpoint<QuoteDeskRequestDto>,
+    invoicesFindAll: (query?: {
+        cursor?: string;
+        limit?: number;
+        status?: string;
+        due?: "overdue" | "week";
+        from?: string;
+        to?: string;
+        dateField?: "issued" | "due";
+        load?: string;
+        carrier?: string;
+        sort?: "due" | "-due" | "issued" | "-issued" | "amount" | "-amount";
+    }) => `/api/invoices${queryString(query)}` as Endpoint<InvoiceListPageDto>,
+    invoicesSummary: () => "/api/invoices/summary" as Endpoint<PayablesDto>,
+    invoicesPayBatch: () =>
+        "/api/invoices/payments/batch" as Endpoint<InvoiceBatchResultDto>,
+    settlementsFindAll: (query?: {
+        cursor?: string;
+        limit?: number;
+        status?: string;
+        eligible?: boolean;
+        from?: string;
+        to?: string;
+        dateField?: "expected" | "paid";
+        load?: string;
+        shipper?: string;
+        sort?: "expected" | "-expected" | "paid" | "-paid";
+    }) =>
+        `/api/settlements${queryString(query)}` as Endpoint<SettlementPageDto>,
+    settlementsFindOne: (settlementId: string) =>
+        `/api/settlements/${settlementId}` as Endpoint<SettlementDto>,
+    settlementsQuickPayQuote: (query: { settlementIds: string }) =>
+        `/api/settlements/quick-pay/quote${queryString(query)}` as Endpoint<QuickPayQuoteDto>,
+    settlementsRequestQuickPay: () =>
+        "/api/settlements/quick-pay" as Endpoint<QuickPayOutcomeDto>,
+    settlementsRemittances: () =>
+        "/api/settlements/remittances" as Endpoint<ExportJobDto>,
+    preferredCarriersFindAll: () =>
+        "/api/preferred-carriers" as Endpoint<PreferredCarrierDto[]>,
+    preferredCarriersAdd: () =>
+        "/api/preferred-carriers" as Endpoint<PreferredCarrierDto>,
+    preferredCarriersRemove: (carrierId: string) =>
+        `/api/preferred-carriers/${carrierId}/remove` as Endpoint<PreferredCarrierRemovedDto>,
+    carriersSearch: (query: { q: string }) =>
+        `/api/carriers/search${queryString(query)}` as Endpoint<
+            CarrierMatchDto[]
+        >,
+    tenderRulesFindAll: () => "/api/tender-rules" as Endpoint<TenderRuleDto[]>,
+    tenderRulesCreate: () => "/api/tender-rules" as Endpoint<TenderRuleDto>,
+    tenderRulesUpdate: (ruleId: string) =>
+        `/api/tender-rules/${ruleId}` as Endpoint<TenderRuleDto>,
+    tenderRulesDelete: (ruleId: string) =>
+        `/api/tender-rules/${ruleId}/delete` as Endpoint<TenderRuleDeletedDto>,
+    tendersProgress: (loadId: string) =>
+        `/api/loads/${loadId}/tenders` as Endpoint<TenderProgressDto>,
+    tendersSkip: (loadId: string) =>
+        `/api/loads/${loadId}/tenders/skip` as Endpoint<TenderProgressDto>,
+    tendersDecline: (loadId: string) =>
+        `/api/loads/${loadId}/tenders/decline` as Endpoint<TenderProgressDto>,
+    messagingThreads: (query?: {
+        unread?: boolean;
+        kind?: "load" | "ticket";
+        q?: string;
+        cursor?: string;
+        limit?: number;
+    }) => `/api/threads${queryString(query)}` as Endpoint<ThreadPageDto>,
+    messagingThread: (threadId: string) =>
+        `/api/threads/${threadId}` as Endpoint<ThreadDto>,
+    messagingMessages: (
+        threadId: string,
+        query?: { before?: string; limit?: number },
+    ) =>
+        `/api/threads/${threadId}/messages${queryString(query)}` as Endpoint<MessagePageDto>,
+    messagingSend: (threadId: string) =>
+        `/api/threads/${threadId}/messages` as Endpoint<MessageDto>,
+    messagingMarkRead: (threadId: string) =>
+        `/api/threads/${threadId}/read` as Endpoint<ThreadDto>,
+    messagingRequestAttachment: (threadId: string) =>
+        `/api/threads/${threadId}/attachments` as Endpoint<AttachmentUploadDto>,
+    messagingCompleteAttachment: (attachmentId: string) =>
+        `/api/thread-attachments/${attachmentId}/complete` as Endpoint<MessageAttachmentDto>,
+    messagingDownloadAttachment: (attachmentId: string) =>
+        `/api/thread-attachments/${attachmentId}/download` as Endpoint<DownloadLinkDto>,
+    messagingLoadThread: (loadId: string) =>
+        `/api/loads/${loadId}/thread` as Endpoint<ThreadDto>,
+    loadBoardWatched: () =>
+        "/api/load-board/watched" as Endpoint<WatchedLoadListDto>,
+    savedSearchesList: () =>
+        "/api/saved-searches" as Endpoint<SavedSearchListDto>,
+    savedSearchesCreate: () =>
+        "/api/saved-searches" as Endpoint<SavedSearchDto>,
+    savedSearchesUpdate: (searchId: string) =>
+        `/api/saved-searches/${searchId}` as Endpoint<SavedSearchDto>,
+    savedSearchesRemove: (searchId: string) =>
+        `/api/saved-searches/${searchId}` as Endpoint<SavedSearchDeletedDto>,
+    savedSearchesViewed: (searchId: string) =>
+        `/api/saved-searches/${searchId}/viewed` as Endpoint<SavedSearchDto>,
 } as const;

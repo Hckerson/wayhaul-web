@@ -10,15 +10,15 @@ import type { MockLoad, MockPaymentMethod } from "@/lib/types";
 import { payInvoicesSchema } from "@/lib/validations/billing";
 
 const { messages } = MOCK_INVOICING;
-const referenceOf = () => `PAY-${nanoid(8).toUpperCase().replace(/[^A-Z0-9]/g, "7")}`;
+export const referenceOf = () => `PAY-${nanoid(8).toUpperCase().replace(/[^A-Z0-9]/g, "7")}`;
 
-const settle = (load: MockLoad, caller: MockCaller | null, byName: string, at: number) => {
+export const settle = (load: MockLoad, caller: MockCaller | null, byName: string, at: number) => {
     if (load.status !== "Invoiced") return;
     Object.assign(load, { status: "Paid", version: load.version + 1, updatedAt: new Date(at).toISOString(), updatedBy: byName });
     if (caller) recordEvent(load.id, caller, { type: "statusChanged", category: "status", fromStatus: "Invoiced", toStatus: "Paid" });
 };
 
-const payElsewhere = (load: MockLoad, method: MockPaymentMethod) => {
+export const payElsewhere = (load: MockLoad, method: MockPaymentMethod) => {
     const at = new Date().getTime() - MOCK_INVOICING.contestedMinutesAgo * TIME_MS.minute;
     const invoice = invoiceOf(load);
     recordPayment({

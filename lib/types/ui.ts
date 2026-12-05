@@ -103,3 +103,15 @@ export interface DateControl {
     "aria-describedby"?: string;
     "aria-invalid"?: boolean;
 }
+
+export interface ReorderLabels {
+    grab: string;
+    grabbed: string;
+    moved: string;
+    dropped: string;
+    cancelled: string;
+    moveUp: string;
+    moveDown: string;
+    remove: string;
+    removeBlocked: string;
+}

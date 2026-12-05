@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import DriverContacts from "@/components/common/driver-contacts";
 import DriverLocationNotice from "@/components/common/driver-location-notice";
+import DriverMessageDispatch from "@/components/common/driver-message-dispatch";
 import DriverPod from "@/components/common/driver-pod";
 import DriverRouteMap from "@/components/common/driver-route-map";
 import DriverStopAction from "@/components/common/driver-stop-action";
@@ -23,7 +24,7 @@ interface Props {
 
 const { trip: copy } = DRIVER_COPY;
 const SLOT = "empty:hidden";
-const COLUMN = "contents lg:flex lg:min-w-0 lg:flex-col lg:gap-6";
+const COLUMN = "contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4";
 
 const plan = ({ stops }: DriverTripDto) => stops.map(({ id, facility, windowStart, windowEnd }) => `${id}:${facility.name}:${windowStart}:${windowEnd}`).join("|");
 
@@ -42,7 +43,7 @@ export default function DriverTripView({ owner, trip: served }: Props) {
     }, [served, announce]);
 
     return (
-        <div className="flex flex-col gap-5 pb-40 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-8 lg:pb-0">
+        <div className="flex flex-col gap-4 pb-40 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-4 lg:pb-0">
             <div className={COLUMN}>
                 <div className={`${SLOT} order-1`}>{trip.active ? <DriverLocationNotice state={location.state} onEnable={location.request} /> : null}</div>
                 <div className="order-2">
@@ -61,6 +62,7 @@ export default function DriverTripView({ owner, trip: served }: Props) {
                 <DriverStopAction trip={trip} action={nextAction(trip)} undoable={undoable} onRecord={(next, extra) => record(next, { ...extra, ...location.where() })} onUndo={undo} />
                 <div className="order-7">
                     <DriverContacts dispatch={trip.dispatch} />
+                    <DriverMessageDispatch loadId={trip.loadId} />
                 </div>
             </div>
         </div>

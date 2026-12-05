@@ -8,6 +8,7 @@ import BookOutcome from "@/components/common/book-outcome";
 import BookSigning from "@/components/common/book-signing";
 import BookSimilar from "@/components/common/book-similar";
 import BookTerms from "@/components/common/book-terms";
+import CarrierBid from "@/components/common/carrier-bid";
 import ButtonLink from "@/components/ui/button-link";
 import { useAnnounce } from "@/components/providers/announcer-provider";
 import { appRoutes } from "@/lib/app-routes";
@@ -15,16 +16,18 @@ import type { LoadBookedDto, LoadBookingDto } from "@/lib/contract/schemas";
 import { BOOKING_COPY } from "@/lib/data/load-board/booking";
 import { useBookLoad, useLoadBooking } from "@/lib/hooks/use-load-board";
 import { LOAD_BOARD } from "@/lib/load-board/constants";
+import type { Crumb } from "@/lib/types";
 import { errorMessage, failureFrom } from "@/lib/utils/action-result";
 import { fillTemplate } from "@/lib/utils/fill-template";
 
 interface Props {
     initial: LoadBookingDto;
+    trail: readonly Crumb[];
 }
 
 const { outcome: copy, confirmation } = BOOKING_COPY;
 
-export default function BookLoad({ initial }: Props) {
+export default function BookLoad({ initial, trail }: Props) {
     const { data: booking, refetch } = useLoadBooking(initial.loadId, initial);
     const book = useBookLoad(booking.loadId);
     const announce = useAnnounce();
@@ -67,8 +70,8 @@ export default function BookLoad({ initial }: Props) {
         );
 
     return (
-        <div className="flex flex-col gap-6">
-            <BookHero booking={booking} back={appRoutes.loadBoard()} />
+        <div className="flex flex-col gap-4">
+            <BookHero booking={booking} trail={trail} />
             <AccountStandingNotice capabilities={["book"]} />
             {booked ? <BookOutcome ref={outcome} booked={booked} /> : null}
             {taken && !booked ? (
@@ -81,11 +84,11 @@ export default function BookLoad({ initial }: Props) {
                 </div>
             ) : null}
             {!booked && !taken ? (
-                <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start lg:gap-8">
+                <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start lg:gap-4">
                     <div className="order-2 lg:order-1">
                         <BookTerms booking={booking} />
                     </div>
-                    <div className="contents lg:sticky lg:top-6 lg:order-2 lg:flex lg:flex-col lg:gap-6">
+                    <div className="contents lg:sticky lg:top-6 lg:order-2 lg:flex lg:flex-col lg:gap-4">
                         <div className="order-1">
                             <BookChecks checks={booking.checks} />
                         </div>
@@ -98,6 +101,9 @@ export default function BookLoad({ initial }: Props) {
                                 nameRejected={failure?.errorClass === "validation"}
                                 onBook={onBook}
                             />
+                        </div>
+                        <div className="order-4">
+                            <CarrierBid loadId={booking.loadId} timeZone={pickup.timeZone} />
                         </div>
                     </div>
                 </div>

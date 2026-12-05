@@ -12,6 +12,7 @@ import { fleetPlanEnvelopeSchema, recommendationsEnvelopeSchema } from "@/lib/va
 export const fleetPlanKeys = {
     all: ["fleet", "plan"] as const,
     week: (query: FleetQuery) => ["fleet", "plan", query] as const,
+    recommended: ["fleet", "recommendations"] as const,
     recommendations: (query: RecommendationQuery) => ["fleet", "recommendations", query] as const,
 };
 
@@ -32,6 +33,8 @@ export const useRecommendedLoads = (query: RecommendationQuery, enabled: boolean
         queryFn: async ({ signal }) => recommendationsEnvelopeSchema.parse(await local.get(apiRoutes.fleetRecommendations(query), { signal })).data,
         enabled,
         staleTime: REFRESH_MS.tracking,
+        refetchInterval: REFRESH_MS.recommendations,
+        refetchOnWindowFocus: true,
         ...READ_RETRY,
     });
 
