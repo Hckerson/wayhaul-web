@@ -23,7 +23,7 @@ export default function DriverTrip({ loadId }: Props) {
     const trip = withdrawn ? null : (data ?? null);
 
     return (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-4">
             <DriverTripHeader loadId={loadId} trip={trip} saved={<DriverSaved savedAt={trip ? savedAt : null} stale={stale} />} />
             {withdrawn ? (
                 <div role="alert" className="border-signal-warning flex flex-col gap-3 border-l-2 pl-3">

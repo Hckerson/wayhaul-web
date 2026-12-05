@@ -15,7 +15,7 @@ const DOCUMENT_MESSAGES = {
     notReady: "The document is still being checked",
 } as const;
 
-const SIGNATURES: Record<DocumentDto["contentType"], readonly number[]> = {
+export const SIGNATURES: Record<DocumentDto["contentType"], readonly number[]> = {
     "application/pdf": [0x25, 0x50, 0x44, 0x46],
     "image/jpeg": [0xff, 0xd8, 0xff],
     "image/png": [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
@@ -30,6 +30,8 @@ const settled = (document: MockDocument, now: number) => {
 const expiresAt = (now: number) => new Date(now + DOCUMENT_RULES.signedUrlSeconds * TIME_MS.second).toISOString();
 
 const storageUrl = (documentId: string) => `${MOCK_FREIGHT.uploadHost}/${documentId}`;
+
+const PREVIEW_QUERY = "inline=1";
 
 export const listDocuments = withCaller(({ path }, { loadId }, caller) => {
     const load = visibleLoad(caller, loadId);
@@ -93,6 +95,19 @@ export const documentLink = (found: MockDocument | null, path: string) => {
     if (document.scanStatus !== "clean") return fail(HTTP_STATUS.conflict, DOCUMENT_MESSAGES.notReady, path);
     return ok(HTTP_STATUS.ok, { url: storageUrl(document.id), expiresAt: expiresAt(now) });
 };
+
+export const documentPreview = (found: MockDocument | null, path: string) => {
+    const now = new Date().getTime();
+    const document = found ? settled(found, now) : null;
+    if (!document) return fail(HTTP_STATUS.notFound, DOCUMENT_MESSAGES.missing, path);
+    if (document.scanStatus !== "clean") return fail(HTTP_STATUS.conflict, DOCUMENT_MESSAGES.notReady, path);
+    return ok(HTTP_STATUS.ok, { url: `${storageUrl(document.id)}?${PREVIEW_QUERY}`, expiresAt: expiresAt(now), contentType: document.contentType, previewable: true });
+};
+
+export const previewDocument = withCaller(({ path }, { documentId }, caller) => {
+    const found = freightStore().documents.get(documentId);
+    return documentPreview(found && visibleLoad(caller, found.loadId) ? found : null, path);
+});
 
 export const downloadDocument = withCaller(({ path }, { documentId }, caller) => {
     const found = freightStore().documents.get(documentId);

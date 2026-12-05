@@ -25,7 +25,7 @@ export default function DriverHome() {
     const upcoming = trips.filter((trip) => trip !== current);
 
     return (
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
             <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
                 <div className="flex flex-col gap-1">
                     <h1 className="text-text text-h5">{copy.title}</h1>

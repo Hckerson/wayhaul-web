@@ -2,16 +2,16 @@
 import Button from "@/components/ui/button";
 import FilterChip from "@/components/ui/filter-chip";
 import { SHIPMENTS_COPY } from "@/lib/data/loads/shipments";
-import type { AppliedFilter, ShipmentParam } from "@/lib/types";
+import type { AppliedFilter } from "@/lib/types";
 import { fillTemplate } from "@/lib/utils/fill-template";
 
-interface Props {
-    applied: readonly AppliedFilter[];
-    onRemove: (id: ShipmentParam) => void;
+interface Props<T extends string> {
+    applied: readonly AppliedFilter<T>[];
+    onRemove: (id: T) => void;
     onClear: () => void;
 }
 
-export default function ShipmentsChips({ applied, onRemove, onClear }: Props) {
+export default function ShipmentsChips<T extends string>({ applied, onRemove, onClear }: Props<T>) {
     if (applied.length === 0) return null;
 
     return (

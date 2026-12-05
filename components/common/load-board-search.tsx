@@ -6,11 +6,8 @@ import Button from "@/components/ui/button";
 import Drawer from "@/components/ui/drawer";
 import Panel from "@/components/ui/panel";
 import { LOAD_BOARD_COPY } from "@/lib/data/load-board/copy";
-import { LOAD_COPY } from "@/lib/data/loads/copy";
-import { EQUIPMENT_TYPES } from "@/lib/enums/equipment-type";
-import { LOAD_BOARD } from "@/lib/load-board/constants";
+import { searchSummary } from "@/lib/load-board/search";
 import type { LoadBoardQuery } from "@/lib/types";
-import { fillTemplate } from "@/lib/utils/fill-template";
 
 interface Props {
     wide: boolean;
@@ -21,15 +18,6 @@ interface Props {
 }
 
 const { search: copy } = LOAD_BOARD_COPY;
-
-const summaryOf = ({ origin, originRadius, destination, equipment }: LoadBoardQuery) => {
-    const kind = EQUIPMENT_TYPES.find((known) => known === equipment);
-    return [
-        origin ? `${origin} ${fillTemplate(copy.summary.within, { miles: String(originRadius ?? LOAD_BOARD.radius.fallback) })}` : copy.summary.anywhere,
-        fillTemplate(copy.summary.to, { place: destination ?? copy.summary.anywhere }),
-        kind ? LOAD_COPY.equipment[kind] : copy.summary.any,
-    ].join(" · ");
-};
 
 export default function LoadBoardSearch({ wide, draft, onDraft, onApply, onClear }: Props) {
     const [open, setOpen] = useState(false);
@@ -51,7 +39,7 @@ export default function LoadBoardSearch({ wide, draft, onDraft, onApply, onClear
 
     return (
         <div className="border-border-dark flex items-center justify-between gap-3 border px-4 py-3">
-            <p className="text-text-secondary min-w-0 text-xs">{summaryOf(draft)}</p>
+            <p className="text-text-secondary min-w-0 text-xs">{searchSummary(draft)}</p>
             <Button tone="outline" icon={Search} onPress={() => setOpen(true)} className="min-h-11 shrink-0">
                 {copy.open}
             </Button>

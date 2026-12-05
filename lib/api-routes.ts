@@ -1,4 +1,4 @@
-import type { FleetQuery, ImportRowsParams, LaneQuery, LoadBoardQuery, LoadListParams, PageParams, RecommendationQuery, TicketStatus, TimelineParams } from "@/lib/types";
+import type { AttentionScope, FleetQuery, ImportRowsParams, InvoiceListParams, LaneQuery, LoadBoardQuery, LoadListParams, MetricPeriod, PageParams, QuoteDeskQuery, ThreadListParams, RecommendationQuery, SettlementListParams, TicketStatus, TimelineParams, VehicleQuery } from "@/lib/types";
 import { queryString } from "@/lib/utils/query-string";
 
 export const apiRoutes = {
@@ -21,8 +21,18 @@ export const apiRoutes = {
     loadFleet: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}/fleet`,
     loadBoard: (query: LoadBoardQuery) => `/api/load-board${queryString(query)}`,
     loadBooking: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}/booking`,
+    loadBids: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}/bids`,
+    watchedLoads: () => "/api/load-board/watched",
+    savedSearches: () => "/api/saved-searches",
+    myBid: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}/my-bid`,
     fleetPlan: (query?: FleetQuery) => `/api/fleet/plan${queryString(query)}`,
     fleetRecommendations: (query: RecommendationQuery) => `/api/fleet/recommendations${queryString(query)}`,
+    fleetVehicles: (query?: VehicleQuery) => `/api/fleet/vehicles${queryString(query)}`,
+    fleetDrivers: () => "/api/fleet/drivers",
+    draftQuoteRequests: (draftId: string) => `/api/loads/drafts/${encodeURIComponent(draftId)}/quote-requests`,
+    quoteQueue: (query?: QuoteDeskQuery) => `/api/ops/quote-requests${queryString(query && { ...query, status: query.status?.join(","), equipment: query.equipment?.join(",") })}`,
+    quoteRequest: (requestId: string) => `/api/ops/quote-requests/${encodeURIComponent(requestId)}`,
+    quoteEvidence: (requestId: string) => `/api/ops/quote-requests/${encodeURIComponent(requestId)}/evidence`,
     driverTrips: () => "/api/driver/trips",
     driverTrip: (loadId: string) => `/api/driver/trips/${encodeURIComponent(loadId)}`,
     driverDocument: (loadId: string, documentId: string) =>
@@ -39,6 +49,9 @@ export const apiRoutes = {
         `/api/loads/${encodeURIComponent(loadId)}/documents`,
     documentDownload: (documentId: string) =>
         `/api/documents/${encodeURIComponent(documentId)}/download`,
+    documentPreview: (documentId: string) => `/api/documents/${encodeURIComponent(documentId)}/preview`,
+    driverDocumentPreview: (loadId: string, documentId: string) =>
+        `/api/driver/trips/${encodeURIComponent(loadId)}/documents/${encodeURIComponent(documentId)}/preview`,
     mapPositions: (loadIds?: readonly string[]) => `/api/positions/latest${queryString({ loadIds: loadIds?.join(",") })}`,
     notifications: (query?: PageParams) =>
         `/api/notifications${queryString(query)}`,
@@ -50,8 +63,26 @@ export const apiRoutes = {
     importRows: (batchId: string, query?: ImportRowsParams) => `/api/imports/${encodeURIComponent(batchId)}/rows${queryString(query)}`,
     importResults: (batchId: string) => `/api/imports/${encodeURIComponent(batchId)}/results`,
     facilities: () => "/api/facilities",
+    metrics: (period: MetricPeriod) => `/api/metrics${queryString({ scope: "shipper", period })}`,
+    onboarding: () => "/api/organisations/onboarding",
     standing: () => "/api/standing",
+    attention: (scope: AttentionScope) => `/api/attention${queryString({ scope })}`,
+    settlementSummary: () => "/api/settlements/summary",
+    preferredCarriers: () => "/api/preferred-carriers",
+    carrierSearch: (q: string) => `/api/carriers/search${queryString({ q })}`,
+    tenderRules: () => "/api/tender-rules",
+    loadTenders: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}/tenders`,
+    settlements: (query?: SettlementListParams) => `/api/settlements${queryString(query)}`,
+    settlement: (settlementId: string) => `/api/settlements/${encodeURIComponent(settlementId)}`,
+    quickPayQuote: (settlementIds: readonly string[]) => `/api/settlements/quick-pay/quote${queryString({ settlementIds: settlementIds.join(",") })}`,
     invoice: (invoiceId: string) => `/api/invoices/${encodeURIComponent(invoiceId)}`,
+    invoices: (query?: InvoiceListParams) => `/api/invoices${queryString(query)}`,
+    invoiceSummary: () => "/api/invoices/summary",
+    threads: (query?: ThreadListParams) => `/api/threads${queryString(query)}`,
+    thread: (threadId: string) => `/api/threads/${encodeURIComponent(threadId)}`,
+    threadMessages: (threadId: string, query?: { before?: string }) => `/api/threads/${encodeURIComponent(threadId)}/messages${queryString(query)}`,
+    loadThread: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}/thread`,
+    attachmentDownload: (attachmentId: string) => `/api/thread-attachments/${encodeURIComponent(attachmentId)}/download`,
     paymentMethods: () => "/api/payment-methods",
     remittance: (paymentId: string) => `/api/invoice-payments/${encodeURIComponent(paymentId)}/remittance`,
 } as const;

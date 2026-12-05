@@ -2,6 +2,7 @@ import type { MockInvitation, MockOrganisation, MockScenario } from "@/lib/types
 
 export const MOCK_ORGANISATIONS: Record<string, MockOrganisation> = {
     northline: { name: "Northline Freight", side: "shipper", sso: false },
+    juniper: { name: "Juniper Goods", side: "shipper", sso: false },
     ridgeway: { name: "Ridgeway Haulage", side: "carrier", sso: false },
     harbor: { name: "Harbor Foods", side: "shipper", sso: true },
     blueMesa: { name: "Blue Mesa Transport", side: "carrier", sso: false },
@@ -10,8 +11,10 @@ export const MOCK_ORGANISATIONS: Record<string, MockOrganisation> = {
 
 export const MOCK_MEMBERSHIPS: Record<string, string> = {
     "dispatch@northline.example": "northline",
+    "admin@junipergoods.example": "juniper",
     "approver@northline.example": "northline",
     "ray@ridgeway.example": "ridgeway",
+    "dispatch@ridgeway.example": "ridgeway",
     "dispatch@bluemesa.example": "blueMesa",
     "driver@ridgeway.example": "ridgeway",
     "driver2@ridgeway.example": "ridgeway",
@@ -26,6 +29,7 @@ const northline = { organisation: "northline", inviter: "Priya Raman", role: "sh
 export const MOCK_INVITATIONS: Record<string, MockInvitation> = {
     inv_member: { ...northline, email: "ines@northline.example", status: "open" },
     inv_driver: { email: "tomas@ridgeway.example", organisation: "ridgeway", inviter: "Ray Okoro", role: "carrier.driver", status: "open" },
+    inv_driver_lapsed: { email: "sam@ridgeway.example", organisation: "ridgeway", inviter: "Ray Okoro", role: "carrier.driver", status: "expired" },
     inv_existing: { ...northline, email: "fresh@northline.example", status: "open" },
     inv_elsewhere: { email: "dispatch@northline.example", organisation: "ridgeway", inviter: "Ray Okoro", role: "carrier.dispatcher", status: "open" },
     inv_sso: { email: "lee@harborfoods.example", organisation: "harbor", inviter: "Sam Ortiz", role: "shipper.member", status: "open" },

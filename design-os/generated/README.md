@@ -1,6 +1,6 @@
 # Haulr Design OS
 
-`Version 1.3.13` · `2026-11-21` · Start: [START_HERE](./START_HERE.md) · Index: [DESIGN-OS-COMPLETE](./DESIGN-OS-COMPLETE.md)
+`Version 1.3.25` · `2026-11-30` · Start: [START_HERE](./START_HERE.md) · Index: [DESIGN-OS-COMPLETE](./DESIGN-OS-COMPLETE.md)
 
 ## In 30 Seconds
 

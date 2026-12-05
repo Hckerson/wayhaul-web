@@ -1,9 +1,13 @@
 import { can } from "@/lib/auth/capabilities";
+import { MOCK_AMENDMENTS } from "@/lib/data/mocks/carrier-dashboard";
 import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
+import { assignmentDeadline } from "@/lib/fleet/time";
 import { MOCK_ORGANISATIONS } from "@/lib/data/mocks/team";
 import { CURRENCY, SUBTRACTIVE_CHARGES } from "@/lib/loads/constants";
+import { TIME_MS } from "@/lib/constants";
 import { etaOf, latestPosition } from "@/lib/mocks/fleet";
 import { fleetStore } from "@/lib/mocks/fleet-store";
+import { freightStore } from "@/lib/mocks/freight-store";
 import type { MockCaller } from "@/lib/mocks/freight-access";
 import { mockStore } from "@/lib/mocks/store";
 import type { LoadAssignmentDto, LoadDto, LoadSummaryDto } from "@/lib/contract/schemas";
@@ -13,7 +17,7 @@ import type { ChargeParty, MockCharge, MockLoad, MockStop } from "@/lib/types";
 const DISPATCHED: readonly MockLoad["status"][] = ["Dispatched", "AtPickup", "InTransit", "AtDelivery", "Delivered", "PodVerified", "Invoiced", "Paid", "Closed"];
 
 const assignmentOf = (load: MockLoad, { side, staff }: MockCaller): LoadAssignmentDto | null => {
-    const truck = load.truck ? fleetStore().trucks.get(load.truck) : undefined;
+    const truck = load.truck ? (fleetStore().trucks.get(load.truck) ?? fleetStore().retired.get(load.truck)) : undefined;
     const name = [...mockStore().users.values()].find((user) => user.id === load.driver)?.name;
     if (!truck || !name) return null;
     const party = staff || side === "carrier";
@@ -34,6 +38,9 @@ export const placeOf = (facility: string) => {
     const { name, line1, city, region, postalCode, latitude, longitude, timeZone } = MOCK_FACILITIES[facility];
     return { name, line1, city, region, postalCode, latitude, longitude, timeZone };
 };
+
+export const postedAt = (load: MockLoad) =>
+    freightStore().events.filter((event) => event.loadId === load.id && event.toStatus === "Posted").at(-1)?.occurredAt ?? load.createdAt;
 
 export const moneyOf = (charges: readonly MockCharge[], party: ChargeParty) => {
     const parts = charges.filter((charge) => charge.party === party).map(({ kind, amountCents, status }) => ({ kind, amountCents, status }));
@@ -75,7 +82,21 @@ export const toLoadDetail = (load: MockLoad, caller: MockCaller, now: number): L
     updatedAt: load.updatedAt,
 });
 
-export const toLoadSummary = (load: MockLoad, now: number): LoadSummaryDto => {
+const iso = (instant: number) => new Date(instant).toISOString();
+
+const amendmentOf = (load: MockLoad, now: number) => {
+    const seed = MOCK_AMENDMENTS[load.id];
+    if (!seed) return null;
+    const respondBy = load.seededAt + seed.respondInHours * TIME_MS.hour;
+    return { id: seed.id, respondBy: iso(respondBy), lapsed: respondBy <= now };
+};
+
+const assignmentSummaryOf = (load: MockLoad, caller: MockCaller) => {
+    const assigned = assignmentOf(load, caller);
+    return assigned?.driverId ? { driverId: assigned.driverId, driverName: assigned.driverName, truckUnit: assigned.truckUnit } : null;
+};
+
+export const toLoadSummary = (load: MockLoad, caller: MockCaller, now: number): LoadSummaryDto => {
     const latest = latestPosition(load, now);
     return {
         id: load.id,
@@ -90,5 +111,9 @@ export const toLoadSummary = (load: MockLoad, now: number): LoadSummaryDto => {
         lastPositionCity: latest?.city ?? null,
         importBatchId: load.importBatchId ?? null,
         updatedAt: load.updatedAt,
+        assignment: assignmentSummaryOf(load, caller),
+        assignBy: load.status === "Booked" && !load.driver ? iso(assignmentDeadline(load.stops[0].windowStart)) : null,
+        carrierPayCents: can(caller.user.roles, "viewCarrierPay") && load.carrier ? moneyOf(load.charges, "carrier").totalCents : null,
+        openAmendment: amendmentOf(load, now),
     };
 };

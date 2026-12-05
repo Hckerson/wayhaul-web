@@ -2,6 +2,8 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { appRoutes } from "@/lib/app-routes";
+import { draftQuoteHref, QUOTE_EVENTS } from "@/lib/loads/custom-quote";
+import { threadHref } from "@/lib/messaging/view";
 import type { NotificationDto } from "@/lib/contract/schemas";
 import { NOTIFICATION_COPY as copy } from "@/lib/data/notifications";
 import { useSession } from "@/components/providers/session-provider";
@@ -22,13 +24,14 @@ interface Props {
 const ROW = "flex gap-2.5 px-3 py-2.5 text-xs transition-colors";
 
 export default function NotificationItem({ notification, now, onOpen }: Props) {
-    const { id, event, loadId, exportId, createdAt, readAt } = notification;
+    const { id, event, loadId, exportId, threadId, createdAt, readAt } = notification;
     const markRead = useMarkRead();
     const unread = readAt === null;
-    const text = fillTemplate(copy.events[event], { reference: loadId ?? copy.noLoad });
+    const text = fillTemplate(copy.events[event], { reference: loadId ?? (threadId ? copy.noTicket : copy.noLoad) });
     const age = now === null ? null : ageOf(minutesSince(createdAt, now));
     const driver = hasAnyRole(useSession()?.roles ?? [], ROLE_GROUPS.driver);
-    const href = loadId ? (driver ? appRoutes.driverTrip(loadId) : appRoutes.load(loadId)) : exportId ? `${appRoutes.shipments()}${queryString({ export: exportId })}` : null;
+    const loadHref = (reference: string) => (QUOTE_EVENTS.includes(event) ? draftQuoteHref(reference) : driver ? appRoutes.driverTrip(reference) : appRoutes.load(reference));
+    const href = threadId ? threadHref(threadId) : loadId ? loadHref(loadId) : exportId ? `${appRoutes.shipments()}${queryString({ export: exportId })}` : null;
 
     const open = () => {
         if (unread) markRead.mutate(id);

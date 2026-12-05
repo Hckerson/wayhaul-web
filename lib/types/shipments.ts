@@ -17,8 +17,8 @@ export type ShipmentParam = keyof z.infer<typeof shipmentParamSchema>;
 
 export type LoadListFilters = z.infer<typeof loadListQuerySchema>;
 
-export interface AppliedFilter {
-    id: ShipmentParam;
+export interface AppliedFilter<T extends string = ShipmentParam> {
+    id: T;
     label: string;
 }
 

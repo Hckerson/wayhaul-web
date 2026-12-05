@@ -63,6 +63,9 @@ export const loadListQuerySchema = z.object({
     carrier: z.string().trim().max(LOAD_FILTER_LIMITS.party).optional(),
     exceptions: z.enum(["true", "false"]).optional(),
     batch: z.string().trim().max(LOAD_FILTER_LIMITS.party).optional(),
+    needsAssignment: z.enum(["true", "false"]).optional(),
+    shipper: z.string().trim().max(LOAD_FILTER_LIMITS.party).optional(),
+    driver: z.string().trim().max(LOAD_FILTER_LIMITS.party).optional(),
 }).refine(({ from, to }) => !from || !to || from <= to);
 
 export const bulkTrackingSchema = bulkTrackingLinksDtoSchema.extend({

@@ -10,4 +10,5 @@ export interface BoardSearch {
     query: LoadBoardQuery;
     view: BoardView;
     next: string | null;
+    saved: string | null;
 }

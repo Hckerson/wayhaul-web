@@ -34,10 +34,10 @@ interface Meta {
 
 const shown = (meta: Meta, attempted: boolean) => (attempted || meta.isBlurred || meta.isDirty ? codeOf(meta.errors) : null);
 
-const PostStopCard = withForm({
+export default withForm({
     ...laneFormOptions,
     props: { index: 0, total: 0, facilities: NO_FACILITIES, onMove: NO_MOVE, onRemove: NO_REMOVE },
-    render: function Render({ form, index, total, facilities, onMove, onRemove }) {
+    render: function PostStopCard({ form, index, total, facilities, onMove, onRemove }) {
         const labelId = useId();
         const stop = useStore(form.store, (state) => state.values.stops[index]);
         const attempted = useStore(form.store, (state) => state.submissionAttempts > 0);
@@ -137,5 +137,3 @@ const PostStopCard = withForm({
         );
     },
 });
-
-export default PostStopCard;

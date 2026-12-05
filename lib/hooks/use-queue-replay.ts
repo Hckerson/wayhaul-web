@@ -22,6 +22,8 @@ type Outcome =
     | { kind: "fail"; reason: string }
     | { kind: "stop"; reason: string };
 
+type Upload = (url: string, page: Blob) => Promise<number>;
+
 const { sync: copy, action } = DRIVER_COPY;
 
 const judge = (failure: ActionFailure, entry: QueueEntry): Outcome => {
@@ -39,12 +41,12 @@ const judge = (failure: ActionFailure, entry: QueueEntry): Outcome => {
 const settled = (result: ActionResult<DriverTripDto>, entry: QueueEntry): Outcome =>
     result.ok ? { kind: "sent", trip: result.data } : judge(result, entry);
 
-const send = async (entry: QueueEntry, bytes: Uint8Array): Promise<Outcome> => {
+const send = async (entry: QueueEntry, bytes: Uint8Array, upload: Upload): Promise<Outcome> => {
     if (entry.kind === "podPage") {
         if (!entry.page) return { kind: "drop", notice: null };
         const ticket = await requestPodPage(entry.loadId, { id: entry.id, ...entry.page });
         if (!ticket.ok) return judge(ticket, entry);
-        await storage.put(ticket.data.uploadUrl, new Blob([new Uint8Array(bytes)], { type: entry.page.contentType }));
+        await upload(ticket.data.uploadUrl, new Blob([new Uint8Array(bytes)], { type: entry.page.contentType }));
         return { kind: "sent", trip: null };
     }
 
@@ -61,10 +63,10 @@ const send = async (entry: QueueEntry, bytes: Uint8Array): Promise<Outcome> => {
     return pod.success ? settled(await submitPod(entry.loadId, pod.data), entry) : { kind: "drop", notice: null };
 };
 
-const attempt = async (entry: QueueEntry): Promise<Outcome> => {
+const attempt = async (entry: QueueEntry, upload: Upload): Promise<Outcome> => {
     try {
         const bytes = await offlineQueue.payload(entry);
-        return bytes ? await send(entry, bytes) : { kind: "drop", notice: null };
+        return bytes ? await send(entry, bytes, upload) : { kind: "drop", notice: null };
     } catch {
         return { kind: "stop", reason: copy.offline };
     }
@@ -79,12 +81,13 @@ export function useQueueReplay(owner: string) {
         if (running.current || !onlineManager.isOnline()) return;
         running.current = true;
         offlineQueue.status({ syncing: true, failure: null });
+        const upload: Upload = (url, page) => storage.put(url, page);
         let sent = 0;
         let failure: string | null = null;
 
         try {
             for (const entry of offlineQueue.snapshot().entries.filter((queued) => queued.owner === owner && !queued.failure)) {
-                const outcome = await attempt(entry);
+                const outcome = await attempt(entry, upload);
                 if (outcome.kind === "stop") {
                     failure = outcome.reason;
                     break;

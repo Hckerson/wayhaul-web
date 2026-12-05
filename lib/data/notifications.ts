@@ -19,6 +19,10 @@ export const NOTIFICATION_COPY = {
         invoiceDue: "An invoice is due on {reference}.",
         complianceChanged: "Your compliance status changed.",
         exportReady: "Your export is ready to download.",
+        quotePriced: "Operations priced your custom quote for {reference}.",
+        quoteDeclined: "Operations declined the custom quote for {reference}.",
+        messageReceived: "New message on {reference}.",
     } satisfies Record<NotificationDto["event"], string>,
     noLoad: "a load",
+    noTicket: "your support ticket",
 } as const;

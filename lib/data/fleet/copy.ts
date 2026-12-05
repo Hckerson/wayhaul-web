@@ -82,6 +82,7 @@ export const FLEET_COPY = {
         late: "Overdue",
         assign: "Assign",
         open: "Open {load}",
+        needing: { one: "1 load needing a driver", other: "All {count} loads needing a driver" },
     },
     windows: {
         label: "Open windows",

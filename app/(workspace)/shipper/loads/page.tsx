@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Add, Upload } from "@carbon/icons-react";
+import Breadcrumbs from "@/components/common/breadcrumbs";
 import ShipmentsBoard from "@/components/common/shipments-board";
 import WorkspaceHeading from "@/components/common/workspace-heading";
 import WorkspacePage from "@/components/common/workspace-page";
@@ -8,6 +9,7 @@ import { appRoutes } from "@/lib/app-routes";
 import { readFlags } from "@/lib/flags";
 import { SHIPMENTS_COPY } from "@/lib/data/loads/shipments";
 import { parseShipmentSearch } from "@/lib/loads/shipment-search";
+import { shipmentsTrail } from "@/lib/navigation/trails";
 
 interface Props {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -21,6 +23,7 @@ export default async function ShipmentsPage({ searchParams }: Props) {
 
     return (
         <WorkspacePage>
+            <Breadcrumbs trail={shipmentsTrail()} current={SHIPMENTS_COPY.title} />
             <WorkspaceHeading title={SHIPMENTS_COPY.title}>
                 {bulkImport ? (
                     <ButtonLink href={appRoutes.bulkImport()} tone="outline" icon={Upload}>

@@ -10,7 +10,7 @@ import RadioGroup from "@/components/ui/radio-group";
 import Skeleton from "@/components/ui/skeleton";
 import { useAnnounce } from "@/components/providers/announcer-provider";
 import { PAYMENT_LIMITS } from "@/lib/billing/constants";
-import { invoiceDay, invoiceMoney, methodName } from "@/lib/billing/invoice-view";
+import { defaultMethod, invoiceDay, invoiceMoney, methodName, methodOptions } from "@/lib/billing/invoice-view";
 import type { InvoiceDto } from "@/lib/contract/schemas";
 import { INVOICE_COPY } from "@/lib/data/billing/invoice-copy";
 import { usePayInvoices, usePaymentMethods } from "@/lib/hooks/use-invoice";
@@ -43,21 +43,14 @@ export default function InvoicePayment({ invoice }: Props) {
     const [asking, setAsking] = useState(false);
     const [outcome, setOutcome] = useState<Outcome | null>(null);
     const list = methods.data ?? [];
-    const fallback = list.find((method) => method.isDefault && method.status !== "pendingVerification") ?? list.find((method) => method.status === "verified");
+    const fallback = defaultMethod(list);
     const method = list.find((candidate) => candidate.id === (chosen ?? fallback?.id)) ?? null;
     const amount = invoiceMoney(invoice.balanceCents, invoice);
     const failure = pay.isError ? failureFrom(pay.error) : null;
     const refreshed = failure !== null && REFRESHED.includes(failure.errorClass);
     const latest = invoice.payments.at(-1);
 
-    const options = list.map((option) => ({
-        value: option.id,
-        label: methodName(option),
-        detail: [copy.types[option.type], option.isDefault ? copy.default : null, option.status === "failed" ? copy.failed : null, option.status === "pendingVerification" ? copy.pending : null]
-            .filter(Boolean)
-            .join(" · "),
-        disabledReason: option.status === "pendingVerification" ? copy.verifyFirst : undefined,
-    }));
+    const options = methodOptions(list);
 
     const tell = (next: Outcome) => {
         setOutcome(next);

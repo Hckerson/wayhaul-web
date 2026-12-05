@@ -23,7 +23,7 @@ export default function DispatchWindows({ plan, back }: Props) {
             {windows.length === 0 ? (
                 <p className="text-text-secondary text-xs">{copy.none}</p>
             ) : (
-                <ul className="grid gap-x-6 gap-y-3 md:grid-cols-2 xl:grid-cols-3">
+                <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                     {windows.map(({ truck, window }) => (
                         <DispatchWindow key={window.id} window={window} truck={truck} timeZone={plan.timeZone} back={back} />
                     ))}

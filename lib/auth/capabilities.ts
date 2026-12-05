@@ -14,10 +14,16 @@ export const CAPABILITY_ROLES = {
     planFleet: ["carrier.dispatcher", "carrier.admin"],
     bookLoad: ["carrier.dispatcher", "carrier.admin"],
     readFleetPlan: ["carrier.dispatcher", "carrier.admin", "internal.ops"],
+    editVehicles: ["carrier.admin"],
+    manageDrivers: ["carrier.dispatcher", "carrier.admin"],
     importLoads: ["shipper.member", "shipper.admin"],
     postLoads: ["shipper.member", "shipper.admin"],
+    viewPreferredCarriers: ["shipper.member", "shipper.admin"],
+    managePreferredCarriers: ["shipper.admin"],
+    respondToBids: ["shipper.member", "shipper.admin"],
     viewImports: ["shipper.member", "shipper.admin", "internal.support"],
     payInvoices: ["shipper.finance", "shipper.admin"],
+    priceQuotes: ["internal.ops"],
 } as const satisfies Record<string, readonly RoleKey[]>;
 
 export type Capability = keyof typeof CAPABILITY_ROLES;

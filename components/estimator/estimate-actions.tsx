@@ -1,9 +1,12 @@
 "use client";
+import Link from "next/link";
 import ConsoleLink from "@/components/auth/console-link";
 import Button from "@/components/ui/button";
-import { loginRoute, postLoadRoute } from "@/lib/constants";
+import { QUIET_LINK } from "@/lib/auth/constants";
+import { loginRoute } from "@/lib/constants";
 import { ESTIMATOR_COPY } from "@/lib/data/quotes/estimator";
 import { useSaveEstimate } from "@/lib/hooks/use-save-estimate";
+import { CUSTOM_QUOTE_PARAM, postLoadRoute } from "@/lib/loads/constants";
 import type { LaneQuery, RateEstimate } from "@/lib/types";
 import { queryString } from "@/lib/utils/query-string";
 
@@ -25,6 +28,11 @@ export default function EstimateActions({ lane, estimate, signedIn }: Props) {
     return (
         <div className="flex flex-col gap-4">
             <ConsoleLink href={through(postLoadRoute(carried))} label={actions.post} />
+            {estimate.confidence === "low" ? (
+                <Link href={through(postLoadRoute(carried, CUSTOM_QUOTE_PARAM))} className={QUIET_LINK}>
+                    {actions.custom}
+                </Link>
+            ) : null}
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
                 {signedIn && saved ? (
                     <p role="status" className="text-signal-success text-xs">

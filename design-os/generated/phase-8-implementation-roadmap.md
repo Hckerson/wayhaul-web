@@ -1,6 +1,6 @@
 # Phase 8 — Implementation Roadmap
 
-`Haulr Design OS` · `Version 1.3.13` · `2026-11-21` · Previous: [Phase 7 — Frontend Architecture](./phase-7-frontend-architecture.md) · Next: [Phase 9 — QA Checklist](./phase-9-qa-checklist.md)
+`Haulr Design OS` · `Version 1.3.25` · `2026-11-30` · Previous: [Phase 7 — Frontend Architecture](./phase-7-frontend-architecture.md) · Next: [Phase 9 — QA Checklist](./phase-9-qa-checklist.md)
 
 The plan for building Phases 1–7 in 16 weeks (8 two-week sprints), plus the single record of build status for every page, section, interaction contract and flow. Status lives here and nowhere else; the blueprints in Phases 1–7 record intent and are never edited to reflect progress (Critical Rules › Scope Preservation).
 
@@ -255,7 +255,7 @@ A feature with no implementation is **Specified**, not absent. Status is never r
 
 - **Stage 2 built** (PG-02, PG-26, PG-40, XF-07). Its pages, sections and contracts are **In progress** until Phase 9 verification and the owner's rendered review make them Verified. Public Tracking at `(public)/track/[token]` (`components/tracking/`, D-14). Shipments at `shipper/loads`: status tabs, search, filters with removable chips, sort, totals, load more, selection with select-all-matching, a map view, bulk tracking links and CSV export jobs. Load Details at `loads/[loadId]`: identity and status, next actions with cancellation terms, stops with instructions editable until dispatch (version-checked, IC-67), coverage, live tracking over Server-Sent Events with check calls, the timeline linked to documents and places, money, documents with uploads, and tracking-link sharing. Fixtures hold 15 loads in every state and 140 past loads (`lib/data/mocks/`).
 - **Built ahead:** Accept Invitation (PG-15, SC-15.1, SC-15.2) with driver location consent; tracking share and export (SC-26.3), which lifts the §16 slice limit on export and bulk actions for PG-26; the workspace frame's quick find (IC-50) with its shortcut (IC-49), notifications (IC-53), the idle session warning with refresh (IC-54) and connectivity (IC-55).
-- **Stage 0 foundations in code:** route groups with role-guarded `shipper`, `carrier`, `driver` and `(internal)` layouts; `appRoutes` in `lib/app-routes.ts`; error classes and copy in `lib/errors/` with `section-state`, `section-failure` and `section-boundary`; the announcer and session providers; `withAction`; 14 of the 27 `lib/enums/` files; `lib/loads/transitions.ts`; security headers. Not yet: `withHandler` (route handlers relay through `lib/utils/relay-read.ts`), `lib/validations/env.ts` (D-9), `lib/flags.ts` (D-11) and `instrumentation.ts` (D-10).
+- **Stage 0 foundations in code:** route groups with role-guarded `shipper`, `carrier`, `driver` and `(internal)` layouts; `appRoutes` in `lib/app-routes.ts`; error classes and copy in `lib/errors/` with `section-state`, `section-failure` and `section-boundary`; the announcer and session providers; `withAction`; 14 of the 27 `lib/enums/` files; `lib/loads/transitions.ts`; security headers. Since 2026-11-21 the rest exists too: `withHandler` beside `withAction`, wrapping all 47 route handlers; `lib/validations/env.ts` (D-9), the only reader of `process.env`; `lib/flags.ts` (D-11) with its 13 flags and `flags.test.ts`; and `instrumentation.ts` with `report-error.ts` (D-10). Stage 0 is built.
 - **Primitives:** `components/ui/` was rebuilt on React Aria Components with `@internationalized/date`, about 55 primitives shown on the dev-only `/primitives` page, and the palette moved to OKLCH with one signal set per tone. Every contract with a built primitive is In progress (§9.5).
 - **Map decision changed (2026-11-06):** route lines are native MapLibre line layers under the labels; deck.gl stays a non-interleaved overlay for stops, trucks and the fleet, because deck.gl 9.4's interleaved mode crashes against MapLibre 6 (Phase 7 §15).
 - **Still open:** shipper roles still land on the `/dashboard` holding page rather than PG-26 (§16 interim behaviour); SC-01.3 has no stats mock; the 128-character password maximum is not enforced; IC-07 has single select only; document preview (IC-58) and drag and drop (IC-40, IC-68) are not built.
@@ -273,23 +273,42 @@ A feature with no implementation is **Specified**, not absent. Status is never r
 - **SH-06 built:** the account standing notice on PG-65, PG-33 and PG-34. Blocking notices can't be dismissed and are announced assertively; warnings are dismissed for the session. Its fix links stay hidden until their pages ship.
 - **Stage 7 built** (PG-31, SC-31.1 … SC-31.3, IC-43, XF-10): Invoice Detail at `shipper/invoices/[invoiceId]`, with charge verification, read-only evidence and payment from saved methods held in mock fixtures (no Stripe in the slice). The confirmation is idempotent, and payment returns a remittance file. Load Details links to the invoice once the load is Invoiced. SC-31.4 disputes is S6.
 - **Stage 6 built** (PG-33, PG-34, SC-33.1 … SC-33.3, SC-33.5, SC-34.1 … SC-34.4, IC-18, IC-26, IC-27, XF-02). The Load Board at `carrier/load-board` keeps its search in the URL, so the Dispatch Board's Find loads pre-fills it. It has the radius control, results by pay per mile refreshing every 30 s, a map view, and empty states that offer to widen or clear the search. Book Load has the terms, eligibility checks with fix links, the rate confirmation signed by attestation and typed name, idempotent booking, and the handoff to SH-15 assignment. The slice limits hold: booking only, with no bids, watches or saved searches (SC-33.4). Not yet seen in a browser, because the disk was full.
+- **IC-51 and IC-58 built.** Breadcrumbs on every workspace page with a parent come from one trail map, by role. List links carry `back`, honoured only under their list, and focus moves to the page heading after a route change. Document preview (PDF in the native viewer; images with zoom and page stepping) sits beside download on Load Details, the PG-31 evidence and the PG-39 trip documents. The ESLint route rule now also catches template-literal hrefs, `router.push`/`replace`/`prefetch` with string paths and `redirect("/…")`. Not yet seen in a browser.
+- **Stage 5 finished: Post a Load built** (PG-27, SC-27.1 … SC-27.6, SH-13, IC-15, IC-40, XF-01) at `shipper/loads/new`, on TanStack Form. It has lane and schedule with reorderable stops, freight and equipment, the instant quote with expiry announcements and re-quote, open-market tender only, and review and post with an idempotent submit that hands off to PG-40. Drafts are saved and survive another tab, Back and a hidden tab. Not built: SC-27.5's preferred waterfall (waits for PG-29), SC-27.7 (with PG-66) and view-as read-only (BR-27). Every page in the solo build order is now built; none counts as Verified until Phase 9 and the owner's review.
 - **Gaps closed:**
   - `/dashboard` sends each role to its root.
   - SC-01.3 network statistics come from a stats mock, labelled "Sample figures".
   - The 128-character password maximum is enforced.
   - The estimator's place fields use `combobox.tsx`.
   - Both lane forms pick equipment with one radio group (IC-09, the maintainer's choice).
-  - The estimator no longer offers a custom quote until SC-27.7 and PG-66 ship.
+  - The estimator no longer offers a custom quote until SC-27.7 and PG-66 ship. (They shipped on 2026-11-30 and the link is back.)
 - **Still open:** the design style for `docs/DESIGN_BRIEF.md`. Built since: the operations read-only plan through the `(fleet)` group; driver position reports, which every position read now prefers; editor names on 412 conflicts (IC-67); and the most-recently-used driver and truck pair, offered in SH-15 but never pre-selected.
+
+**Update 2026-11-24:**
+
+- **After stage 7: Fleet built** (PG-37, SC-37.1, SC-37.2) at `carrier/fleet`, the first of the §16 "after stage 7" candidates. It has vehicles with an equipment filter, an add and edit drawer and version-checked saves; retire with a confirm step, refused while a unit is on a load; drivers with deactivation, refused while on a load; and invitations with resend and revoke. Admins edit vehicles; dispatchers read vehicles and manage drivers. Trucks and drivers saved here feed the Dispatch Board and SH-15 at once. PG-35 My Loads follows after the owner's review of Fleet. The dashboards PG-18 and PG-19 are being planned.
+
+**Update 2026-11-30:**
+
+- **After stage 7: Shipper Dashboard built** (PG-18, SC-18.1 … SC-18.5, SH-08) at `/shipper`. It shows the account standing notice, a setup guide for new organisations, active loads by stage with late counts, and service and spend metrics by period (SH-08 in `metrics-panel.tsx`, spend withheld without price access). The attention queue (SH-07) is shared with PG-19. `/dashboard` now sends shipper roles to `/shipper`, and the breadcrumbs start at Dashboard. Not built: bids, claims and accessorial items, a custom metrics period and a trend chart (visx is approved but not installed).
+- **After stage 7: Carrier Dashboard built** (PG-19, SC-19.1 … SC-19.5, SH-07, IC-33) at `/carrier`. The shared attention queue (SH-07) has an inline Assign. It also shows active loads with position age, fleet-wide recommended loads with Book, Watch (IC-33) and Dismiss, the pay outlook, and the account standing notice. No SH-08, by the owner's choice. `/dashboard` now sends carrier dispatchers and admins to `/carrier`. Not reachable yet: tender, counter-offer and amendment items (no source features), pay totals as links (PG-38) and a list of watched loads (PG-36).
+- **After stage 7: custom quotes built** (PG-66, SC-66.1 … SC-66.3, SC-27.7, IC-47, XS-18). The Quote Desk at `/ops/quotes` has the queue due-soonest first, polled every 30 s, with a stale notice after 2 minutes. Claim and release are version-checked, and a held request names its holder (IC-47); shortcuts are scoped to the queue. It shows lane evidence and prices against the 8% margin floor and 24-hour validity cap, which the mock enforces too, with an idempotent answer and a shipper notification. On Post a Load, a custom quote is offered when the instant quote can't price, with every request status, and a priced quote drops into the draft. The estimator's low-confidence custom-quote link is back.
+- **After stage 7: My Loads built** (PG-35, SC-35.1, SC-35.2) at `/carrier/loads`, the carrier's counterpart of Shipments on the shared data table. It has stage tabs with counts, search, a filter drawer with chips and every filter in the URL (including `needsAssignment`). Assign and reassign go through SH-15, and rows show open or lapsed change requests (linking to the load until PG-64 exists), driver and truck or the assign-by deadline, and last position. It refreshes every 60 s. The Carrier Dashboard links into it. Not yet: the Dispatch Board's conflicts linking in.
+- **After stage 7: bidding built** (PG-28, SC-28.1 … SC-28.3, IC-28, XF-03). Compare Bids at `shipper/loads/[loadId]/bids` has bids with reliability, counters, accept and decline. An accept over the spend limit goes to the approver (XF-16), with a `PendingApproval` bid state; the expired, taken and empty states are covered. Carriers bid, counter back and withdraw from PG-34, and the Load Board marks their bid. Load Details links "Compare N bids". Not built: SC-28.4 tender progress (needs PG-29 and XF-04) and e-signature on bid-won loads.
+- **After stage 7: Invoices built** (PG-30, SC-30.1 … SC-30.3). It has the payables position with tiles that filter the list, the invoice collection with filters, chips and sort in the URL, and batch payment with per-invoice outcomes and remittance under one idempotency key per batch. Batch payment is desk-only; phones get the read-only list. PG-31's Invoices breadcrumb and the dashboard's invoice-due items link in.
+- **After stage 7: Settlements built** (PG-38, SC-38.1 … SC-38.3). It has pay totals that filter the list, the settlement collection with breakdowns (SH-14 with each deduction's reason), and amounts for carrier.admin only. Quick pay quotes the fee, net and arrival before confirming, with one idempotency key (BR-15). Remittances come through the export job. The Carrier Dashboard's pay outlook links in. Not built: SC-38.4 deduction disputes (needs PG-45); the payout-method fix stays text until PG-49.
+- **After stage 7: Preferred Carriers built** (PG-29, SC-29.1, SC-29.2, SC-28.4, XF-04). The roster has scorecards and eligibility, with ineligible carriers skipped and named. Lane tender rules have a keyboard-reorderable sequence (IC-40), a 5–120 minute window, an open-market or preferred-only fallback, and version-checked saves (IC-67). Wired in: SC-27.5's tender choice in Post a Load, SC-28.4 tender progress on Compare Bids, and "Tender waiting" on the Carrier Dashboard queue. The mocks run the waterfall over time and hide a tendered load from other carriers. Not yet: a load approved after PG-58 doesn't start its waterfall (approvals aren't built), and tender steps aren't on the load timeline.
+- **After stage 7: Messages built** (PG-41, SC-41.1, SC-41.2, SH-04, IC-35, XS-04), with the conversation wired into Load Details (SC-40.11) and Driver Trip's message dispatch (SC-39.7). SH-04 has polite announcements of others' messages, earlier messages loaded in place, read on view, and the composer stating its audience. Sends are optimistic with an idempotency key, with retry and an offline hold. Attachments are scanned, and closed threads are read-only with the reason. Access follows BR-19. New messages notify the other participants and deep-link to the thread.
+- **After stage 7: Saved Loads and Searches built** (PG-36, SC-36.1, SC-36.2, SC-33.4, IC-34, XS-09). Watched loads show their booking state, with pay hidden once another carrier books. Saved searches have new-load counts, channel and frequency (IC-34), pause and rename. The Load Board saves the current search and offers to update a saved one when the criteria change, and Book Load has a Watch toggle. The Dispatch Board's conflicts link into My Loads. Not built: actually sending alerts by email or SMS.
 
 ### 9.2 Flows
 
 | ID | Status | Stage or sprint | ID | Status | Stage or sprint |
 | --- | --- | --- | --- | --- | --- |
-| XF-01 | Scheduled | Solo 5 | XD-01 | Specified | S7 (team plan) |
+| XF-01 | In progress | Solo 5 | XD-01 | Specified | S7 (team plan) |
 | XF-02 | In progress | Solo 6 | XD-02 | Specified | S7 (team plan) |
-| XF-03 | Specified | S4 (team plan) | XD-03 | Specified | S5 (team plan) |
-| XF-04 | Specified | S4 (team plan) | XD-04 | Specified | S8 (team plan) |
+| XF-03 | In progress | After stage 7 (S4 team plan) | XD-03 | Specified | S5 (team plan) |
+| XF-04 | In progress | After stage 7 (S4 team plan) | XD-04 | Specified | S8 (team plan) |
 | XF-05 | In progress | Solo 3 | XD-05 | Specified | S4 (team plan) |
 | XF-06 | In progress | Solo 4 | XD-06 | Specified | S8 (team plan) |
 | XF-07 | In progress | Solo 2 | XD-07 | Specified | S8 (team plan) |
@@ -297,12 +316,12 @@ A feature with no implementation is **Specified**, not absent. Status is never r
 | XF-09 | In progress | Solo 4 | XS-01 | In progress | Solo 1 |
 | XF-10 | In progress | Solo 7 | XS-02 | Specified | S2 (team plan) |
 | XF-11 | Specified | S6 (team plan) | XS-03 | Specified | S7 (team plan) |
-| XF-12 | Specified | S2, S4 (team plan) | XS-04 | Specified | S7 (team plan) |
+| XF-12 | Specified | S2, S4 (team plan) | XS-04 | In progress | After stage 7 (S7 team plan) |
 | XF-13 | Specified | S2 (team plan) | XS-05 | Specified | S7 (team plan) |
 | XF-14 | In progress | Built ahead (S3–S4 team plan) | XS-06 | Specified | S6 (team plan) |
 | XF-15 | Specified | S5 (team plan) | XS-07 | In progress | Built ahead (S7 team plan) |
 | XF-16 | Specified | S4 (team plan) | XS-08 | Specified | S6 (team plan) |
-| XF-17 | In progress | Solo 3 | XS-09 | Specified | S4 (team plan) |
+| XF-17 | In progress | Solo 3 | XS-09 | In progress | After stage 7 (S4 team plan) |
 | | | | XS-10 | In progress | Built ahead (Solo 5) |
 | | | | XS-11 | Specified | S3 (team plan) |
 | | | | XS-12 | Specified | S6 (team plan) |
@@ -311,7 +330,7 @@ A feature with no implementation is **Specified**, not absent. Status is never r
 | | | | XS-15 | Specified | S6 (team plan) |
 | | | | XS-16 | Specified | S8 (team plan) |
 | | | | XS-17 | Specified | S6 (team plan) |
-| | | | XS-18 | Specified | S3 (team plan) |
+| | | | XS-18 | In progress | After stage 7 (S3 team plan) |
 
 ### 9.3 Pages
 
@@ -321,13 +340,13 @@ Size: **S** ≈ 2 engineer-days, **M** ≈ 5, **L** ≈ 10, **XL** ≈ 15, exclu
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | PG-01 | Home | M | In progress | Solo 1 | PG-33 | Load Board | L | In progress | Solo 6 |
 | PG-02 | Public Tracking | M | In progress | Solo 2 | PG-34 | Book Load | M | In progress | Solo 6 |
-| PG-03 | Carrier Public Profile | S | Specified | S4 (team plan) | PG-35 | My Loads (carrier) | M | Specified | S4–S5 (team plan) |
-| PG-04 | Shipper Public Profile | S | Specified | S4 (team plan) | PG-36 | Saved Loads and Searches | S | Specified | S4 (team plan) |
-| PG-05 | Lane Rate Estimator | M | In progress | Built ahead (Solo 5) | PG-37 | Fleet | M | Specified | S5 (team plan) |
-| PG-06 | Help Center | S | In progress | Built ahead (S7 team plan) | PG-38 | Settlements | M | Specified | S6 (team plan) |
+| PG-03 | Carrier Public Profile | S | Specified | S4 (team plan) | PG-35 | My Loads (carrier) | M | In progress | After stage 7 (S4–S5 team plan) |
+| PG-04 | Shipper Public Profile | S | Specified | S4 (team plan) | PG-36 | Saved Loads and Searches | S | In progress | After stage 7 (S4 team plan) |
+| PG-05 | Lane Rate Estimator | M | In progress | Built ahead (Solo 5) | PG-37 | Fleet | M | In progress | After stage 7 (S5 team plan) |
+| PG-06 | Help Center | S | In progress | Built ahead (S7 team plan) | PG-38 | Settlements | M | In progress | After stage 7 (S6 team plan) |
 | PG-07 | Help Article | S | In progress | Built ahead (S7 team plan) | PG-39 | Driver Trip | XL | In progress | Solo 4 |
 | PG-08 | Contact Support | S | In progress | Built ahead (S7 team plan) | PG-40 | Load Details | XL | In progress | Solo 2 |
-| PG-09 | Legal | S | In progress | Built ahead (S2 team plan) | PG-41 | Messages | M | Specified | S7 (team plan) |
+| PG-09 | Legal | S | In progress | Built ahead (S2 team plan) | PG-41 | Messages | M | In progress | After stage 7 (S7 team plan) |
 | PG-10 | Sign In | S | In progress | Solo 1 | PG-42 | Notifications | S | Specified | S7 (team plan) |
 | PG-11 | Register | S | In progress | Solo 1 | PG-43 | Documents | M | Specified | S6 (team plan) |
 | PG-12 | Forgot Password | S | In progress | Solo 1 | PG-44 | Claims | S | Specified | S6 (team plan) |
@@ -336,8 +355,8 @@ Size: **S** ≈ 2 engineer-days, **M** ≈ 5, **L** ≈ 10, **XL** ≈ 15, exclu
 | PG-15 | Accept Invitation | S | In progress | Built ahead (S1 team plan) | PG-47 | Settings | M | Specified | S2, S7 (team plan) |
 | PG-16 | Shipper Onboarding | M | Specified | S2 (team plan) | PG-48 | Organization and Team | M | Specified | S2, S4 (team plan) |
 | PG-17 | Carrier Onboarding | L | Specified | S2 (team plan) | PG-49 | Payment and Payout Methods | M | Specified | S6 (team plan) |
-| PG-18 | Shipper Dashboard | M | Specified | S7 (team plan) | PG-50 | Exception Queue | L | Specified | S8 (team plan) |
-| PG-19 | Carrier Dashboard | M | Specified | S7 (team plan) | PG-51 | Carrier Vetting Review | M | Specified | S4 (team plan) |
+| PG-18 | Shipper Dashboard | M | In progress | After stage 7 (S7 team plan) | PG-50 | Exception Queue | L | Specified | S8 (team plan) |
+| PG-19 | Carrier Dashboard | M | In progress | After stage 7 (S7 team plan) | PG-51 | Carrier Vetting Review | M | Specified | S4 (team plan) |
 | PG-20 | Driver Home | S | In progress | Solo 4 | PG-52 | Accounts | M | Specified | S8 (team plan) |
 | PG-21 | Operations Dashboard | M | Specified | S8 (team plan) | PG-53 | Not Found | S | In progress | Solo 1 |
 | PG-22 | Compliance Dashboard | S | Specified | S4 (team plan) | PG-54 | Server Error | S | In progress | Solo 1 |
@@ -345,13 +364,13 @@ Size: **S** ≈ 2 engineer-days, **M** ≈ 5, **L** ≈ 10, **XL** ≈ 15, exclu
 | PG-24 | Support Console | L | Specified | S8 (team plan) | PG-56 | Bulk Load Import | L | In progress | Built ahead (S4 team plan) |
 | PG-25 | Admin Dashboard | M | Specified | S8 (team plan) | PG-57 | Templates and Recurring Loads | M | Specified | S3 (team plan) |
 | PG-26 | Shipments | L | In progress | Solo 2 | PG-58 | Approvals | M | Specified | S4 (team plan) |
-| PG-27 | Post a Load | XL | Scheduled | Solo 5 | PG-59 | Reports | L | Specified | S7 (team plan) |
-| PG-28 | Compare Bids | M | Specified | S4 (team plan) | PG-60 | Security and SSO | L | Specified | S2 (team plan) |
-| PG-29 | Preferred Carriers | M | Specified | S4 (team plan) | PG-61 | Integrations | L | Specified | S7 (team plan) |
-| PG-30 | Invoices | M | Specified | S6 (team plan) | PG-62 | Data and Privacy | M | Specified | S6 (team plan) |
+| PG-27 | Post a Load | XL | In progress | Solo 5 | PG-59 | Reports | L | Specified | S7 (team plan) |
+| PG-28 | Compare Bids | M | In progress | After stage 7 (S4 team plan) | PG-60 | Security and SSO | L | Specified | S2 (team plan) |
+| PG-29 | Preferred Carriers | M | In progress | After stage 7 (S4 team plan) | PG-61 | Integrations | L | Specified | S7 (team plan) |
+| PG-30 | Invoices | M | In progress | After stage 7 (S6 team plan) | PG-62 | Data and Privacy | M | Specified | S6 (team plan) |
 | PG-31 | Invoice Detail and Pay | M | In progress | Solo 7 | PG-63 | Audit Log | S | Specified | S6 (team plan) |
 | PG-32 | Locations | M | Specified | S3 (team plan) | PG-64 | Review Amendment | M | Specified | S5 (team plan) |
-| PG-65 | Dispatch Board | L | In progress | Solo 3 | PG-66 | Quote Desk | M | Specified | S3 (team plan) |
+| PG-65 | Dispatch Board | L | In progress | Solo 3 | PG-66 | Quote Desk | M | In progress | After stage 7 (S3 team plan) |
 
 ### 9.4 Sections
 
@@ -367,20 +386,30 @@ Each section appears once. Where a group of sections shares one status and stage
 | SC-15.1, SC-15.2 | In progress | Built ahead (S1 team plan) |
 | SC-26.3 | In progress | Built ahead (S5 team plan) |
 | SC-56.1 … SC-56.4 | In progress | Built ahead (S4 team plan) |
+| SC-37.1, SC-37.2 | In progress | After stage 7 (S5 team plan) |
+| SC-18.1 … SC-18.5, SH-08 | In progress | After stage 7 (S7 team plan) |
+| SC-19.1 … SC-19.5, SH-07 | In progress | After stage 7 (S7 team plan) |
+| SC-27.7, SC-66.1 … SC-66.3 | In progress | After stage 7 (S3 team plan) |
+| SC-35.1, SC-35.2 | In progress | After stage 7 (S4–S5 team plan) |
+| SC-28.1 … SC-28.4, SC-29.1, SC-29.2 | In progress | After stage 7 (S4 team plan) |
+| SC-40.11, SC-41.1, SC-41.2, SH-04 | In progress | After stage 7 (S7 team plan) |
+| SC-33.4, SC-36.1, SC-36.2 | In progress | After stage 7 (S4 team plan) |
+| SC-30.1 … SC-30.3 | In progress | After stage 7 (S6 team plan) |
+| SC-38.1 … SC-38.3 | In progress | After stage 7 (S6 team plan) |
 | SC-06.1 … SC-06.3, SC-07.1 … SC-07.3, SC-08.1, SC-08.2 | In progress | Built ahead (S7 team plan) |
 | SC-01.3 | In progress | Solo 1 |
 | SC-40.5, SC-65.1 … SC-65.4, SH-15 | In progress | Solo 3 |
 | SH-06 | In progress | Solo 3 |
 | SC-20.1 … SC-20.3, SC-39.1 … SC-39.3, SC-39.5 … SC-39.7 | In progress | Solo 4 |
-| SC-27.1 … SC-27.6, SH-13 | Scheduled | Solo 5 |
+| SC-27.1 … SC-27.6, SH-13 | In progress | Solo 5 |
 | SC-33.1 … SC-33.3, SC-33.5, SC-34.1 … SC-34.4 | In progress | Solo 6 |
 | SC-31.1 … SC-31.3 | In progress | Solo 7 |
 | SC-10.3, SC-16.1 … SC-16.4, SC-17.1 … SC-17.6, SC-46.1, SC-46.2, SC-47.1, SC-47.2, SC-48.1 … SC-48.3, SC-60.1 … SC-60.5 | Specified | S2 (team plan) |
-| SC-27.7, SC-32.1, SC-32.2, SC-57.1 … SC-57.3, SC-66.1 … SC-66.3 | Specified | S3 (team plan) |
-| SC-03.1 … SC-03.3, SC-04.1, SC-04.2, SC-22.1 … SC-22.3, SC-28.1 … SC-28.4, SC-29.1, SC-29.2, SC-33.4, SC-35.1, SC-36.1, SC-36.2, SC-40.17, SC-48.4, SC-51.1 … SC-51.5, SC-58.1 … SC-58.4, SH-09 | Specified | S4 (team plan) |
-| SC-35.2, SC-37.1, SC-37.2, SC-39.4, SC-40.12, SC-40.16, SC-64.1 … SC-64.4 | Specified | S5 (team plan) |
-| SC-23.1, SC-30.1 … SC-30.3, SC-31.4, SC-38.1 … SC-38.4, SC-40.9, SC-40.13, SC-43.1, SC-43.2, SC-44.1, SC-44.2, SC-45.1 … SC-45.4, SC-49.1 … SC-49.3, SC-62.1, SC-62.2, SC-63.1, SC-63.2, SH-11 | Specified | S6 (team plan) |
-| SC-18.1 … SC-18.5, SC-19.1 … SC-19.5, SC-40.11, SC-40.14, SC-41.1, SC-41.2, SC-42.1, SC-42.2, SC-47.3, SC-59.1 … SC-59.3, SC-61.1 … SC-61.3, SH-04, SH-07, SH-08, SH-10, SH-12 | Specified | S7 (team plan) |
+| SC-32.1, SC-32.2, SC-57.1 … SC-57.3 | Specified | S3 (team plan) |
+| SC-03.1 … SC-03.3, SC-04.1, SC-04.2, SC-22.1 … SC-22.3, SC-40.17, SC-48.4, SC-51.1 … SC-51.5, SC-58.1 … SC-58.4, SH-09 | Specified | S4 (team plan) |
+| SC-39.4, SC-40.12, SC-40.16, SC-64.1 … SC-64.4 | Specified | S5 (team plan) |
+| SC-23.1, SC-31.4, SC-38.4, SC-40.9, SC-40.13, SC-43.1, SC-43.2, SC-44.1, SC-44.2, SC-45.1 … SC-45.4, SC-49.1 … SC-49.3, SC-62.1, SC-62.2, SC-63.1, SC-63.2, SH-11 | Specified | S6 (team plan) |
+| SC-40.14, SC-42.1, SC-42.2, SC-47.3, SC-59.1 … SC-59.3, SC-61.1 … SC-61.3, SH-10, SH-12 | Specified | S7 (team plan) |
 | SC-21.1 … SC-21.4, SC-23.2 … SC-23.5, SC-24.1 … SC-24.4, SC-25.1 … SC-25.3, SC-50.1 … SC-50.4, SC-52.1 … SC-52.4 | Specified | S8 (team plan) |
 
 Check: 15 shared + 223 page sections = 238, matching [Phase 5 §13](./phase-5-section-blueprints.md#13-section-inventory).
@@ -389,28 +418,31 @@ Check: 15 shared + 223 page sections = 238, matching [Phase 5 §13](./phase-5-se
 
 | Contracts | Status | Stage or sprint |
 | --- | --- | --- |
-| IC-01, IC-02, IC-03, IC-04, IC-09, IC-11, IC-12, IC-14, IC-19, IC-38, IC-41, IC-44, IC-46, IC-52, IC-55, IC-59, IC-60, IC-67 | In progress | Solo 1 |
-| IC-05, IC-07, IC-08, IC-10, IC-18, IC-20, IC-21, IC-22, IC-24, IC-25, IC-30, IC-32, IC-56 | In progress | Solo 2 |
+| IC-01, IC-02, IC-03, IC-04, IC-09, IC-11, IC-12, IC-14, IC-19, IC-38, IC-41, IC-44, IC-46, IC-51, IC-52, IC-55, IC-59, IC-60, IC-67 | In progress | Solo 1 |
+| IC-05, IC-07, IC-08, IC-10, IC-18, IC-20, IC-21, IC-22, IC-24, IC-25, IC-30, IC-32, IC-56, IC-58 | In progress | Solo 2 |
 | IC-23, IC-57 | In progress | Built ahead (S3 team plan) |
 | IC-61 | In progress | Built ahead (S4 team plan) |
 | IC-65 | In progress | Built ahead (S6 team plan) |
+| IC-33 | In progress | After stage 7 (S4 team plan) |
+| IC-47 | In progress | After stage 7 (S8 team plan) |
+| IC-28 | In progress | After stage 7 (S4 team plan) |
+| IC-35 | In progress | After stage 7 (S7 team plan) |
+| IC-34 | In progress | After stage 7 (S4 team plan) |
 | IC-16, IC-36, IC-45, IC-50, IC-53, IC-54 | In progress | Built ahead (S7 team plan) |
 | IC-49 | In progress | Built ahead (S8 team plan) |
-| IC-51 | Scheduled | Solo 1 |
-| IC-58 | Scheduled | Solo 2 |
 | IC-06, IC-39, IC-68 | In progress | Solo 3 |
 | IC-29, IC-31 | In progress | Solo 4 |
-| IC-15, IC-40 | Scheduled | Solo 5 |
+| IC-15, IC-40 | In progress | Solo 5 |
 | IC-26, IC-27 | In progress | Solo 6 |
 | IC-43 | In progress | Solo 7 |
 | IC-13, IC-63 | Specified | S2 (team plan) |
-| IC-28, IC-33, IC-34, IC-62 | Specified | S4 (team plan) |
+| IC-62 | Specified | S4 (team plan) |
 | IC-66 | Specified | S5 (team plan) |
 | IC-42 | Specified | S6 (team plan) |
-| IC-17, IC-35, IC-37 | Specified | S7 (team plan) |
-| IC-47, IC-48, IC-64 | Specified | S8 (team plan) |
+| IC-17, IC-37 | Specified | S7 (team plan) |
+| IC-48, IC-64 | Specified | S8 (team plan) |
 
-In progress contracts build on existing files, all in `components/ui/` unless named otherwise: IC-01 `input.tsx` and `field.tsx`, IC-02 `error-summary.tsx`, IC-03 `board-field.tsx` (reveal) with `use-caps-lock.ts`, IC-04 `code-step.tsx`, IC-05 `combobox.tsx` (the estimator's place fields included), IC-06 `assignment-dialog.tsx`, IC-07 `select.tsx` (single select; multi-select remains), IC-08 `date-field.tsx`, `date-range-field.tsx` and `calendar-panel.tsx` with the 15-minute step, IC-09 `radio-group.tsx` (equipment on both lane forms), IC-10 `check-call.tsx`, IC-11 `button.tsx`, IC-12 `confirm-dialog.tsx` and `reason-dialog.tsx`, IC-14 `announcer-provider.tsx`, IC-16 `tabs.tsx`, IC-18 `slider.tsx` in `load-board-fields.tsx`, IC-19 `search-field.tsx`, IC-20 `shipments-filter-panel.tsx` with `filter-chip.tsx`, IC-21 `pagination.tsx`, IC-22 `data-table.tsx`, IC-23 `table-bulk-bar.tsx` with `use-row-selection.ts`, IC-24 `file-drop.tsx` with `document-upload.tsx`, IC-25 `driver-pod.tsx` with `lib/utils/image-check.ts`, IC-26 `book-signing.tsx`, IC-27 `book-load.tsx`, IC-29 `driver-stop-action.tsx` with `driver-step-sheet.tsx`, IC-30 `freight-map.tsx`, IC-31 `lib/driver/directions.ts` from `driver-stop-card.tsx`, IC-32 `disclosure.tsx`, IC-36 `switch.tsx`, IC-38 `consent-check.tsx`, IC-39 `assignment-invite.tsx`, IC-43 `invoice-payment.tsx`, IC-41 `dialog.tsx` and `drawer.tsx`, IC-44 `copy-button.tsx` and `share-link.tsx`, IC-45 `trend-chart.tsx` with `trend-table.tsx`, IC-46 `countdown.tsx`, IC-49 `use-shortcut.ts` (the quick-find shortcut only), IC-50 `quick-find.tsx`, IC-52 `skip-link.tsx`, IC-53 `notification-bell.tsx`, IC-54 `session-timeout.tsx`, IC-55 `connectivity-bar.tsx`, IC-56 `toggletip.tsx`, IC-57 `menu.tsx`, IC-59 `status-label.tsx` and `status-lane.tsx`, IC-60 `section-failure.tsx`, IC-61 `import-intake.tsx` with `import-mapping.tsx`, IC-65 `shipments-export-dialog.tsx`, IC-68 `dispatch-grid.tsx`, IC-67 `stop-instructions.tsx` (version check on save).
+In progress contracts build on existing files, all in `components/ui/` unless named otherwise: IC-01 `input.tsx` and `field.tsx`, IC-02 `error-summary.tsx`, IC-03 `board-field.tsx` (reveal) with `use-caps-lock.ts`, IC-04 `code-step.tsx`, IC-05 `combobox.tsx` (the estimator's place fields included), IC-06 `assignment-dialog.tsx`, IC-07 `select.tsx` (single select; multi-select remains), IC-08 `date-field.tsx`, `date-range-field.tsx` and `calendar-panel.tsx` with the 15-minute step, IC-09 `radio-group.tsx` (equipment on both lane forms), IC-10 `check-call.tsx`, IC-11 `button.tsx`, IC-12 `confirm-dialog.tsx` and `reason-dialog.tsx`, IC-14 `announcer-provider.tsx`, IC-15 `post-step-frame.tsx`, IC-16 `tabs.tsx`, IC-18 `slider.tsx` in `load-board-fields.tsx`, IC-19 `search-field.tsx`, IC-20 `shipments-filter-panel.tsx` with `filter-chip.tsx`, IC-21 `pagination.tsx`, IC-22 `data-table.tsx`, IC-23 `table-bulk-bar.tsx` with `use-row-selection.ts`, IC-24 `file-drop.tsx` with `document-upload.tsx`, IC-25 `driver-pod.tsx` with `lib/utils/image-check.ts`, IC-26 `book-signing.tsx`, IC-27 `book-load.tsx`, IC-28 `carrier-bid-form.tsx` with `bid-decision-dialog.tsx`, IC-29 `driver-stop-action.tsx` with `driver-step-sheet.tsx`, IC-30 `freight-map.tsx`, IC-31 `lib/driver/directions.ts` from `driver-stop-card.tsx`, IC-32 `disclosure.tsx`, IC-35 `message-composer.tsx` on `text-area.tsx`, IC-33 `carrier-recommendation.tsx` and `watch-toggle.tsx`, IC-34 `saved-search-alerts.tsx`, IC-36 `switch.tsx`, IC-38 `consent-check.tsx`, IC-39 `assignment-invite.tsx`, IC-40 `post-stop-controls.tsx`, IC-43 `invoice-payment.tsx`, IC-41 `dialog.tsx` and `drawer.tsx`, IC-44 `copy-button.tsx` and `share-link.tsx`, IC-45 `trend-chart.tsx` with `trend-table.tsx`, IC-46 `countdown.tsx`, IC-47 the claim and release in `quote-desk.tsx`, IC-49 `use-shortcut.ts` (the quick-find shortcut only), IC-50 `quick-find.tsx`, IC-51 `breadcrumbs.tsx` over `lib/navigation/trails.ts`, IC-52 `skip-link.tsx`, IC-53 `notification-bell.tsx`, IC-54 `session-timeout.tsx`, IC-55 `connectivity-bar.tsx`, IC-56 `toggletip.tsx`, IC-57 `menu.tsx`, IC-58 `document-preview.tsx`, IC-59 `status-label.tsx` and `status-lane.tsx`, IC-60 `section-failure.tsx`, IC-61 `import-intake.tsx` with `import-mapping.tsx`, IC-65 `shipments-export-dialog.tsx`, IC-68 `dispatch-grid.tsx`, IC-67 `stop-instructions.tsx` (version check on save).
 
 Check: 68 contracts, matching [Phase 6 §13](./phase-6-interaction-contracts.md#13-contract-usage-index).
 
@@ -547,11 +579,11 @@ Each stage's sections and contracts are listed in §9.4 and §9.5. A stage ends 
 
 **Slice limits.** Inside slice pages, these parts wait for their own features. Until then they are not offered at all, rather than shown disabled:
 
-- Bidding and counter-offers (XF-03) and the preferred-carrier waterfall (XF-04): SC-27.5 offers the open market with book-now only; SC-33.2 and SC-40.4 offer booking only.
-- Watching loads and shipper scores on the load board (IC-33, SH-09).
+- Bidding and counter-offers (XF-03, lifted on 2026-11-30 when PG-28 shipped) and the preferred-carrier waterfall (XF-04, lifted on 2026-11-30 when PG-29 shipped): SC-27.5 offers the open market with book-now only; SC-33.2 and SC-40.4 offer booking only.
+- Watching loads and shipper scores on the load board (IC-33, SH-09). Watching was lifted on 2026-11-30 when PG-36 shipped; shipper scores still wait for SH-09.
 - Export and bulk actions in collections (IC-65, IC-23), except on PG-26, where the maintainer approved export jobs and bulk tracking links on 2026-11-06 and they are built.
 - Messaging: SC-39.7 offers the call route only until SH-04 ships.
-- Custom quotes: SC-27.4 offers no custom-quote route until SC-27.7 and PG-66 ship together (XS-18).
+- Custom quotes: SC-27.4 offers no custom-quote route until SC-27.7 and PG-66 ship together (XS-18). Lifted on 2026-11-30, when both shipped.
 - SSO (SC-10.3): not offered from PG-10 until it ships.
 
 **Interim behaviour while pages are outside the slice.** These are build-time stand-ins, not spec changes:

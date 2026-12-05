@@ -12,3 +12,10 @@ const formatterOf = (currency: string) => {
 };
 
 export const formatMoney = (cents: number, currency: string) => formatterOf(currency).format(cents / CENTS_PER_UNIT);
+
+const AMOUNT = /^\d+(\.\d{1,2})?$/;
+
+export const centsFrom = (text: string) => {
+    const plain = text.replace(/[$,\s]/g, "");
+    return AMOUNT.test(plain) && Number(plain) > 0 ? Math.round(Number(plain) * CENTS_PER_UNIT) : null;
+};
