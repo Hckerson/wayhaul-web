@@ -144,6 +144,8 @@ export const attentionItemDtoSchema = z.object({
     timeZone: z.string().nullable(),
     action: z.enum(["assign", "decideApproval", "respondTender"]).nullable(),
     actionable: z.boolean(),
+    amendmentId: z.string().nullable().optional(),
+    approvalId: z.string().nullable().optional(),
 });
 export type AttentionItemDto = z.infer<typeof attentionItemDtoSchema>;
 
@@ -339,6 +341,7 @@ export const amendmentSummaryDtoSchema = z.object({
     id: z.string(),
     respondBy: z.string(),
     lapsed: z.boolean(),
+    stage: z.enum(["approval", "carrier"]),
 });
 export type AmendmentSummaryDto = z.infer<typeof amendmentSummaryDtoSchema>;
 
@@ -489,6 +492,7 @@ export const loadDtoSchema = z.object({
     createdAt: z.string(),
     updatedAt: z.string(),
     invoiceId: z.string().nullable(),
+    openAmendment: amendmentSummaryDtoSchema.nullable(),
 });
 export type LoadDto = z.infer<typeof loadDtoSchema>;
 
@@ -1170,6 +1174,7 @@ export const bidApprovalDtoSchema = z.object({
     approvers: z.array(z.string()),
     deadline: z.string(),
     canDecide: z.boolean(),
+    requestId: z.string(),
 });
 export type BidApprovalDto = z.infer<typeof bidApprovalDtoSchema>;
 
@@ -1220,16 +1225,6 @@ export const bidResponseDtoSchema = z.object({
     idempotencyKey: z.string(),
 });
 export type BidResponseDto = z.infer<typeof bidResponseDtoSchema>;
-
-export const bidApprovalDecisionDtoSchema = z.object({
-    decision: z.enum(["approve", "reject"]),
-    reason: z.string().optional(),
-    version: z.number(),
-    idempotencyKey: z.string(),
-});
-export type BidApprovalDecisionDto = z.infer<
-    typeof bidApprovalDecisionDtoSchema
->;
 
 export const carrierBidDtoSchema = z.object({
     amountCents: z.number(),
@@ -2130,6 +2125,18 @@ export type ImportConfirmRequestDto = z.infer<
     typeof importConfirmRequestDtoSchema
 >;
 
+export const facilityRangeDtoSchema = z.object({
+    opens: z.string(),
+    closes: z.string(),
+});
+export type FacilityRangeDto = z.infer<typeof facilityRangeDtoSchema>;
+
+export const facilityHoursDtoSchema = z.object({
+    day: z.enum(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]),
+    ranges: z.array(facilityRangeDtoSchema),
+});
+export type FacilityHoursDto = z.infer<typeof facilityHoursDtoSchema>;
+
 export const facilityOptionDtoSchema = z.object({
     id: z.string(),
     name: z.string(),
@@ -2138,6 +2145,10 @@ export const facilityOptionDtoSchema = z.object({
     line1: z.string(),
     postalCode: z.string(),
     timeZone: z.string(),
+    facilityType: z.enum(["pickup", "delivery", "both"]),
+    archived: z.boolean(),
+    geocode: z.enum(["verified", "manual"]),
+    hours: z.array(facilityHoursDtoSchema),
 });
 export type FacilityOptionDto = z.infer<typeof facilityOptionDtoSchema>;
 
@@ -2993,3 +3004,355 @@ export type DeleteSavedSearchDto = z.infer<typeof deleteSavedSearchDtoSchema>;
 
 export const savedSearchDeletedDtoSchema = z.object({ id: z.string() });
 export type SavedSearchDeletedDto = z.infer<typeof savedSearchDeletedDtoSchema>;
+
+export const approvalPartyDtoSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+});
+export type ApprovalPartyDto = z.infer<typeof approvalPartyDtoSchema>;
+
+export const approvalPlaceDtoSchema = z.object({
+    city: z.string(),
+    region: z.string(),
+});
+export type ApprovalPlaceDto = z.infer<typeof approvalPlaceDtoSchema>;
+
+export const approvalSubjectDtoSchema = z.object({
+    origin: approvalPlaceDtoSchema,
+    destination: approvalPlaceDtoSchema,
+    pickupStart: z.string(),
+    timeZone: z.string(),
+    equipment: z.enum(["dry-van", "reefer", "flatbed"]),
+    commodity: z.string(),
+    loadStatus: z.string(),
+    carrier: approvalPartyDtoSchema.nullable(),
+    scorecard: bidScorecardDtoSchema.nullable(),
+});
+export type ApprovalSubjectDto = z.infer<typeof approvalSubjectDtoSchema>;
+
+export const approvalDecisionDtoSchema = z.object({
+    decision: z.enum(["approve", "reject", "requestChanges"]),
+    by: z.string(),
+    at: z.string(),
+    reason: z.string().nullable(),
+    outcome: z.string().nullable(),
+});
+export type ApprovalDecisionDto = z.infer<typeof approvalDecisionDtoSchema>;
+
+export const approvalRequestDtoSchema = z.object({
+    id: z.string(),
+    type: z.enum(["post", "bid", "amendment", "accessorial"]),
+    status: z.enum([
+        "pending",
+        "approved",
+        "rejected",
+        "changesRequested",
+        "expired",
+        "withdrawn",
+    ]),
+    loadId: z.string(),
+    bidId: z.string().nullable(),
+    amendmentId: z.string().nullable(),
+    subject: approvalSubjectDtoSchema,
+    requester: approvalPartyDtoSchema,
+    amount: moneyDtoSchema,
+    limitCents: z.number(),
+    deadline: z.string(),
+    note: z.string().nullable(),
+    version: z.number(),
+    createdAt: z.string(),
+    decision: approvalDecisionDtoSchema.nullable(),
+    canDecide: z.boolean(),
+    mine: z.boolean(),
+    approvers: z.array(z.string()),
+});
+export type ApprovalRequestDto = z.infer<typeof approvalRequestDtoSchema>;
+
+export const approvalListDtoSchema = z.object({
+    items: z.array(approvalRequestDtoSchema),
+    total: z.number(),
+    nextCursor: z.string().nullable(),
+    approvers: z.array(z.string()),
+    checkedAt: z.string(),
+});
+export type ApprovalListDto = z.infer<typeof approvalListDtoSchema>;
+
+export const approvalSimilarDtoSchema = z.object({
+    requestId: z.string(),
+    loadId: z.string(),
+    amountCents: z.number(),
+    decision: z.enum(["approve", "reject", "requestChanges"]),
+    by: z.string(),
+    at: z.string(),
+});
+export type ApprovalSimilarDto = z.infer<typeof approvalSimilarDtoSchema>;
+
+export const approvalLaneDtoSchema = z.object({
+    medianCents: z.number().nullable(),
+    minCents: z.number().nullable(),
+    maxCents: z.number().nullable(),
+    sample: z.number(),
+    periodDays: z.number(),
+    currency: z.string(),
+    similar: z.array(approvalSimilarDtoSchema),
+});
+export type ApprovalLaneDto = z.infer<typeof approvalLaneDtoSchema>;
+
+export const decideApprovalDtoSchema = z.object({
+    decision: z.enum(["approve", "reject", "requestChanges"]),
+    reason: z.string().optional(),
+    version: z.number(),
+    idempotencyKey: z.string(),
+});
+export type DecideApprovalDto = z.infer<typeof decideApprovalDtoSchema>;
+
+export const approvalDecisionResultDtoSchema = z.object({
+    request: approvalRequestDtoSchema,
+    outcome: z.enum([
+        "posted",
+        "accepted",
+        "returned",
+        "reopened",
+        "changesRequested",
+        "opened",
+        "withdrawn",
+        "failed",
+    ]),
+});
+export type ApprovalDecisionResultDto = z.infer<
+    typeof approvalDecisionResultDtoSchema
+>;
+
+export const approvalDelegationDtoSchema = z.object({
+    id: z.string(),
+    delegate: approvalPartyDtoSchema,
+    from: z.string(),
+    to: z.string(),
+    active: z.boolean(),
+});
+export type ApprovalDelegationDto = z.infer<typeof approvalDelegationDtoSchema>;
+
+export const approvalDelegationListDtoSchema = z.object({
+    items: z.array(approvalDelegationDtoSchema),
+    eligible: z.array(approvalPartyDtoSchema),
+    checkedAt: z.string(),
+});
+export type ApprovalDelegationListDto = z.infer<
+    typeof approvalDelegationListDtoSchema
+>;
+
+export const createApprovalDelegationDtoSchema = z.object({
+    delegateId: z.string(),
+    from: z.string(),
+    to: z.string(),
+    idempotencyKey: z.string(),
+});
+export type CreateApprovalDelegationDto = z.infer<
+    typeof createApprovalDelegationDtoSchema
+>;
+
+export const approvalDelegationEndedDtoSchema = z.object({ id: z.string() });
+export type ApprovalDelegationEndedDto = z.infer<
+    typeof approvalDelegationEndedDtoSchema
+>;
+
+export const amendmentValueDtoSchema = z.object({
+    text: z.string().nullable(),
+    start: z.string().nullable(),
+    end: z.string().nullable(),
+    number: z.number().nullable(),
+});
+export type AmendmentValueDto = z.infer<typeof amendmentValueDtoSchema>;
+
+export const amendmentTermDtoSchema = z.object({
+    id: z.string(),
+    label: z.string(),
+    kind: z.enum(["window", "weight", "equipment", "text"]),
+    timeZone: z.string().nullable(),
+    current: amendmentValueDtoSchema.nullable(),
+    proposed: amendmentValueDtoSchema.nullable(),
+});
+export type AmendmentTermDto = z.infer<typeof amendmentTermDtoSchema>;
+
+export const moneyChangeDtoSchema = z.object({
+    beforeCents: z.number(),
+    afterCents: z.number(),
+});
+export type MoneyChangeDto = z.infer<typeof moneyChangeDtoSchema>;
+
+export const amendmentDecisionDtoSchema = z.object({
+    outcome: z.enum(["accepted", "declined", "withdrawn"]),
+    byName: z.string(),
+    at: z.string(),
+    reason: z.string().nullable(),
+    cancelledLoad: z.boolean(),
+    signerName: z.string().nullable(),
+});
+export type AmendmentDecisionDto = z.infer<typeof amendmentDecisionDtoSchema>;
+
+export const amendmentDtoSchema = z.object({
+    id: z.string(),
+    loadId: z.string(),
+    status: z.enum([
+        "pendingApproval",
+        "open",
+        "lapsed",
+        "accepted",
+        "declined",
+        "withdrawn",
+    ]),
+    material: z.boolean(),
+    proposedBy: z.string(),
+    proposerOrganisation: z.string(),
+    proposedAt: z.string(),
+    respondBy: z.string(),
+    version: z.number(),
+    revisedAt: z.string().nullable(),
+    terms: z.array(amendmentTermDtoSchema),
+    currency: z.string(),
+    shipperPrice: moneyChangeDtoSchema.nullable(),
+    carrierPay: moneyChangeDtoSchema.nullable(),
+    governingVersion: z.number(),
+    proposedVersion: z.number(),
+    rateConfirmationId: z.string().nullable(),
+    decision: amendmentDecisionDtoSchema.nullable(),
+    approvalRequestId: z.string().nullable(),
+    blockedReason: z.enum(["deadlinePassed", "stopCompleted"]).nullable(),
+    canDecide: z.boolean(),
+    canWithdraw: z.boolean(),
+});
+export type AmendmentDto = z.infer<typeof amendmentDtoSchema>;
+
+export const acceptAmendmentDtoSchema = z.object({
+    version: z.number(),
+    signerName: z.string(),
+    attested: z.boolean(),
+    idempotencyKey: z.string(),
+});
+export type AcceptAmendmentDto = z.infer<typeof acceptAmendmentDtoSchema>;
+
+export const declineAmendmentDtoSchema = z.object({
+    version: z.number(),
+    reason: z.string(),
+    cancelLoad: z.boolean(),
+    idempotencyKey: z.string(),
+});
+export type DeclineAmendmentDto = z.infer<typeof declineAmendmentDtoSchema>;
+
+export const withdrawAmendmentDtoSchema = z.object({
+    version: z.number(),
+    reason: z.string(),
+});
+export type WithdrawAmendmentDto = z.infer<typeof withdrawAmendmentDtoSchema>;
+
+export const facilityAppointmentDtoSchema = z.object({
+    mode: z.enum(["appointment", "firstCome"]),
+    leadHours: z.number().nullable(),
+    lumper: z.boolean(),
+    driverAssist: z.boolean(),
+});
+export type FacilityAppointmentDto = z.infer<
+    typeof facilityAppointmentDtoSchema
+>;
+
+export const facilityPinDtoSchema = z.object({
+    latitude: z.number(),
+    longitude: z.number(),
+});
+export type FacilityPinDto = z.infer<typeof facilityPinDtoSchema>;
+
+export const facilityContactInputDtoSchema = z.object({
+    name: z.string(),
+    role: z.string().nullable(),
+    phone: z.string().nullable(),
+    email: z.string().nullable(),
+});
+export type FacilityContactInputDto = z.infer<
+    typeof facilityContactInputDtoSchema
+>;
+
+export const facilityContactDtoSchema = z.object({
+    id: z.string(),
+    name: z.string(),
+    role: z.string().nullable(),
+    phone: z.string().nullable(),
+    email: z.string().nullable(),
+});
+export type FacilityContactDto = z.infer<typeof facilityContactDtoSchema>;
+
+export const facilityDtoSchema = z.object({
+    id: z.string(),
+    version: z.number(),
+    name: z.string(),
+    line1: z.string(),
+    city: z.string(),
+    region: z.string(),
+    postalCode: z.string(),
+    latitude: z.number(),
+    longitude: z.number(),
+    timeZone: z.string(),
+    facilityType: z.enum(["pickup", "delivery", "both"]),
+    geocode: z.enum(["verified", "manual"]),
+    archived: z.boolean(),
+    hours: z.array(facilityHoursDtoSchema),
+    appointment: facilityAppointmentDtoSchema,
+    instructions: z.string().nullable(),
+    contacts: z.array(facilityContactDtoSchema),
+    activeLoads: z.number(),
+    updatedAt: z.string(),
+    updatedBy: z.string().nullable(),
+});
+export type FacilityDto = z.infer<typeof facilityDtoSchema>;
+
+export const facilityInputDtoSchema = z.object({
+    name: z.string(),
+    line1: z.string(),
+    city: z.string(),
+    region: z.string(),
+    postalCode: z.string(),
+    timeZone: z.string(),
+    facilityType: z.enum(["pickup", "delivery", "both"]),
+    pin: facilityPinDtoSchema.nullable(),
+    hours: z.array(facilityHoursDtoSchema),
+    appointment: facilityAppointmentDtoSchema,
+    instructions: z.string().nullable(),
+    contacts: z.array(facilityContactInputDtoSchema),
+});
+export type FacilityInputDto = z.infer<typeof facilityInputDtoSchema>;
+
+export const facilityUpdateDtoSchema = z.object({
+    version: z.number(),
+    name: z.string(),
+    line1: z.string(),
+    city: z.string(),
+    region: z.string(),
+    postalCode: z.string(),
+    timeZone: z.string(),
+    facilityType: z.enum(["pickup", "delivery", "both"]),
+    pin: facilityPinDtoSchema.nullable(),
+    hours: z.array(facilityHoursDtoSchema),
+    appointment: facilityAppointmentDtoSchema,
+    instructions: z.string().nullable(),
+    contacts: z.array(facilityContactInputDtoSchema),
+});
+export type FacilityUpdateDto = z.infer<typeof facilityUpdateDtoSchema>;
+
+export const facilityArchiveDtoSchema = z.object({
+    version: z.number(),
+    archived: z.boolean(),
+});
+export type FacilityArchiveDto = z.infer<typeof facilityArchiveDtoSchema>;
+
+export const facilityVersionDtoSchema = z.object({ version: z.number() });
+export type FacilityVersionDto = z.infer<typeof facilityVersionDtoSchema>;
+
+export const facilityRemovedDtoSchema = z.object({ facilityId: z.string() });
+export type FacilityRemovedDto = z.infer<typeof facilityRemovedDtoSchema>;
+
+export const geocodeResultDtoSchema = z.object({
+    verified: z.boolean(),
+    latitude: z.number().nullable(),
+    longitude: z.number().nullable(),
+    timeZone: z.string().nullable(),
+});
+export type GeocodeResultDto = z.infer<typeof geocodeResultDtoSchema>;

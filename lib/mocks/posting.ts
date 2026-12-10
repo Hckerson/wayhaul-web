@@ -3,6 +3,7 @@ import { HTTP_STATUS } from "@/lib/constants";
 import type { DraftFreightDto, DraftStopDto, PostLoadResultDto } from "@/lib/contract/schemas";
 import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
 import { MOCK_POSTING, MOCK_POSTING_SCENARIOS } from "@/lib/data/mocks/posting";
+import { raisePost } from "@/lib/mocks/approval-store";
 import { FREIGHT_MESSAGES, recordEvent, staleLoad, withCaller, type MockCaller } from "@/lib/mocks/freight-access";
 import { freightStore } from "@/lib/mocks/freight-store";
 import { fail, ok, playScenario } from "@/lib/mocks/http";
@@ -140,6 +141,7 @@ export const postDraft = withCaller(({ path, body }, { draftId }, caller) => {
     });
     recordEvent(load.id, caller, { type: "statusChanged", category: "status", fromStatus: "Draft", toStatus: status, note: input.data.note ?? note });
     if (status === "Posted") startTender(load, input.data.strategy, now);
+    else raisePost(load, caller.user.email, quote, input.data);
     const result = { loadId: load.id, status, approvers: quote.approval.approvers, decideBy: quote.approval.required ? quote.validUntil : null };
     postings().set(input.data.idempotencyKey, result);
     return ok(HTTP_STATUS.created, result);

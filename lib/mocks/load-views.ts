@@ -1,16 +1,15 @@
 import { can } from "@/lib/auth/capabilities";
-import { MOCK_AMENDMENTS } from "@/lib/data/mocks/carrier-dashboard";
 import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
 import { assignmentDeadline } from "@/lib/fleet/time";
 import { MOCK_ORGANISATIONS } from "@/lib/data/mocks/team";
 import { CURRENCY, SUBTRACTIVE_CHARGES } from "@/lib/loads/constants";
-import { TIME_MS } from "@/lib/constants";
 import { etaOf, latestPosition } from "@/lib/mocks/fleet";
+import { openAmendmentOf } from "@/lib/mocks/amendment-store";
 import { fleetStore } from "@/lib/mocks/fleet-store";
 import { freightStore } from "@/lib/mocks/freight-store";
 import type { MockCaller } from "@/lib/mocks/freight-access";
 import { mockStore } from "@/lib/mocks/store";
-import type { LoadAssignmentDto, LoadDto, LoadSummaryDto } from "@/lib/contract/schemas";
+import type { AmendmentSummaryDto, LoadAssignmentDto, LoadDto, LoadSummaryDto } from "@/lib/contract/schemas";
 import { INVOICED_STATUSES, invoiceIdOf } from "@/lib/billing/constants";
 import type { ChargeParty, MockCharge, MockLoad, MockStop } from "@/lib/types";
 
@@ -80,15 +79,16 @@ export const toLoadDetail = (load: MockLoad, caller: MockCaller, now: number): L
     invoiceId: INVOICED_STATUSES.includes(load.status) && can(caller.user.roles, "payInvoices") ? invoiceIdOf(load.id) : null,
     createdAt: load.createdAt,
     updatedAt: load.updatedAt,
+    openAmendment: amendmentOf(load, caller, now),
 });
 
 const iso = (instant: number) => new Date(instant).toISOString();
 
-const amendmentOf = (load: MockLoad, now: number) => {
-    const seed = MOCK_AMENDMENTS[load.id];
-    if (!seed) return null;
-    const respondBy = load.seededAt + seed.respondInHours * TIME_MS.hour;
-    return { id: seed.id, respondBy: iso(respondBy), lapsed: respondBy <= now };
+const amendmentOf = (load: MockLoad, caller: MockCaller, now: number): AmendmentSummaryDto | null => {
+    const open = openAmendmentOf(load.id, now);
+    const stage = open?.status === "pendingApproval" ? "approval" : "carrier";
+    if (!open || (stage === "approval" && !caller.staff && caller.side !== "shipper")) return null;
+    return { id: open.id, respondBy: iso(open.respondBy), lapsed: open.respondBy <= now, stage };
 };
 
 const assignmentSummaryOf = (load: MockLoad, caller: MockCaller) => {
@@ -114,6 +114,6 @@ export const toLoadSummary = (load: MockLoad, caller: MockCaller, now: number): 
         assignment: assignmentSummaryOf(load, caller),
         assignBy: load.status === "Booked" && !load.driver ? iso(assignmentDeadline(load.stops[0].windowStart)) : null,
         carrierPayCents: can(caller.user.roles, "viewCarrierPay") && load.carrier ? moneyOf(load.charges, "carrier").totalCents : null,
-        openAmendment: amendmentOf(load, now),
+        openAmendment: amendmentOf(load, caller, now),
     };
 };

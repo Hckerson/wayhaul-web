@@ -6,10 +6,13 @@ import type { AttentionItemDto } from "@/lib/contract/schemas";
 import { shortMoment } from "@/lib/loads/shipments";
 import { UI_LOCALE } from "@/lib/ui/constants";
 import { zoneLabel } from "@/lib/utils/date-value";
+import { queryString } from "@/lib/utils/query-string";
 
 const day = new Intl.DateTimeFormat(UI_LOCALE, { weekday: "short", day: "numeric", month: "short" });
 
-export const attentionHref = ({ type, subjectId, deadline }: Pick<AttentionItemDto, "type" | "subjectId" | "deadline">) => {
+export const attentionHref = ({ type, subjectId, deadline, amendmentId, approvalId }: Pick<AttentionItemDto, "type" | "subjectId" | "deadline" | "amendmentId" | "approvalId">) => {
+    if ((type === "approvalAwaiting" || type === "approvalRequested") && approvalId) return `${appRoutes.approvals()}${queryString({ request: approvalId })}`;
+    if (type === "amendmentAwaiting" && amendmentId) return appRoutes.amendment(subjectId, amendmentId);
     if (type === "invoiceDue") return invoiceListHref({ due: deadline && Date.parse(deadline) < new Date().getTime() ? "overdue" : "week" });
     if (type === "tenderAwaiting") return appRoutes.bookLoad(subjectId);
     return type === "documentExpiring" ? null : appRoutes.load(subjectId);

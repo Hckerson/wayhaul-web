@@ -1,7 +1,6 @@
 export const MOCK_SHIPPER_ATTENTION = {
     uncoveredHours: 36,
     invoiceDueDays: 7,
-    approvalHours: 24,
     reasons: {
         uncovered: "No carrier yet. Pickup in {city} opens soon.",
         late: "Running late to {city}.",
@@ -10,5 +9,6 @@ export const MOCK_SHIPPER_ATTENTION = {
         invoiceDue: "{amount} due for {load}.",
         approvalAwaiting: "Waiting for your approval to post.",
         approvalRequested: "Waiting for an approver.",
+        bid: { approvalAwaiting: "Waiting for your approval to accept {carrier}'s bid.", approvalRequested: "Your acceptance of {carrier}'s bid is waiting for an approver." },
     },
 } as const;
