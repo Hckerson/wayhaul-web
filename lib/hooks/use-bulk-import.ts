@@ -6,14 +6,13 @@ import { IMPORT_BUSY, IMPORT_RULES } from "@/lib/loads/imports";
 import type { ImportOutcome } from "@/lib/types";
 import { READ_RETRY } from "@/lib/utils/action-result";
 import { downloadLinkEnvelopeSchema } from "@/lib/validations/freight";
-import { facilitiesEnvelopeSchema, importBatchEnvelopeSchema, importBatchPageEnvelopeSchema, importRowPageEnvelopeSchema } from "@/lib/validations/imports";
+import { importBatchEnvelopeSchema, importBatchPageEnvelopeSchema, importRowPageEnvelopeSchema } from "@/lib/validations/imports";
 
 export const importKeys = {
     all: ["imports"] as const,
     list: ["imports", "list"] as const,
     batch: (batchId: string) => ["imports", "batch", batchId] as const,
     rows: (batchId: string) => ["imports", "rows", batchId] as const,
-    facilities: ["facilities"] as const,
 };
 
 export const importBusy = (batch: ImportBatchDto | undefined) => batch !== undefined && IMPORT_BUSY.includes(batch.status);
@@ -48,14 +47,6 @@ export const useImportRows = (batchId: string, outcome: ImportOutcome | null) =>
         initialPageParam: "",
         getNextPageParam: (page) => page.nextCursor ?? undefined,
         placeholderData: keepPreviousData,
-        ...READ_RETRY,
-    });
-
-export const useFacilities = () =>
-    useQuery({
-        queryKey: importKeys.facilities,
-        queryFn: async ({ signal }) => facilitiesEnvelopeSchema.parse(await local.get(apiRoutes.facilities(), { signal })).data,
-        staleTime: Infinity,
         ...READ_RETRY,
     });
 
