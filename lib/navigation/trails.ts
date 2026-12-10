@@ -29,6 +29,11 @@ export const loadTrail = (roles: readonly RoleKey[], back: string | null): Crumb
     return [PARENTS.dashboard()];
 };
 
+export const amendmentTrail = (roles: readonly RoleKey[], loadId: string, back: string | null): Crumb[] => [
+    ...loadTrail(roles, back),
+    { label: loadId, href: withBack(appRoutes.load(loadId), back) },
+];
+
 export const bookingTrail = (loadId: string, back: string | null): Crumb[] => [PARENTS.loadBoard(back), { label: loadId, href: null }];
 
 export const invoiceTrail = (): Crumb[] => [PARENTS.shipperHome(), PARENTS.invoices()];

@@ -2,6 +2,7 @@ import clsx from "clsx";
 import type { ReactNode } from "react";
 
 interface Props {
+    amendment?: ReactNode;
     actions: ReactNode;
     coverage: ReactNode;
     assignment: ReactNode;
@@ -17,7 +18,7 @@ interface Props {
 const SLOT = "flex flex-col gap-4 empty:hidden";
 const COLUMN = "contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4";
 
-export default function LoadSections({ actions, coverage, assignment, tracking, share, stops, money, documents, timeline, conversation }: Props) {
+export default function LoadSections({ amendment, actions, coverage, assignment, tracking, share, stops, money, documents, timeline, conversation }: Props) {
     return (
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
             <div className={COLUMN}>
@@ -26,6 +27,7 @@ export default function LoadSections({ actions, coverage, assignment, tracking, 
                 <div className={clsx(SLOT, "order-9")}>{conversation}</div>
             </div>
             <div className={COLUMN}>
+                <div className={clsx(SLOT, "order-1")}>{amendment}</div>
                 <div className={clsx(SLOT, "order-1")}>{actions}</div>
                 <div className={clsx(SLOT, "order-2")}>{coverage}</div>
                 <div className={clsx(SLOT, "order-2")}>{assignment}</div>

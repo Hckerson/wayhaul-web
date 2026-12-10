@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import LoadActions from "@/components/common/load-actions";
+import LoadAmendment from "@/components/common/load-amendment";
 import LoadAssignment from "@/components/common/load-assignment";
 import LoadCoverage from "@/components/common/load-coverage";
 import LoadDocuments from "@/components/common/load-documents";
@@ -38,6 +39,7 @@ export default async function LoadPage({ params, searchParams }: Props) {
         <WorkspacePage>
             <LoadHeader initial={load} trail={trail} />
             <LoadSections
+                amendment={<LoadAmendment initial={load} />}
                 actions={<LoadActions initial={load} />}
                 coverage={<LoadCoverage initial={load} />}
                 assignment={<LoadAssignment initial={load} />}
