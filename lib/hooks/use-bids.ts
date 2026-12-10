@@ -1,12 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { decideBidApproval } from "@/lib/actions/decide-bid-approval";
 import { respondToBid } from "@/lib/actions/respond-to-bid";
 import { respondToCounter } from "@/lib/actions/respond-to-counter";
 import { submitBid } from "@/lib/actions/submit-bid";
 import { local } from "@/lib/api-client";
 import { apiRoutes } from "@/lib/api-routes";
 import { BIDDING } from "@/lib/bids/constants";
-import type { BidApprovalDecisionDto, BidResponseDto, CarrierBidDto, CarrierBidResponseDto } from "@/lib/contract/schemas";
+import type { BidResponseDto, CarrierBidDto, CarrierBidResponseDto } from "@/lib/contract/schemas";
 import { attentionKeys } from "@/lib/hooks/use-attention";
 import { loadBoardKeys } from "@/lib/hooks/use-load-board";
 import { loadKeys } from "@/lib/hooks/use-loads";
@@ -49,8 +48,7 @@ const useSettled = () => {
 export const useBidActions = () => {
     const onSettled = useSettled();
     const respond = useMutation({ mutationFn: async ({ bidId, input }: { bidId: string; input: BidResponseDto }) => unwrap(await respondToBid(bidId, input)), onSettled });
-    const decide = useMutation({ mutationFn: async ({ bidId, input }: { bidId: string; input: BidApprovalDecisionDto }) => unwrap(await decideBidApproval(bidId, input)), onSettled });
-    return { respond, decide };
+    return { respond };
 };
 
 export const useCarrierBidActions = (loadId: string) => {

@@ -3,7 +3,7 @@ import { createLinks } from "@/lib/mocks/bulk-tracking";
 import { completeUpload, downloadDocument, listDocuments, previewDocument, requestUpload } from "@/lib/mocks/documents";
 import { createExport, downloadExport, findExport } from "@/lib/mocks/load-exports";
 import { confirmImport, excludeImportRows, importRows, mapImport, priceImport, updateImportRow } from "@/lib/mocks/import-steps";
-import { completeImport, createImport, findImport, importResults, importTemplate, listFacilities, listImports } from "@/lib/mocks/imports";
+import { completeImport, createImport, findImport, importResults, importTemplate, listImports } from "@/lib/mocks/imports";
 import { loadFacets } from "@/lib/mocks/load-facets";
 import { transitionLoad } from "@/lib/mocks/load-transitions";
 import { cancellationTerms, countLoads, findLoad, listLoads, updateStopInstructions } from "@/lib/mocks/loads";
@@ -61,5 +61,4 @@ export const FREIGHT_HANDLERS: Record<string, MockHandler> = {
     [`POST ${routes.importsPrice(BATCH)}`]: priceImport,
     [`POST ${routes.importsConfirm(BATCH)}`]: confirmImport,
     [`GET ${routes.importsResults(BATCH)}`]: importResults,
-    [`GET ${routes.facilitiesFindAll()}`]: listFacilities,
 };

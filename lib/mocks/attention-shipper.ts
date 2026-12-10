@@ -4,8 +4,13 @@ import type { AttentionItemDto } from "@/lib/contract/schemas";
 import { MOCK_ATTENTION } from "@/lib/data/mocks/carrier-dashboard";
 import { MOCK_SHIPPER_ATTENTION as SEED } from "@/lib/data/mocks/attention-shipper";
 import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
+import { MOCK_ORGANISATIONS } from "@/lib/data/mocks/team";
 import { TRACKING } from "@/lib/loads/constants";
 import { minutesSince } from "@/lib/loads/tracking";
+import { lapse } from "@/lib/mocks/approval-completers";
+import { approvalStore } from "@/lib/mocks/approval-store";
+import { decides } from "@/lib/mocks/approval-views";
+import { bidStore } from "@/lib/mocks/bid-store";
 import { hasPod } from "@/lib/mocks/driver-trips";
 import { etaOf, latestPosition } from "@/lib/mocks/fleet";
 import type { MockCaller } from "@/lib/mocks/freight-access";
@@ -35,13 +40,21 @@ const item = (load: MockLoad, type: AttentionType, reason: string, deadline: num
     actionable: action !== null,
 });
 
-const serviceItems = (load: MockLoad, approver: boolean, now: number): AttentionItemDto[] => {
+const approvalItems = (caller: MockCaller, now: number): AttentionItemDto[] =>
+    [...approvalStore().requests.values()].flatMap((request) => {
+        lapse(request, now);
+        const load = freightStore().loads.get(request.loadId);
+        const decider = decides(caller, request.organisation) && request.requester !== caller.user.email;
+        if (!load || request.status !== "pending" || request.organisation !== caller.organisation || (!decider && request.requester !== caller.user.email)) return [];
+        const type = decider ? "approvalAwaiting" : "approvalRequested";
+        const carrier = request.bidId ? (bidStore().get(request.bidId)?.carrier ?? "") : "";
+        const reason = fillTemplate(request.type === "bid" ? reasons.bid[type] : reasons[type], { carrier: MOCK_ORGANISATIONS[carrier]?.name ?? carrier });
+        return [{ ...item(load, type, reason, Date.parse(request.deadline), decider ? "decideApproval" : null), id: `${type}:${request.id}`, approvalId: request.id }];
+    });
+
+const serviceItems = (load: MockLoad, now: number): AttentionItemDto[] => {
     const pickup = Date.parse(load.stops[0].windowStart);
     const last = facilityOf(load, "last");
-    if (load.status === "PendingApproval") {
-        const deadline = Date.parse(load.updatedAt) + SEED.approvalHours * TIME_MS.hour;
-        return [approver ? item(load, "approvalAwaiting", reasons.approvalAwaiting, deadline, "decideApproval") : item(load, "approvalRequested", reasons.approvalRequested, deadline)];
-    }
     if (load.status === "Posted" && pickup - now <= SEED.uncoveredHours * TIME_MS.hour) {
         return [item(load, "uncoveredNearPickup", fillTemplate(reasons.uncovered, { city: facilityOf(load, "first").city }), pickup)];
     }
@@ -78,7 +91,6 @@ export const shipperAttention = (caller: MockCaller, now: number): AttentionItem
     if (!organisation || side !== "shipper") return [];
     const service = hasAnyRole(user.roles, SERVICE);
     const money = hasAnyRole(user.roles, MONEY);
-    const approver = hasAnyRole(user.roles, ["shipper.approver"]);
     const loads = [...freightStore().loads.values()].filter((load) => load.shipper === organisation);
-    return [...(service ? loads.flatMap((load) => serviceItems(load, approver, now)) : []), ...(money ? loads.flatMap((load) => invoiceItem(load, now)) : [])];
+    return [...(service ? [...approvalItems(caller, now), ...loads.flatMap((load) => serviceItems(load, now))] : []), ...(money ? loads.flatMap((load) => invoiceItem(load, now)) : [])];
 };

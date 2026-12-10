@@ -11,10 +11,9 @@ import { DATE_VALUE_FORMAT } from "@/lib/constants";
 import type { SavedSearchDto } from "@/lib/contract/schemas";
 import { SAVED_COPY } from "@/lib/data/saved/copy";
 import { useSavedSearchActions } from "@/lib/hooks/use-saved";
-import { dayStart } from "@/lib/saved/search";
 import type { AlertSettings } from "@/lib/types";
 import { errorMessage, failureFrom } from "@/lib/utils/action-result";
-import { dateFormatter, todayValue } from "@/lib/utils/date-formatter";
+import { dateFormatter, dayStart, todayValue } from "@/lib/utils/date-formatter";
 import { fillTemplate } from "@/lib/utils/fill-template";
 
 interface Props {

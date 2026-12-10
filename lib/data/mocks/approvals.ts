@@ -1,0 +1,106 @@
+import type { MockApprovalSpec } from "@/lib/types";
+
+const northline = { organisation: "northline" } as const;
+const dana = "dispatch@northline.example";
+const mara = "Mara Lindqvist";
+
+export const MOCK_APPROVALS: readonly MockApprovalSpec[] = [
+    {
+        ...northline,
+        id: "apr_post_9WF",
+        type: "post",
+        loadId: "HL-9WF6TA2B",
+        requester: "fresh@northline.example",
+        limitCents: 75_000,
+        deadlineHours: 20,
+        ageHours: 4,
+        note: "Dealer needs the tractor on site before the Omaha farm show.",
+        strategy: "both",
+    },
+    {
+        ...northline,
+        id: "apr_bid_5TB",
+        type: "bid",
+        loadId: "HL-5TB8XN4R",
+        bidId: "bid_5TB_ridgeway",
+        requester: dana,
+        amountCents: 629_412,
+        limitCents: 600_000,
+        deadlineHours: 8,
+        ageHours: 1,
+        note: "Ridgeway has the cleanest record we've seen on this lane.",
+    },
+    {
+        ...northline,
+        id: "apr_post_7QH",
+        type: "post",
+        loadId: "HL-7QH3WL9P",
+        requester: dana,
+        limitCents: 300_000,
+        deadlineHours: -6,
+        ageHours: 30,
+        strategy: "both",
+        status: "approved",
+        decided: { decision: "approve", by: mara, reason: null, outcome: "posted", hoursAgo: 26 },
+    },
+    {
+        ...northline,
+        id: "apr_post_3ZK_first",
+        type: "post",
+        loadId: "HL-3ZK8PE5D",
+        requester: dana,
+        amountCents: 118_000,
+        limitCents: 100_000,
+        deadlineHours: -56,
+        ageHours: 80,
+        status: "expired",
+    },
+    {
+        ...northline,
+        id: "apr_post_3ZK",
+        type: "post",
+        loadId: "HL-3ZK8PE5D",
+        requester: dana,
+        limitCents: 100_000,
+        deadlineHours: -10,
+        ageHours: 30,
+        note: "Re-quoted after the first quote lapsed.",
+        status: "rejected",
+        decided: { decision: "reject", by: mara, reason: "Pittsburgh is over budget this week. Re-quote after Monday.", outcome: "returned", hoursAgo: 22 },
+    },
+    {
+        ...northline,
+        id: "apr_amd_9TQ3",
+        type: "amendment",
+        loadId: "HL-9TQ3VD6J",
+        amendmentId: "AMD-9TQ3-1",
+        requester: dana,
+        amountCents: 646_720,
+        limitCents: 600_000,
+        deadlineHours: 10,
+        ageHours: 1,
+        note: "Team drivers and an oversize permit for the Utah leg",
+    },
+];
+
+export const MOCK_LANE_STATS: Readonly<Record<string, { medianCents: number; minCents: number; maxCents: number; sample: number }>> = {
+    "kci>oma": { medianCents: 91_500, minCents: 80_200, maxCents: 104_000, sample: 9 },
+    "lax>atl": { medianCents: 545_000, minCents: 488_000, maxCents: 612_000, sample: 11 },
+    "atl>mia": { medianCents: 301_000, minCents: 272_000, maxCents: 338_000, sample: 14 },
+};
+
+export const MOCK_APPROVAL_MESSAGES = {
+    missing: "This approval request was withdrawn.",
+    own: "You asked for this, so another approver has to decide it.",
+    approver: "Only approvers and admins can decide approval requests.",
+    decided: "{name} already decided this request.",
+    expired: "The quote or bid expired before a decision. The requester has been asked to re-quote.",
+    changed: "This request changed while you were looking at it.",
+    unavailable: "Requests of this type can't complete yet. The approval wasn't recorded.",
+    noChanges: "Bid acceptances can be approved or rejected, not sent back for changes.",
+    reason: "Give a reason of 10 to 500 characters.",
+    delegateIneligible: "Choose another approver or admin in your organisation.",
+    delegateOverlap: "Those dates overlap a delegation you already have.",
+    delegateDates: "The end date must be after the start date.",
+    delegationMissing: "That delegation has already ended.",
+} as const;

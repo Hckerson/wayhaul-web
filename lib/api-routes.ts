@@ -1,4 +1,4 @@
-import type { AttentionScope, FleetQuery, ImportRowsParams, InvoiceListParams, LaneQuery, LoadBoardQuery, LoadListParams, MetricPeriod, PageParams, QuoteDeskQuery, ThreadListParams, RecommendationQuery, SettlementListParams, TicketStatus, TimelineParams, VehicleQuery } from "@/lib/types";
+import type { ApprovalQuery, AttentionScope, FacilityListParams, FleetQuery, ImportRowsParams, InvoiceListParams, LaneQuery, LoadBoardQuery, LoadListParams, MetricPeriod, PageParams, QuoteDeskQuery, RecommendationQuery, SettlementListParams, ThreadListParams, TicketStatus, TimelineParams, VehicleQuery } from "@/lib/types";
 import { queryString } from "@/lib/utils/query-string";
 
 export const apiRoutes = {
@@ -19,10 +19,16 @@ export const apiRoutes = {
     load: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}`,
     loadDraft: (draftId: string) => `/api/loads/drafts/${encodeURIComponent(draftId)}`,
     loadFleet: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}/fleet`,
+    loadAmendments: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}/amendments`,
+    loadAmendment: (loadId: string, amendmentId: string) => `/api/loads/${encodeURIComponent(loadId)}/amendments/${encodeURIComponent(amendmentId)}`,
     loadBoard: (query: LoadBoardQuery) => `/api/load-board${queryString(query)}`,
     loadBooking: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}/booking`,
     loadBids: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}/bids`,
     watchedLoads: () => "/api/load-board/watched",
+    approvals: (query: ApprovalQuery) => `/api/approvals${queryString(query)}`,
+    approval: (requestId: string) => `/api/approvals/${encodeURIComponent(requestId)}`,
+    approvalLane: (requestId: string) => `/api/approvals/${encodeURIComponent(requestId)}/lane`,
+    approvalDelegations: () => "/api/approvals/delegations",
     savedSearches: () => "/api/saved-searches",
     myBid: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}/my-bid`,
     fleetPlan: (query?: FleetQuery) => `/api/fleet/plan${queryString(query)}`,
@@ -62,7 +68,9 @@ export const apiRoutes = {
     importBatch: (batchId: string) => `/api/imports/${encodeURIComponent(batchId)}`,
     importRows: (batchId: string, query?: ImportRowsParams) => `/api/imports/${encodeURIComponent(batchId)}/rows${queryString(query)}`,
     importResults: (batchId: string) => `/api/imports/${encodeURIComponent(batchId)}/results`,
-    facilities: () => "/api/facilities",
+    facilities: (query?: FacilityListParams) => `/api/facilities${queryString(query)}`,
+    facility: (facilityId: string) => `/api/facilities/${encodeURIComponent(facilityId)}`,
+    geocode: (query: { line1: string; city: string; region: string; postalCode?: string }) => `/api/facilities/geocode${queryString(query)}`,
     metrics: (period: MetricPeriod) => `/api/metrics${queryString({ scope: "shipper", period })}`,
     onboarding: () => "/api/organisations/onboarding",
     standing: () => "/api/standing",

@@ -77,6 +77,12 @@ export const DOCUMENT_RULES = { maxBytes: 20 * 1024 * 1024, maxFiles: 10, nameMa
 
 export const DOCUMENT_SCAN_POLL_MS = 5 * TIME_MS.second;
 
+export const AMENDMENT_POLL_MS = 30 * TIME_MS.second;
+
+export const AMENDMENT_WARN_SECONDS = TIME_MS.hour / TIME_MS.second;
+
+export const amendmentStopTerm = (stopId: string) => `stop-${stopId}`;
+
 export const DOCUMENT_CONTENT_TYPES = ["application/pdf", "image/jpeg", "image/png"] as const satisfies readonly DocumentDto["contentType"][];
 
 export const PUBLIC_TRACKING_HEADERS ={ "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex, nofollow" } as const;

@@ -1,7 +1,7 @@
 "use client";
 import "maplibre-gl/dist/maplibre-gl.css";
 import clsx from "clsx";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef } from "react";
 import { CenterToFit } from "@carbon/icons-react";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import { LngLatBounds, Map as MapLibreMap, NavigationControl, setWorkerUrl } from "maplibre-gl";
@@ -27,6 +27,7 @@ interface Props {
     vehicle?: MapVehicle | null;
     vehicles?: readonly CollectionVehicle[];
     onSelect?: (id: string) => void;
+    onPick?: (position: LonLat) => void;
     className?: string;
 }
 
@@ -42,7 +43,7 @@ const CONTROLS = [
 ];
 
 export default function FreightMap(props: Props) {
-    const { label, recentreLabel, precision, stops = NO_STOPS, route = null, track, vehicle = null, vehicles = NO_VEHICLES, onSelect, className } = props;
+    const { label, recentreLabel, precision, stops = NO_STOPS, route = null, track, vehicle = null, vehicles = NO_VEHICLES, onSelect, onPick, className } = props;
     const host = useRef<HTMLDivElement>(null);
     const map = useRef<MapLibreMap | null>(null);
     const overlay = useRef<MapboxOverlay | null>(null);
@@ -51,6 +52,7 @@ export default function FreightMap(props: Props) {
     const motion = useRef<MapMotion>(ROUTE_MOTION.still);
     const framed = useRef<string | null>(null);
     const reduced = useReduced();
+    const pick = useEffectEvent((position: LonLat) => onPick?.(position));
     const place = [...stops.map((stop) => stop.position.join(",")), route?.path.length ?? 0, vehicles.length > 0].join(";");
 
     useEffect(() => {
@@ -78,6 +80,7 @@ export default function FreightMap(props: Props) {
         });
         instance.addControl(new NavigationControl({ showCompass: false }), "top-right");
         instance.addControl(deck);
+        instance.on("click", (event) => pick([event.lngLat.lng, event.lngLat.lat]));
         map.current = instance;
         overlay.current = deck;
         look.current = { palette, glows: glowsOf(palette) };

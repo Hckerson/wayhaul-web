@@ -20,6 +20,7 @@ export const CAPABILITY_ROLES = {
     postLoads: ["shipper.member", "shipper.admin"],
     viewPreferredCarriers: ["shipper.member", "shipper.admin"],
     managePreferredCarriers: ["shipper.admin"],
+    manageFacilities: ["shipper.member", "shipper.admin"],
     respondToBids: ["shipper.member", "shipper.admin"],
     viewImports: ["shipper.member", "shipper.admin", "internal.support"],
     payInvoices: ["shipper.finance", "shipper.admin"],

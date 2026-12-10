@@ -1,7 +1,6 @@
 import { nanoid } from "nanoid";
 import { can } from "@/lib/auth/capabilities";
 import { HTTP_STATUS, TIME_MS } from "@/lib/constants";
-import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
 import { MOCK_IMPORTS, MOCK_IMPORT_SCENARIOS } from "@/lib/data/mocks/imports";
 import { IMPORT_RULES } from "@/lib/loads/imports";
 import { FREIGHT_MESSAGES, withCaller, type MockCaller } from "@/lib/mocks/freight-access";
@@ -121,11 +120,3 @@ export const importResults = withCaller(({ path }, { batchId }, caller) => {
     return ok(HTTP_STATUS.ok, linkTo(`${MOCK_IMPORTS.storagePath}/${batch.id}`, now));
 });
 
-export const listFacilities = withCaller((_request, _params, caller) =>
-    ok(
-        HTTP_STATUS.ok,
-        Object.entries(MOCK_FACILITIES)
-            .filter(([, place]) => place.organisation === caller.organisation)
-            .map(([id, { name, city, region, line1, postalCode, timeZone }]) => ({ id, name, city, region, line1, postalCode, timeZone })),
-    ),
-);

@@ -3,6 +3,14 @@ import type { Endpoint } from "@/lib/types/api";
 import { queryString } from "@/lib/utils/query-string";
 import type {
     AcceptedDto,
+    AmendmentDto,
+    ApprovalDecisionResultDto,
+    ApprovalDelegationDto,
+    ApprovalDelegationEndedDto,
+    ApprovalDelegationListDto,
+    ApprovalLaneDto,
+    ApprovalListDto,
+    ApprovalRequestDto,
     AttachmentUploadDto,
     AttentionPageDto,
     AuthResponseDto,
@@ -22,13 +30,16 @@ import type {
     DriverTripsDto,
     EmailDto,
     ExportJobDto,
+    FacilityDto,
     FacilityOptionDto,
+    FacilityRemovedDto,
     FleetDriverDto,
     FleetOptionsDto,
     FleetPlanDto,
     FleetRosterDto,
     FleetUnavailableDto,
     FleetVehicleDto,
+    GeocodeResultDto,
     HealthResponseDto,
     ImportBatchDto,
     ImportBatchPageDto,
@@ -248,8 +259,6 @@ export const routes = {
         `/api/loads/${loadId}/my-bid` as Endpoint<MyBidDto>,
     bidsRespond: (bidId: string) =>
         `/api/bids/${bidId}/respond` as Endpoint<BidResultDto>,
-    bidsDecideApproval: (bidId: string) =>
-        `/api/bids/${bidId}/approval` as Endpoint<BidResultDto>,
     bidsCarrierRespond: (bidId: string) =>
         `/api/bids/${bidId}/carrier-respond` as Endpoint<BidResultDto>,
     loadsCancellation: (loadId: string) =>
@@ -384,7 +393,13 @@ export const routes = {
         `/api/imports/${batchId}/confirm` as Endpoint<ImportBatchDto>,
     importsResults: (batchId: string) =>
         `/api/imports/${batchId}/results` as Endpoint<DownloadLinkDto>,
-    facilitiesFindAll: () => "/api/facilities" as Endpoint<FacilityOptionDto[]>,
+    facilitiesFindAll: (query?: {
+        type?: "pickup" | "delivery" | "both";
+        city?: string;
+        archived?: boolean;
+    }) =>
+        `/api/facilities${queryString(query)}` as Endpoint<FacilityOptionDto[]>,
+    facilitiesCreate: () => "/api/facilities" as Endpoint<FacilityDto>,
     statsNetwork: () => "/api/stats/network" as Endpoint<NetworkStatsDto>,
     organisationsStanding: () =>
         "/api/organisations/standing" as Endpoint<OrganisationStandingDto>,
@@ -539,4 +554,47 @@ export const routes = {
         `/api/saved-searches/${searchId}` as Endpoint<SavedSearchDeletedDto>,
     savedSearchesViewed: (searchId: string) =>
         `/api/saved-searches/${searchId}/viewed` as Endpoint<SavedSearchDto>,
+    approvalsList: (query?: {
+        view?: "decide" | "mine" | "decided";
+        type?: "post" | "bid" | "amendment" | "accessorial";
+        cursor?: string;
+        limit?: number;
+    }) => `/api/approvals${queryString(query)}` as Endpoint<ApprovalListDto>,
+    approvalsDelegations: () =>
+        "/api/approvals/delegations" as Endpoint<ApprovalDelegationListDto>,
+    approvalsDelegate: () =>
+        "/api/approvals/delegations" as Endpoint<ApprovalDelegationDto>,
+    approvalsEndDelegation: (delegationId: string) =>
+        `/api/approvals/delegations/${delegationId}/end` as Endpoint<ApprovalDelegationEndedDto>,
+    approvalsFindOne: (requestId: string) =>
+        `/api/approvals/${requestId}` as Endpoint<ApprovalRequestDto>,
+    approvalsLane: (requestId: string) =>
+        `/api/approvals/${requestId}/lane` as Endpoint<ApprovalLaneDto>,
+    approvalsDecide: (requestId: string) =>
+        `/api/approvals/${requestId}/decision` as Endpoint<ApprovalDecisionResultDto>,
+    loadsAmendments: (loadId: string) =>
+        `/api/loads/${loadId}/amendments` as Endpoint<AmendmentDto[]>,
+    loadsAmendment: (loadId: string, amendmentId: string) =>
+        `/api/loads/${loadId}/amendments/${amendmentId}` as Endpoint<AmendmentDto>,
+    loadsAcceptAmendment: (loadId: string, amendmentId: string) =>
+        `/api/loads/${loadId}/amendments/${amendmentId}/accept` as Endpoint<AmendmentDto>,
+    loadsDeclineAmendment: (loadId: string, amendmentId: string) =>
+        `/api/loads/${loadId}/amendments/${amendmentId}/decline` as Endpoint<AmendmentDto>,
+    loadsWithdrawAmendment: (loadId: string, amendmentId: string) =>
+        `/api/loads/${loadId}/amendments/${amendmentId}/withdraw` as Endpoint<AmendmentDto>,
+    facilitiesGeocode: (query: {
+        line1: string;
+        city: string;
+        region: string;
+        postalCode?: string;
+    }) =>
+        `/api/facilities/geocode${queryString(query)}` as Endpoint<GeocodeResultDto>,
+    facilitiesFindOne: (facilityId: string) =>
+        `/api/facilities/${facilityId}` as Endpoint<FacilityDto>,
+    facilitiesUpdate: (facilityId: string) =>
+        `/api/facilities/${facilityId}` as Endpoint<FacilityDto>,
+    facilitiesArchive: (facilityId: string) =>
+        `/api/facilities/${facilityId}/archive` as Endpoint<FacilityDto>,
+    facilitiesRemove: (facilityId: string) =>
+        `/api/facilities/${facilityId}/remove` as Endpoint<FacilityRemovedDto>,
 } as const;

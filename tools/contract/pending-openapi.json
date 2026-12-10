@@ -2393,72 +2393,6 @@
                 "tags": ["bids"]
             }
         },
-        "/api/bids/{bidId}/approval": {
-            "post": {
-                "operationId": "BidsController_decideApproval",
-                "parameters": [
-                    {
-                        "name": "bidId",
-                        "required": true,
-                        "in": "path",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/BidApprovalDecisionDto"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "allOf": [
-                                        {
-                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
-                                        },
-                                        {
-                                            "type": "object",
-                                            "properties": {
-                                                "data": {
-                                                    "$ref": "#/components/schemas/BidResultDto"
-                                                }
-                                            },
-                                            "required": ["data"]
-                                        }
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "Bid or load moved on (expired, withdrawn, accepted, booked)"
-                    },
-                    "412": {
-                        "description": "Bid changed since read"
-                    },
-                    "422": {
-                        "description": "Amount out of range or round limit reached"
-                    }
-                },
-                "security": [
-                    {
-                        "bearer": []
-                    }
-                ],
-                "summary": "Approver approves or rejects a pending bid acceptance (BR-23)",
-                "tags": ["bids"]
-            }
-        },
         "/api/bids/{bidId}/carrier-respond": {
             "post": {
                 "operationId": "BidsController_carrierRespond",
@@ -5580,7 +5514,35 @@
         "/api/facilities": {
             "get": {
                 "operationId": "FacilitiesController_findAll",
-                "parameters": [],
+                "parameters": [
+                    {
+                        "name": "type",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": ["pickup", "delivery", "both"],
+                            "description": "pickup also matches both, delivery also matches both"
+                        }
+                    },
+                    {
+                        "name": "city",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "archived",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean",
+                            "description": "Archived facilities instead of active ones"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "",
@@ -5616,6 +5578,55 @@
                 ],
                 "summary": "The caller organisation's facilities",
                 "tags": ["facilities"]
+            },
+            "post": {
+                "operationId": "FacilitiesController_create",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/FacilityDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Address could not be verified"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Create a facility; an unverifiable address needs a confirmed pin (PG-32)",
+                "tags": ["facilities"],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FacilityInputDto"
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/stats/network": {
@@ -8903,6 +8914,1001 @@
                 "summary": "Mark a saved search's matches as seen",
                 "tags": ["saved-searches"]
             }
+        },
+        "/api/approvals": {
+            "get": {
+                "operationId": "ApprovalsController_list",
+                "parameters": [
+                    {
+                        "name": "view",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": ["decide", "mine", "decided"]
+                        }
+                    },
+                    {
+                        "name": "type",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": ["post", "bid", "amendment", "accessorial"]
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 200
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ApprovalListDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Approval requests the caller may decide, their own, or decided ones (PG-58)",
+                "tags": ["approvals"]
+            }
+        },
+        "/api/approvals/delegations": {
+            "get": {
+                "operationId": "ApprovalsController_delegations",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ApprovalDelegationListDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "The caller's active and scheduled delegations, and eligible delegates (SC-58.4)",
+                "tags": ["approvals"]
+            },
+            "post": {
+                "operationId": "ApprovalsController_delegate",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateApprovalDelegationDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ApprovalDelegationDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Delegate not eligible, or dates overlap an existing delegation"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Delegate approvals to another approver or admin for a date range",
+                "tags": ["approvals"]
+            }
+        },
+        "/api/approvals/delegations/{delegationId}/end": {
+            "post": {
+                "operationId": "ApprovalsController_endDelegation",
+                "parameters": [
+                    {
+                        "name": "delegationId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ApprovalDelegationEndedDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "End a delegation early",
+                "tags": ["approvals"]
+            }
+        },
+        "/api/approvals/{requestId}": {
+            "get": {
+                "operationId": "ApprovalsController_findOne",
+                "parameters": [
+                    {
+                        "name": "requestId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ApprovalRequestDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "One approval request with its subject and decision (SC-58.2)",
+                "tags": ["approvals"]
+            }
+        },
+        "/api/approvals/{requestId}/lane": {
+            "get": {
+                "operationId": "ApprovalsController_lane",
+                "parameters": [
+                    {
+                        "name": "requestId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ApprovalLaneDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "90-day lane median, range and similar decisions for a request (SC-58.2)",
+                "tags": ["approvals"]
+            }
+        },
+        "/api/approvals/{requestId}/decision": {
+            "post": {
+                "operationId": "ApprovalsController_decide",
+                "parameters": [
+                    {
+                        "name": "requestId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DecideApprovalDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ApprovalDecisionResultDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Own request, or not an approver"
+                    },
+                    "409": {
+                        "description": "Decided by another approver, or the quote or bid expired"
+                    },
+                    "412": {
+                        "description": "Request changed since read"
+                    },
+                    "503": {
+                        "description": "The original action could not complete; the approval stands"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Approve, reject or request changes; approval completes the original action (IC-62)",
+                "tags": ["approvals"]
+            }
+        },
+        "/api/loads/{loadId}/amendments": {
+            "get": {
+                "operationId": "LoadsController_amendments",
+                "parameters": [
+                    {
+                        "name": "loadId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/AmendmentDto"
+                                                    }
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Amendments on a load, newest first",
+                "tags": ["loads"]
+            }
+        },
+        "/api/loads/{loadId}/amendments/{amendmentId}": {
+            "get": {
+                "operationId": "LoadsController_amendment",
+                "parameters": [
+                    {
+                        "name": "loadId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "amendmentId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/AmendmentDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not a party to the load"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "One amendment with its comparison (PG-64)",
+                "tags": ["loads"]
+            }
+        },
+        "/api/loads/{loadId}/amendments/{amendmentId}/accept": {
+            "post": {
+                "operationId": "LoadsController_acceptAmendment",
+                "parameters": [
+                    {
+                        "name": "loadId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "amendmentId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AcceptAmendmentDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/AmendmentDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Withdrawn, lapsed or already decided"
+                    },
+                    "412": {
+                        "description": "The amendment was revised after it was opened"
+                    },
+                    "422": {
+                        "description": "Signature name mismatch, deadline passed or stop completed"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Accept and sign; the amendment becomes the governing rate confirmation",
+                "tags": ["loads"]
+            }
+        },
+        "/api/loads/{loadId}/amendments/{amendmentId}/decline": {
+            "post": {
+                "operationId": "LoadsController_declineAmendment",
+                "parameters": [
+                    {
+                        "name": "loadId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "amendmentId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DeclineAmendmentDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/AmendmentDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Withdrawn, lapsed or already decided"
+                    },
+                    "412": {
+                        "description": "The amendment was revised after it was opened"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Decline with a reason; a material amendment may cancel the load without penalty",
+                "tags": ["loads"]
+            }
+        },
+        "/api/loads/{loadId}/amendments/{amendmentId}/withdraw": {
+            "post": {
+                "operationId": "LoadsController_withdrawAmendment",
+                "parameters": [
+                    {
+                        "name": "loadId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "amendmentId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/WithdrawAmendmentDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/AmendmentDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Withdrawn, lapsed or already decided"
+                    },
+                    "412": {
+                        "description": "The amendment was revised after it was opened"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "The proposing shipper or operations withdraws the amendment",
+                "tags": ["loads"]
+            }
+        },
+        "/api/facilities/geocode": {
+            "get": {
+                "operationId": "FacilitiesController_geocode",
+                "parameters": [
+                    {
+                        "name": "line1",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "city",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "region",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "postalCode",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/GeocodeResultDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Geocoding unavailable"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Verify an address and return its point and time zone",
+                "tags": ["facilities"]
+            }
+        },
+        "/api/facilities/{facilityId}": {
+            "get": {
+                "operationId": "FacilitiesController_findOne",
+                "parameters": [
+                    {
+                        "name": "facilityId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/FacilityDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Not this organisation's facility"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "One facility with hours, rules, instructions and contacts",
+                "tags": ["facilities"]
+            },
+            "post": {
+                "operationId": "FacilitiesController_update",
+                "parameters": [
+                    {
+                        "name": "facilityId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/FacilityDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "412": {
+                        "description": "Changed by a colleague"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Update a facility, version-checked; changes apply to future loads only",
+                "tags": ["facilities"],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FacilityUpdateDto"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/facilities/{facilityId}/archive": {
+            "post": {
+                "operationId": "FacilitiesController_archive",
+                "parameters": [
+                    {
+                        "name": "facilityId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/FacilityDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Archive or restore a facility, version-checked",
+                "tags": ["facilities"],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FacilityArchiveDto"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/facilities/{facilityId}/remove": {
+            "post": {
+                "operationId": "FacilitiesController_remove",
+                "parameters": [
+                    {
+                        "name": "facilityId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/FacilityRemovedDto"
+                                                }
+                                            },
+                                            "required": ["data"]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Used by loads"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Delete an unused facility; one used by loads is refused (archive it instead)",
+                "tags": ["facilities"],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/FacilityVersionDto"
+                            }
+                        }
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -8957,6 +9963,15 @@
                     },
                     "actionable": {
                         "type": "boolean"
+                    },
+                    "amendmentId": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Set on amendmentAwaiting items so they open PG-64"
+                    },
+                    "approvalId": {
+                        "type": "string",
+                        "nullable": true
                     }
                 },
                 "required": [
@@ -9961,6 +10976,16 @@
                         "type": "string",
                         "nullable": true,
                         "description": "Set once the load is invoiced (BR-14)"
+                    },
+                    "openAmendment": {
+                        "nullable": true,
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AmendmentSummaryDto"
+                            }
+                        ],
+                        "description": "The amendment awaiting an answer, if any (SC-40.16)"
                     }
                 },
                 "required": [
@@ -9985,7 +11010,8 @@
                     "carrierPay",
                     "createdAt",
                     "updatedAt",
-                    "invoiceId"
+                    "invoiceId",
+                    "openAmendment"
                 ]
             },
             "LoadTransitionDto": {
@@ -12003,13 +13029,17 @@
                     },
                     "canDecide": {
                         "type": "boolean"
+                    },
+                    "requestId": {
+                        "type": "string"
                     }
                 },
                 "required": [
                     "requestedBy",
                     "approvers",
                     "deadline",
-                    "canDecide"
+                    "canDecide",
+                    "requestId"
                 ]
             },
             "BidDto": {
@@ -12184,28 +13214,6 @@
                     }
                 },
                 "required": ["action", "version", "idempotencyKey"]
-            },
-            "BidApprovalDecisionDto": {
-                "type": "object",
-                "properties": {
-                    "decision": {
-                        "type": "string",
-                        "enum": ["approve", "reject"]
-                    },
-                    "reason": {
-                        "type": "string",
-                        "maxLength": 500
-                    },
-                    "version": {
-                        "type": "number"
-                    },
-                    "idempotencyKey": {
-                        "type": "string",
-                        "minLength": 8,
-                        "maxLength": 64
-                    }
-                },
-                "required": ["decision", "version", "idempotencyKey"]
             },
             "CarrierBidDto": {
                 "type": "object",
@@ -14573,6 +15581,23 @@
                     },
                     "timeZone": {
                         "type": "string"
+                    },
+                    "facilityType": {
+                        "type": "string",
+                        "enum": ["pickup", "delivery", "both"]
+                    },
+                    "archived": {
+                        "type": "boolean"
+                    },
+                    "geocode": {
+                        "type": "string",
+                        "enum": ["verified", "manual"]
+                    },
+                    "hours": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FacilityHoursDto"
+                        }
                     }
                 },
                 "required": [
@@ -14582,7 +15607,11 @@
                     "region",
                     "line1",
                     "postalCode",
-                    "timeZone"
+                    "timeZone",
+                    "facilityType",
+                    "archived",
+                    "geocode",
+                    "hours"
                 ]
             },
             "NetworkStatsDto": {
@@ -15923,9 +16952,14 @@
                     },
                     "lapsed": {
                         "type": "boolean"
+                    },
+                    "stage": {
+                        "type": "string",
+                        "enum": ["approval", "carrier"],
+                        "description": "approval while it waits for spend approval (hidden from the carrier); carrier while the carrier can answer"
                     }
                 },
-                "required": ["id", "respondBy", "lapsed"]
+                "required": ["id", "respondBy", "lapsed", "stage"]
             },
             "InvoiceListItemDto": {
                 "type": "object",
@@ -17361,6 +18395,1169 @@
                     }
                 },
                 "required": ["id"]
+            },
+            "ApprovalPartyDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": ["id", "name"]
+            },
+            "ApprovalPlaceDto": {
+                "type": "object",
+                "properties": {
+                    "city": {
+                        "type": "string"
+                    },
+                    "region": {
+                        "type": "string"
+                    }
+                },
+                "required": ["city", "region"]
+            },
+            "ApprovalSubjectDto": {
+                "type": "object",
+                "properties": {
+                    "origin": {
+                        "$ref": "#/components/schemas/ApprovalPlaceDto"
+                    },
+                    "destination": {
+                        "$ref": "#/components/schemas/ApprovalPlaceDto"
+                    },
+                    "pickupStart": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "timeZone": {
+                        "type": "string"
+                    },
+                    "equipment": {
+                        "type": "string",
+                        "enum": ["dry-van", "reefer", "flatbed"]
+                    },
+                    "commodity": {
+                        "type": "string"
+                    },
+                    "loadStatus": {
+                        "type": "string"
+                    },
+                    "carrier": {
+                        "nullable": true,
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ApprovalPartyDto"
+                            }
+                        ]
+                    },
+                    "scorecard": {
+                        "nullable": true,
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/BidScorecardDto"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "origin",
+                    "destination",
+                    "pickupStart",
+                    "timeZone",
+                    "equipment",
+                    "commodity",
+                    "loadStatus",
+                    "carrier",
+                    "scorecard"
+                ]
+            },
+            "ApprovalDecisionDto": {
+                "type": "object",
+                "properties": {
+                    "decision": {
+                        "type": "string",
+                        "enum": ["approve", "reject", "requestChanges"]
+                    },
+                    "by": {
+                        "type": "string"
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "outcome": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": ["decision", "by", "at", "reason", "outcome"]
+            },
+            "ApprovalRequestDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": ["post", "bid", "amendment", "accessorial"]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "approved",
+                            "rejected",
+                            "changesRequested",
+                            "expired",
+                            "withdrawn"
+                        ]
+                    },
+                    "loadId": {
+                        "type": "string"
+                    },
+                    "bidId": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "amendmentId": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "subject": {
+                        "$ref": "#/components/schemas/ApprovalSubjectDto"
+                    },
+                    "requester": {
+                        "$ref": "#/components/schemas/ApprovalPartyDto"
+                    },
+                    "amount": {
+                        "$ref": "#/components/schemas/MoneyDto"
+                    },
+                    "limitCents": {
+                        "type": "number"
+                    },
+                    "deadline": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "note": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "version": {
+                        "type": "number"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "decision": {
+                        "nullable": true,
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ApprovalDecisionDto"
+                            }
+                        ]
+                    },
+                    "canDecide": {
+                        "type": "boolean"
+                    },
+                    "mine": {
+                        "type": "boolean"
+                    },
+                    "approvers": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "type",
+                    "status",
+                    "loadId",
+                    "bidId",
+                    "amendmentId",
+                    "subject",
+                    "requester",
+                    "amount",
+                    "limitCents",
+                    "deadline",
+                    "note",
+                    "version",
+                    "createdAt",
+                    "decision",
+                    "canDecide",
+                    "mine",
+                    "approvers"
+                ]
+            },
+            "ApprovalListDto": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ApprovalRequestDto"
+                        }
+                    },
+                    "total": {
+                        "type": "number"
+                    },
+                    "nextCursor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "approvers": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "checkedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "items",
+                    "total",
+                    "nextCursor",
+                    "approvers",
+                    "checkedAt"
+                ]
+            },
+            "ApprovalSimilarDto": {
+                "type": "object",
+                "properties": {
+                    "requestId": {
+                        "type": "string"
+                    },
+                    "loadId": {
+                        "type": "string"
+                    },
+                    "amountCents": {
+                        "type": "number"
+                    },
+                    "decision": {
+                        "type": "string",
+                        "enum": ["approve", "reject", "requestChanges"]
+                    },
+                    "by": {
+                        "type": "string"
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "requestId",
+                    "loadId",
+                    "amountCents",
+                    "decision",
+                    "by",
+                    "at"
+                ]
+            },
+            "ApprovalLaneDto": {
+                "type": "object",
+                "properties": {
+                    "medianCents": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "minCents": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "maxCents": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "sample": {
+                        "type": "number"
+                    },
+                    "periodDays": {
+                        "type": "number"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "similar": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ApprovalSimilarDto"
+                        }
+                    }
+                },
+                "required": [
+                    "medianCents",
+                    "minCents",
+                    "maxCents",
+                    "sample",
+                    "periodDays",
+                    "currency",
+                    "similar"
+                ]
+            },
+            "DecideApprovalDto": {
+                "type": "object",
+                "properties": {
+                    "decision": {
+                        "type": "string",
+                        "enum": ["approve", "reject", "requestChanges"]
+                    },
+                    "reason": {
+                        "type": "string",
+                        "minLength": 10,
+                        "maxLength": 500
+                    },
+                    "version": {
+                        "type": "number"
+                    },
+                    "idempotencyKey": {
+                        "type": "string",
+                        "minLength": 8,
+                        "maxLength": 64
+                    }
+                },
+                "required": ["decision", "version", "idempotencyKey"]
+            },
+            "ApprovalDecisionResultDto": {
+                "type": "object",
+                "properties": {
+                    "request": {
+                        "$ref": "#/components/schemas/ApprovalRequestDto"
+                    },
+                    "outcome": {
+                        "type": "string",
+                        "enum": [
+                            "posted",
+                            "accepted",
+                            "returned",
+                            "reopened",
+                            "changesRequested",
+                            "opened",
+                            "withdrawn",
+                            "failed"
+                        ]
+                    }
+                },
+                "required": ["request", "outcome"]
+            },
+            "ApprovalDelegationDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "delegate": {
+                        "$ref": "#/components/schemas/ApprovalPartyDto"
+                    },
+                    "from": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": ["id", "delegate", "from", "to", "active"]
+            },
+            "ApprovalDelegationListDto": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ApprovalDelegationDto"
+                        }
+                    },
+                    "eligible": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ApprovalPartyDto"
+                        }
+                    },
+                    "checkedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": ["items", "eligible", "checkedAt"]
+            },
+            "CreateApprovalDelegationDto": {
+                "type": "object",
+                "properties": {
+                    "delegateId": {
+                        "type": "string"
+                    },
+                    "from": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "idempotencyKey": {
+                        "type": "string",
+                        "minLength": 8,
+                        "maxLength": 64
+                    }
+                },
+                "required": ["delegateId", "from", "to", "idempotencyKey"]
+            },
+            "ApprovalDelegationEndedDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    }
+                },
+                "required": ["id"]
+            },
+            "AmendmentValueDto": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "start": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "date-time"
+                    },
+                    "end": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "date-time"
+                    },
+                    "number": {
+                        "type": "number",
+                        "nullable": true
+                    }
+                },
+                "required": ["text", "start", "end", "number"]
+            },
+            "AmendmentTermDto": {
+                "type": "object",
+                "description": "One compared term (IC-66); unchanged terms are included so they can be counted",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string",
+                        "enum": ["window", "weight", "equipment", "text"]
+                    },
+                    "timeZone": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Facility time zone for windows"
+                    },
+                    "current": {
+                        "nullable": true,
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AmendmentValueDto"
+                            }
+                        ],
+                        "description": "Null when the term is added by the amendment"
+                    },
+                    "proposed": {
+                        "nullable": true,
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AmendmentValueDto"
+                            }
+                        ],
+                        "description": "Null when the term is removed by the amendment"
+                    }
+                },
+                "required": [
+                    "id",
+                    "label",
+                    "kind",
+                    "timeZone",
+                    "current",
+                    "proposed"
+                ]
+            },
+            "MoneyChangeDto": {
+                "type": "object",
+                "properties": {
+                    "beforeCents": {
+                        "type": "integer"
+                    },
+                    "afterCents": {
+                        "type": "integer"
+                    }
+                },
+                "required": ["beforeCents", "afterCents"]
+            },
+            "AmendmentDecisionDto": {
+                "type": "object",
+                "properties": {
+                    "outcome": {
+                        "type": "string",
+                        "enum": ["accepted", "declined", "withdrawn"]
+                    },
+                    "byName": {
+                        "type": "string"
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "cancelledLoad": {
+                        "type": "boolean"
+                    },
+                    "signerName": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "outcome",
+                    "byName",
+                    "at",
+                    "reason",
+                    "cancelledLoad",
+                    "signerName"
+                ]
+            },
+            "AmendmentDto": {
+                "type": "object",
+                "description": "A rate confirmation amendment on a booked load (BR-25)",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "loadId": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pendingApproval",
+                            "open",
+                            "lapsed",
+                            "accepted",
+                            "declined",
+                            "withdrawn"
+                        ]
+                    },
+                    "material": {
+                        "type": "boolean",
+                        "description": "Material per configuration; declining allows penalty-free cancellation (BR-25)"
+                    },
+                    "proposedBy": {
+                        "type": "string"
+                    },
+                    "proposerOrganisation": {
+                        "type": "string"
+                    },
+                    "proposedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "respondBy": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "version": {
+                        "type": "integer",
+                        "description": "Bumped when the proposer revises the amendment"
+                    },
+                    "revisedAt": {
+                        "type": "string",
+                        "nullable": true,
+                        "format": "date-time"
+                    },
+                    "terms": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AmendmentTermDto"
+                        }
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "shipperPrice": {
+                        "nullable": true,
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/MoneyChangeDto"
+                            }
+                        ],
+                        "description": "Shipper roles and internal roles only (BR-05)"
+                    },
+                    "carrierPay": {
+                        "nullable": true,
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/MoneyChangeDto"
+                            }
+                        ],
+                        "description": "Carrier roles and internal roles only (BR-05)"
+                    },
+                    "governingVersion": {
+                        "type": "integer",
+                        "description": "Rate confirmation version that governs now"
+                    },
+                    "proposedVersion": {
+                        "type": "integer"
+                    },
+                    "rateConfirmationId": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Document id of the governing rate confirmation"
+                    },
+                    "decision": {
+                        "nullable": true,
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/AmendmentDecisionDto"
+                            }
+                        ]
+                    },
+                    "approvalRequestId": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Set while the amendment waits for spend approval (PG-58)"
+                    },
+                    "blockedReason": {
+                        "type": "string",
+                        "enum": ["deadlinePassed", "stopCompleted"],
+                        "nullable": true
+                    },
+                    "canDecide": {
+                        "type": "boolean"
+                    },
+                    "canWithdraw": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "loadId",
+                    "status",
+                    "material",
+                    "proposedBy",
+                    "proposerOrganisation",
+                    "proposedAt",
+                    "respondBy",
+                    "version",
+                    "revisedAt",
+                    "terms",
+                    "currency",
+                    "shipperPrice",
+                    "carrierPay",
+                    "governingVersion",
+                    "proposedVersion",
+                    "rateConfirmationId",
+                    "decision",
+                    "approvalRequestId",
+                    "blockedReason",
+                    "canDecide",
+                    "canWithdraw"
+                ]
+            },
+            "AcceptAmendmentDto": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "integer"
+                    },
+                    "signerName": {
+                        "type": "string"
+                    },
+                    "attested": {
+                        "type": "boolean"
+                    },
+                    "idempotencyKey": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "version",
+                    "signerName",
+                    "attested",
+                    "idempotencyKey"
+                ]
+            },
+            "DeclineAmendmentDto": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "cancelLoad": {
+                        "type": "boolean"
+                    },
+                    "idempotencyKey": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "version",
+                    "reason",
+                    "cancelLoad",
+                    "idempotencyKey"
+                ]
+            },
+            "WithdrawAmendmentDto": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "integer"
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "required": ["version", "reason"]
+            },
+            "FacilityRangeDto": {
+                "type": "object",
+                "properties": {
+                    "opens": {
+                        "type": "string"
+                    },
+                    "closes": {
+                        "type": "string"
+                    }
+                },
+                "required": ["opens", "closes"]
+            },
+            "FacilityHoursDto": {
+                "type": "object",
+                "properties": {
+                    "day": {
+                        "type": "string",
+                        "enum": [
+                            "mon",
+                            "tue",
+                            "wed",
+                            "thu",
+                            "fri",
+                            "sat",
+                            "sun"
+                        ]
+                    },
+                    "ranges": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FacilityRangeDto"
+                        },
+                        "maxItems": 2
+                    }
+                },
+                "required": ["day", "ranges"]
+            },
+            "FacilityAppointmentDto": {
+                "type": "object",
+                "properties": {
+                    "mode": {
+                        "type": "string",
+                        "enum": ["appointment", "firstCome"]
+                    },
+                    "leadHours": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "lumper": {
+                        "type": "boolean"
+                    },
+                    "driverAssist": {
+                        "type": "boolean"
+                    }
+                },
+                "required": ["mode", "leadHours", "lumper", "driverAssist"]
+            },
+            "FacilityPinDto": {
+                "type": "object",
+                "properties": {
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    }
+                },
+                "required": ["latitude", "longitude"]
+            },
+            "FacilityContactInputDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": ["name", "role", "phone", "email"]
+            },
+            "FacilityContactDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "role": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": ["id", "name", "role", "phone", "email"]
+            },
+            "FacilityDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "version": {
+                        "type": "number"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "line1": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "string"
+                    },
+                    "region": {
+                        "type": "string"
+                    },
+                    "postalCode": {
+                        "type": "string"
+                    },
+                    "latitude": {
+                        "type": "number"
+                    },
+                    "longitude": {
+                        "type": "number"
+                    },
+                    "timeZone": {
+                        "type": "string"
+                    },
+                    "facilityType": {
+                        "type": "string",
+                        "enum": ["pickup", "delivery", "both"]
+                    },
+                    "geocode": {
+                        "type": "string",
+                        "enum": ["verified", "manual"]
+                    },
+                    "archived": {
+                        "type": "boolean"
+                    },
+                    "hours": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FacilityHoursDto"
+                        }
+                    },
+                    "appointment": {
+                        "$ref": "#/components/schemas/FacilityAppointmentDto"
+                    },
+                    "instructions": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "contacts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FacilityContactDto"
+                        }
+                    },
+                    "activeLoads": {
+                        "type": "number"
+                    },
+                    "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updatedBy": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "id",
+                    "version",
+                    "name",
+                    "line1",
+                    "city",
+                    "region",
+                    "postalCode",
+                    "latitude",
+                    "longitude",
+                    "timeZone",
+                    "facilityType",
+                    "geocode",
+                    "archived",
+                    "hours",
+                    "appointment",
+                    "instructions",
+                    "contacts",
+                    "activeLoads",
+                    "updatedAt",
+                    "updatedBy"
+                ]
+            },
+            "FacilityInputDto": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "line1": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "string"
+                    },
+                    "region": {
+                        "type": "string"
+                    },
+                    "postalCode": {
+                        "type": "string"
+                    },
+                    "timeZone": {
+                        "type": "string"
+                    },
+                    "facilityType": {
+                        "type": "string",
+                        "enum": ["pickup", "delivery", "both"]
+                    },
+                    "pin": {
+                        "nullable": true,
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/FacilityPinDto"
+                            }
+                        ]
+                    },
+                    "hours": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FacilityHoursDto"
+                        }
+                    },
+                    "appointment": {
+                        "$ref": "#/components/schemas/FacilityAppointmentDto"
+                    },
+                    "instructions": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "contacts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FacilityContactInputDto"
+                        },
+                        "maxItems": 5
+                    }
+                },
+                "required": [
+                    "name",
+                    "line1",
+                    "city",
+                    "region",
+                    "postalCode",
+                    "timeZone",
+                    "facilityType",
+                    "pin",
+                    "hours",
+                    "appointment",
+                    "instructions",
+                    "contacts"
+                ]
+            },
+            "FacilityUpdateDto": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "number"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "line1": {
+                        "type": "string"
+                    },
+                    "city": {
+                        "type": "string"
+                    },
+                    "region": {
+                        "type": "string"
+                    },
+                    "postalCode": {
+                        "type": "string"
+                    },
+                    "timeZone": {
+                        "type": "string"
+                    },
+                    "facilityType": {
+                        "type": "string",
+                        "enum": ["pickup", "delivery", "both"]
+                    },
+                    "pin": {
+                        "nullable": true,
+                        "type": "object",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/FacilityPinDto"
+                            }
+                        ]
+                    },
+                    "hours": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FacilityHoursDto"
+                        }
+                    },
+                    "appointment": {
+                        "$ref": "#/components/schemas/FacilityAppointmentDto"
+                    },
+                    "instructions": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "contacts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FacilityContactInputDto"
+                        },
+                        "maxItems": 5
+                    }
+                },
+                "required": [
+                    "version",
+                    "name",
+                    "line1",
+                    "city",
+                    "region",
+                    "postalCode",
+                    "timeZone",
+                    "facilityType",
+                    "pin",
+                    "hours",
+                    "appointment",
+                    "instructions",
+                    "contacts"
+                ]
+            },
+            "FacilityArchiveDto": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "number"
+                    },
+                    "archived": {
+                        "type": "boolean"
+                    }
+                },
+                "required": ["version", "archived"]
+            },
+            "FacilityVersionDto": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "number"
+                    }
+                },
+                "required": ["version"]
+            },
+            "FacilityRemovedDto": {
+                "type": "object",
+                "properties": {
+                    "facilityId": {
+                        "type": "string"
+                    }
+                },
+                "required": ["facilityId"]
+            },
+            "GeocodeResultDto": {
+                "type": "object",
+                "properties": {
+                    "verified": {
+                        "type": "boolean"
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "timeZone": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": ["verified", "latitude", "longitude", "timeZone"]
             }
         }
     }

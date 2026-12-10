@@ -8,16 +8,17 @@ const holder = globalThis as typeof globalThis & { haulrBids?: Map<string, MockB
 
 const minutesFrom = (now: number, minutes: number) => new Date(now + minutes * TIME_MS.minute).toISOString();
 
-const bidFrom = ({ id, load, carrier, offers, expiresInMinutes }: MockBidSpec, now: number): MockBid => ({
+const bidFrom = ({ id, load, carrier, offers, expiresInMinutes, pending }: MockBidSpec, now: number): MockBid => ({
     id,
     loadId: load,
     carrier,
-    state: offers[offers.length - 1].actor === "carrier" ? "Submitted" : "Countered",
+    state: pending ? "PendingApproval" : offers[offers.length - 1].actor === "carrier" ? "Submitted" : "Countered",
     expiresAt: minutesFrom(now, expiresInMinutes),
     note: offers[0].note ?? null,
     version: offers.length,
     history: offers.map(({ actor, amountCents, minutesAgo, note }, index) => ({ round: index + 1, actor, amountCents, at: minutesFrom(now, -minutesAgo), note: note ?? null })),
-    requestedBy: null,
+    requestedBy: pending?.requestedBy ?? null,
+    approvalId: pending?.approvalId ?? null,
     decidedBy: null,
     reason: null,
     keys: [],
