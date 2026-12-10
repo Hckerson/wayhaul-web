@@ -9,7 +9,7 @@ import TenderProgress from "@/components/common/tender-progress";
 import { useAnnounce } from "@/components/providers/announcer-provider";
 import { useSession } from "@/components/providers/session-provider";
 import { can } from "@/lib/auth/capabilities";
-import type { BidResultDto, LoadDto } from "@/lib/contract/schemas";
+import type { LoadDto } from "@/lib/contract/schemas";
 import { BIDS_COPY } from "@/lib/data/bids/copy";
 import { useBids } from "@/lib/hooks/use-bids";
 import { useNow } from "@/lib/hooks/use-now";
@@ -48,11 +48,10 @@ export default function CompareBids({ initial, trail }: Props) {
         if (fresh > 0) announce({ message: pluralize(fresh, table.newBids) });
     }, [bids.data, announce]);
 
-    const onDone = ({ bid }: BidResultDto, { decision }: BidAsk) => {
+    const onDone = (message: string, booked: boolean) => {
         setAsk(null);
-        const words = { carrier: bid.carrier.name, reference, name: bid.approval?.requestedBy ?? "", approvers: bid.approval?.approvers.join(", ") || BIDS_COPY.approval.anyApprover };
-        announce({ message: fillTemplate(bid.state === "PendingApproval" ? done.approvalPending : done[decision], words) });
-        requestAnimationFrame(() => (bid.state === "Accepted" ? outcome.current : heading.current)?.focus());
+        announce({ message });
+        requestAnimationFrame(() => (booked ? outcome.current : heading.current)?.focus());
     };
 
     const onMoved = (failure: ActionFailure) => {

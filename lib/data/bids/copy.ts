@@ -98,7 +98,8 @@ export const BIDS_COPY = {
         reject: {
             title: "Send {name}'s acceptance back?",
             body: "The bid stays open and {name} is told it wasn't approved.",
-            reason: "Reason (optional)",
+            reason: "Reason",
+            short: "Give a reason of at least 10 characters.",
         },
     },
     done: {
