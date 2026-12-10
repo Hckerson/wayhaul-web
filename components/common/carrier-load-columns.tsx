@@ -28,9 +28,11 @@ const status = (row: LoadSummaryDto, back: string | null) => (
         <StatusLabel {...loadStatusDisplay(row.status)} />
         {row.openAmendment ? (
             row.openAmendment.lapsed ? (
-                <span className="text-signal-danger text-xs">{copy.amendment.lapsed}</span>
+                <Link href={withBack(appRoutes.amendment(row.id, row.openAmendment.id), back)} className={clsx(RECORD_LINK, "text-signal-danger font-sans text-xs")}>
+                    {copy.amendment.lapsed}
+                </Link>
             ) : (
-                <Link href={withBack(appRoutes.load(row.id), back)} className={clsx(RECORD_LINK, "text-signal-warning font-sans text-xs")}>
+                <Link href={withBack(appRoutes.amendment(row.id, row.openAmendment.id), back)} className={clsx(RECORD_LINK, "text-signal-warning font-sans text-xs")}>
                     {fillTemplate(copy.amendment.open, { time: shortMoment(row.openAmendment.respondBy, row.origin.timeZone) })}
                 </Link>
             )

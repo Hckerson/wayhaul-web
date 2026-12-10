@@ -1,3 +1,4 @@
+import { nanoid } from "nanoid";
 import { actorsOf } from "@/lib/auth/capabilities";
 import { HTTP_STATUS, TIME_MS } from "@/lib/constants";
 import { loadTransitionDtoSchema } from "@/lib/contract/schemas";
@@ -5,6 +6,9 @@ import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
 import { MOCK_ORGANISATIONS } from "@/lib/data/mocks/team";
 import { STOP_EVENT_UNDO_MINUTES, UNDOABLE_LOAD_STATUSES } from "@/lib/loads/constants";
 import { LOAD_MOVES, LOAD_RETURNS } from "@/lib/loads/transitions";
+import { approvalFor } from "@/lib/mocks/approval-store";
+import { decide } from "@/lib/mocks/approvals";
+import { decides } from "@/lib/mocks/approval-views";
 import { FREIGHT_MESSAGES, loadMissing, recordEvent, staleLoad, visibleLoad, withCaller, type MockCaller } from "@/lib/mocks/freight-access";
 import { freightStore } from "@/lib/mocks/freight-store";
 import { fail, ok } from "@/lib/mocks/http";
@@ -48,6 +52,11 @@ export const transitionLoad = withCaller(({ path, body }, { loadId }, caller) =>
     if (version !== load.version) return staleLoad(path, TRANSITION_MESSAGES.stale, load);
 
     const now = new Date().getTime();
+    const request = load.status === "PendingApproval" ? approvalFor({ loadId: load.id }) : null;
+    if (request?.status === "pending" && request.type === "post" && (to === "Posted" || to === "Draft") && decides(caller, request.organisation) && request.requester !== caller.user.email) {
+        const decision = decide(request, caller, { decision: to === "Posted" ? "approve" : "reject", reason, version: request.version, idempotencyKey: nanoid() }, path);
+        return decision.status === HTTP_STATUS.ok ? ok(HTTP_STATUS.ok, toLoadDetail(load, caller, now)) : decision;
+    }
     const actors = actorsOf(caller.user.roles);
     const isMove = stopFits(to, load.stops) && LOAD_MOVES.some((move) => move.to === to && allows(move, load.status, actors));
     const undo = !isMove && isReturn(load, to, actors, now);

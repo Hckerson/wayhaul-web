@@ -71,6 +71,7 @@ export const submitBid = withCaller(({ path, body }, { loadId }, caller) => {
         version: 1,
         history: [{ round: 1, actor: "carrier", amountCents, at, note: note || null }],
         requestedBy: null,
+        approvalId: null,
         decidedBy: caller.user.name,
         reason: null,
         keys: [idempotencyKey],

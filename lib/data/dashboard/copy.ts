@@ -30,12 +30,10 @@ export const SHIPPER_DASHBOARD_COPY = {
     approval: {
         approve: "Approve",
         sendBack: "Send back",
-        approveTitle: "Approve {load}",
-        approveBody: "The load posts to carriers at its quoted price.",
+        review: "Review",
         sendBackTitle: "Send {load} back",
-        sendBackBody: "The requester gets it back as a draft with your reason.",
+        sendBackBody: "The requester is told why. A load goes back to draft; a bid opens again.",
         keep: "Keep it waiting",
-        done: { Posted: "{load} approved and posted.", Draft: "{load} sent back to draft." },
         decided: "Someone else already decided this request. The list is refreshed.",
     },
 } as const;

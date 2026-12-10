@@ -9,7 +9,7 @@ import { appRoutes } from "@/lib/app-routes";
 import type { ImportRowDto } from "@/lib/contract/schemas";
 import { IMPORT_COPY } from "@/lib/data/loads/import-copy";
 import { IMPORT_REVIEW_COPY } from "@/lib/data/loads/import-review-copy";
-import { useFacilities } from "@/lib/hooks/use-bulk-import";
+import { useFacilities } from "@/lib/hooks/use-facilities";
 import { useUpdateImportRow } from "@/lib/hooks/use-import-actions";
 import { importFailureText } from "@/lib/loads/imports";
 import { LABEL_TEXT, RECORD_LINK } from "@/lib/ui/constants";

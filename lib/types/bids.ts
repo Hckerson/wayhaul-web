@@ -25,6 +25,7 @@ export interface MockBid {
     version: number;
     history: BidHistoryEntryDto[];
     requestedBy: string | null;
+    approvalId: string | null;
     decidedBy: string | null;
     reason: string | null;
     keys: string[];
@@ -43,4 +44,5 @@ export interface MockBidSpec {
     carrier: string;
     offers: readonly MockBidOffer[];
     expiresInMinutes: number;
+    pending?: { requestedBy: string; approvalId: string };
 }

@@ -36,6 +36,14 @@ export const MOCK_BIDS: readonly MockBidSpec[] = [
         expiresInMinutes: 10 * 60,
     },
     {
+        id: "bid_5TB_ridgeway",
+        load: "HL-5TB8XN4R",
+        carrier: "ridgeway",
+        offers: [{ actor: "carrier", amountCents: 535_000, minutesAgo: 120, note: "Two drivers, tracked end to end." }],
+        expiresInMinutes: 8 * 60,
+        pending: { requestedBy: "dispatch@northline.example", approvalId: "apr_bid_5TB" },
+    },
+    {
         id: "bid_5TB_granite",
         load: "HL-5TB8XN4R",
         carrier: "granite",
@@ -63,9 +71,6 @@ export const MOCK_BID_MESSAGES = {
     open: "You already have an open bid on this load.",
     gone: "This load is no longer open for bids.",
     changed: "This bid changed while you were looking at it.",
-    approver: "Only an approver can decide this acceptance.",
-    requester: "You asked for this acceptance, so another approver has to decide it.",
     pending: "Another acceptance on this bid is waiting for approval.",
-    decided: "This acceptance was already decided by {name}.",
     blocked: "Your account can't bid right now.",
 } as const;

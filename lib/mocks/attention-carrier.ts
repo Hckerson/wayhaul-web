@@ -2,12 +2,15 @@ import { can } from "@/lib/auth/capabilities";
 import { hasAnyRole } from "@/lib/auth/roles";
 import { TIME_MS } from "@/lib/constants";
 import type { AttentionItemDto } from "@/lib/contract/schemas";
+import { MOCK_AMENDMENT_TEXT } from "@/lib/data/mocks/amendments";
 import { MOCK_ATTENTION } from "@/lib/data/mocks/carrier-dashboard";
 import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
 import { MOCK_STANDING } from "@/lib/data/mocks/standing";
+import { MOCK_ORGANISATIONS } from "@/lib/data/mocks/team";
 import { assignmentDeadline } from "@/lib/fleet/time";
 import { TRACKING } from "@/lib/loads/constants";
 import { minutesSince } from "@/lib/loads/tracking";
+import { openAmendmentOf } from "@/lib/mocks/amendment-store";
 import { hasPod } from "@/lib/mocks/driver-trips";
 import { etaOf, latestPosition } from "@/lib/mocks/fleet";
 import { fleetCarrier } from "@/lib/mocks/fleet-plan";
@@ -57,6 +60,13 @@ const loadItems = (load: MockLoad, caller: MockCaller, now: number): AttentionIt
     return exception ? [loadItem(load, "exceptionOnLoad", exception, null)] : [];
 };
 
+const amendmentItems = (load: MockLoad, caller: MockCaller, now: number): AttentionItemDto[] => {
+    const open = openAmendmentOf(load.id, now);
+    if (open?.status !== "open" || open.respondBy <= now) return [];
+    const reason = fillTemplate(MOCK_AMENDMENT_TEXT.attention, { shipper: MOCK_ORGANISATIONS[load.shipper].name });
+    return [{ ...loadItem(load, "amendmentAwaiting", reason, open.respondBy, can(caller.user.roles, "assignLoad")), id: `amendmentAwaiting:${open.id}`, amendmentId: open.id }];
+};
+
 const documentItem = (carrier: string, inDays: number, now: number): AttentionItemDto => ({
     id: `documentExpiring:${carrier}`,
     type: "documentExpiring",
@@ -81,5 +91,5 @@ export const carrierAttention = (caller: MockCaller, now: number): AttentionItem
     const tenders = offersTo(carrier, now).map(({ load, endsAt }) =>
         loadItem(load, "tenderAwaiting", fillTemplate(reasons.tenderAwaiting, { city: facilityOf(load, "first").city }), Date.parse(endsAt), can(caller.user.roles, "bookLoad")),
     );
-    return [...tenders, ...loads.flatMap((load) => loadItems(load, caller, now)), ...documentItems(carrier, caller, now)];
+    return [...tenders, ...loads.flatMap((load) => amendmentItems(load, caller, now)), ...loads.flatMap((load) => loadItems(load, caller, now)), ...documentItems(carrier, caller, now)];
 };

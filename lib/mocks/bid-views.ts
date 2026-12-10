@@ -51,7 +51,7 @@ export const toBid = (bid: MockBid, load: MockLoad, caller: MockCaller, side: Bi
         scorecard: side === "shipper" ? (MOCK_SCORECARDS[bid.carrier] ?? null) : null,
         history: bid.history.map((entry) => ({ ...entry, amountCents: show(entry.amountCents) })),
         approval: requester
-            ? { requestedBy: nameOf(requester), approvers: approversFor(load.shipper, requester), deadline: bid.expiresAt, canDecide: approves(caller, load) && caller.user.email !== requester }
+            ? { requestId: bid.approvalId ?? "", requestedBy: nameOf(requester), approvers: approversFor(load.shipper, requester), deadline: bid.expiresAt, canDecide: approves(caller, load) && caller.user.email !== requester }
             : null,
         range: counterable ? { minCents: show(range.minCents), maxCents: show(range.maxCents) } : null,
         decidedBy: bid.decidedBy,

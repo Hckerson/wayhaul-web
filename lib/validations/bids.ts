@@ -1,6 +1,5 @@
 import { z } from "zod";
 import {
-    bidApprovalDecisionDtoSchema,
     bidDtoSchema,
     bidListDtoSchema,
     bidResponseDtoSchema,
@@ -19,8 +18,6 @@ const moment = z.string().refine((value) => !Number.isNaN(Date.parse(value)));
 const priced = ({ action, amountCents }: { action: string; amountCents?: number }) => action !== "counter" || amountCents !== undefined;
 
 export const bidResponseSchema = bidResponseDtoSchema.extend({ amountCents: cents.optional(), reason: note, idempotencyKey: key }).refine(priced, { path: ["amountCents"] });
-
-export const bidApprovalSchema = bidApprovalDecisionDtoSchema.extend({ reason: note, idempotencyKey: key });
 
 export const carrierBidSchema = carrierBidDtoSchema.extend({ amountCents: cents, expiresAt: moment, note, idempotencyKey: key });
 
