@@ -7,7 +7,6 @@ export const SAVED = {
     nameMax: 80,
     queryMax: 2000,
     refreshMs: TIME_MS.minute,
-    dayFormat: "EEE, MMM d",
 } as const;
 
 export const ALERT_CHANNELS = ["inApp", "email", "sms"] as const satisfies readonly AlertChannel[];
