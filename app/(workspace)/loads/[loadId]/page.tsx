@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import LoadActions from "@/components/common/load-actions";
 import LoadAmendment from "@/components/common/load-amendment";
 import LoadAssignment from "@/components/common/load-assignment";
+import LoadClaims from "@/components/common/load-claims";
 import LoadCoverage from "@/components/common/load-coverage";
 import LoadDocuments from "@/components/common/load-documents";
 import LoadHeader from "@/components/common/load-header";
@@ -48,6 +49,7 @@ export default async function LoadPage({ params, searchParams }: Props) {
                 stops={<LoadStops initial={load} />}
                 money={<LoadMoney initial={load} />}
                 documents={<LoadDocuments initial={load} />}
+                claims={<LoadClaims initial={load} />}
                 timeline={<LoadTimeline initial={load} />}
                 conversation={<LoadConversation loadId={load.id} />}
             />

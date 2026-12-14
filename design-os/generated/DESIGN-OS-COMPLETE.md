@@ -1,6 +1,6 @@
 # Haulr Design OS — Complete
 
-`Version 1.3.27` · `2026-12-09` · Status: **Complete, ready for engineering handoff** · Start: [START_HERE](./START_HERE.md) · Overview: [README](./README.md)
+`Version 1.3.39` · `2026-12-14` · Status: **Complete, ready for engineering handoff** · Start: [START_HERE](./START_HERE.md) · Overview: [README](./README.md)
 
 The master index. If something exists in this design OS, it is listed here.
 
@@ -90,7 +90,7 @@ It deliberately contains **no visual design**. Each page's look is decided when 
 | Page sections | 223 | Phase 5 §13 |
 | Interaction contracts | 68 | Phase 6 |
 | Architectural decisions | 14 (D-1 … D-14) | Phase 7 §1 |
-| Hook files | 88 resource hook files (66 existing) + 47 existing hooks without transport | Phase 7 §8 |
+| Hook files | 89 resource hook files (76 existing) + 60 existing hooks without transport | Phase 7 §8 |
 | Build plan | Solo: 7 stages, about 71 weeks (active). Staffed: 8 sprints, 16 weeks | Phase 8 §16, §3 |
 | Milestones | 5 | Phase 8 §4 |
 | Risks | 17 | Phase 8 §6 |
@@ -233,7 +233,7 @@ Integrity checks run at generation: 66 pages defined in Phases 3, 4, 5 and 8; 23
 
 | Field | Value |
 | --- | --- |
-| Version | 1.3.27 (Locations recorded; 1.3.26 Approvals; 1.3.25 Saved Loads and Searches; 1.3.24 Messages; 1.3.23 Preferred Carriers; 1.3.22 bidding, Invoices and Settlements; 1.3.21 My Loads; 1.3.20 custom quotes; 1.3.19 Carrier Dashboard; 1.3.18 Shipper Dashboard; 1.3.17 Fleet; 1.3.16 Post a Load, completing the solo build order; 1.3.15 IC-51 and IC-58; 1.3.14 stage 0; 1.3.13 stage 6; 1.3.12 stage 7 and SH-06; 1.3.11 stage 3 and 4 follow-ups; 1.3.10 stages 3 and 4 and the 1.3.8 gaps; 1.3.9 bulk load import; 1.3.8 stage 2, accept invitation, the workspace frame and the primitives; 1.3.7 pending contract for endpoints the backend has not built; 1.3.6 recorded the lane rate estimator; 1.3.5 aligned the host async rule with D-2; 1.3.4 recorded the merit-based library and service decisions and help and support pages; 1.3.3 recorded the stage 1 decisions and system and legal pages; 1.3.2 synced statuses after the MFA step; 1.3.1 caught statuses up, relabelled unblocked items Specified and fixed code drift; 1.3.0 recorded the maintainer decisions, solo build order and mocked backend; 1.2.0 added the dispatch board and quote desk, 1.1.1 was the audit, 1.1.0 enterprise hardening, 1.0.0 the initial generation) |
+| Version | 1.3.39 (Workspace navigation recorded; 1.3.38 Carrier Vetting Review; 1.3.37 Operations Dashboard; 1.3.36 Carrier Onboarding; 1.3.35 Documents; 1.3.34 Settings; 1.3.33 Shipper Onboarding; 1.3.32 Profile; 1.3.31 Notifications; 1.3.30 Claims; 1.3.29 Exception Queue; 1.3.28 Review Amendment; 1.3.27 Locations; 1.3.26 Approvals; 1.3.25 Saved Loads and Searches; 1.3.24 Messages; 1.3.23 Preferred Carriers; 1.3.22 bidding, Invoices and Settlements; 1.3.21 My Loads; 1.3.20 custom quotes; 1.3.19 Carrier Dashboard; 1.3.18 Shipper Dashboard; 1.3.17 Fleet; 1.3.16 Post a Load, completing the solo build order; 1.3.15 IC-51 and IC-58; 1.3.14 stage 0; 1.3.13 stage 6; 1.3.12 stage 7 and SH-06; 1.3.11 stage 3 and 4 follow-ups; 1.3.10 stages 3 and 4 and the 1.3.8 gaps; 1.3.9 bulk load import; 1.3.8 stage 2, accept invitation, the workspace frame and the primitives; 1.3.7 pending contract for endpoints the backend has not built; 1.3.6 recorded the lane rate estimator; 1.3.5 aligned the host async rule with D-2; 1.3.4 recorded the merit-based library and service decisions and help and support pages; 1.3.3 recorded the stage 1 decisions and system and legal pages; 1.3.2 synced statuses after the MFA step; 1.3.1 caught statuses up, relabelled unblocked items Specified and fixed code drift; 1.3.0 recorded the maintainer decisions, solo build order and mocked backend; 1.2.0 added the dispatch board and quote desk, 1.1.1 was the audit, 1.1.0 enterprise hardening, 1.0.0 the initial generation) |
 | Generated | 2026-09-30 |
 | Revised | 2026-12-09 |
 | Seed prompt | `docs/MASTER_PROMPT_COMPLETE.md` |
@@ -277,6 +277,18 @@ Integrity checks run at generation: 66 pages defined in Phases 3, 4, 5 and 8; 23
 | 1.3.25 | Recorded Saved Loads and Searches: PG-36, SC-36.1, SC-36.2, SC-33.4, IC-34 and XS-09 are In progress. The slice limit on watching loads is lifted; shipper scores still wait for SH-09. |
 | 1.3.26 | Recorded Approvals: PG-58, SC-58.1 … SC-58.4, IC-62 and XF-16 are In progress, with one decision endpoint for posts, bids and amendments. |
 | 1.3.27 | Recorded Locations: PG-32, SC-32.1 and SC-32.2 are In progress, with the facility route handlers and `use-facilities.ts` as Phase 7 planned it. |
+| 1.3.28 | Recorded Review Amendment: PG-64, SC-64.1 … SC-64.4, IC-66 and XF-15 are In progress, with the amendment route handlers and the `use-loads.ts` amendment hooks; proposing (SC-40.16) is still Specified. |
+| 1.3.29 | Recorded Exception Queue: PG-50, SC-50.1 … SC-50.4, IC-48 and XF-08 are In progress, with the `ops/exceptions` route handlers, `use-exceptions.ts` and two hooks without transport (`use-exception-desk.ts`, `use-exception-shortcuts.ts`). |
+| 1.3.30 | Recorded Claims: PG-44, PG-45, SC-44.1, SC-44.2, SC-45.1 … SC-45.4, SC-31.4, SC-38.4, SC-40.13 and XS-06 are In progress, with the claims route handlers, `use-claims.ts` and `use-claim-draft.ts`. |
+| 1.3.31 | Recorded Notifications: PG-42, SC-42.1, SC-42.2 and XS-03 are In progress, with the paged notification route and `use-notifications.ts` gaining `useMarkSelectedRead`; preferences (SC-47.3) are still Specified. |
+| 1.3.32 | Recorded Profile: PG-46, SC-46.1, SC-46.2 and XS-11 are In progress, with the profile route handler and `use-profile.ts`; re-authentication is shared with PG-47. |
+| 1.3.33 | Recorded Shipper Onboarding: PG-16, SC-16.1 … SC-16.4, IC-42 and XF-13 are In progress, with the shipper onboarding route handler, `use-onboarding.ts` extended and three hooks without transport. |
+| 1.3.34 | Recorded Settings: PG-47, SC-47.1 … SC-47.3 and XS-13 are In progress. The user security hooks landed in `use-security.ts` (absorbing the planned `use-mfa.ts` and `use-sessions.ts`, and `useChangePassword` from `use-profile.ts`), preferences in their own `use-notification-preferences.ts`, and `use-reauth-gate.ts` joins the hooks without transport. |
+| 1.3.35 | Recorded Documents: PG-43, SC-43.1, SC-43.2 and XS-12 are In progress, with the vault and company document route handlers and `use-org-documents.ts`. |
+| 1.3.36 | Recorded Carrier Onboarding: PG-17, SC-17.1 … SC-17.6 and XF-12 are In progress. `useComplianceStatus` and `useAuthorityLookup` landed in `use-carrier-onboarding.ts` rather than `use-compliance.ts`, which keeps the vetting hooks for PG-51; four hooks without transport join. |
+| 1.3.37 | Recorded Operations Dashboard: PG-21, SC-21.1 … SC-21.4 and XD-04 are In progress, with the ops summary, coverage and tracking route handlers, `use-exceptions.ts` complete, `useTrackingHealth` in its own `use-tracking-health.ts` and `use-ops-wall.ts` without transport. |
+| 1.3.38 | Recorded Carrier Vetting Review: PG-51, SC-51.1 … SC-51.5 and SH-11 (first slice, the audit log read) are In progress, with the vetting and audit-log route handlers, `use-compliance.ts` and `use-admin.ts`. SC-51.2 reads documents embedded in the vetting response. |
+| 1.3.39 | Recorded the workspace navigation: the role-based rail and drawer in the workspace frame over `lib/navigation/primary.ts`, with `use-nav-collapsed.ts`; Phase 3 §4 notes where the built navigation departs from the table. |
 
 ---
 

@@ -1,5 +1,8 @@
 "use client";
+import Link from "next/link";
 import NotificationItem from "@/components/common/notification-item";
+import { appRoutes } from "@/lib/app-routes";
+import { FOCUS_RING } from "@/lib/ui/constants";
 import SectionFailure from "@/components/common/section-failure";
 import Button from "@/components/ui/button";
 import Skeleton from "@/components/ui/skeleton";
@@ -25,7 +28,7 @@ export default function NotificationList({ onOpen }: Props) {
             <div className="border-border flex min-h-10 items-center justify-between gap-3 border-b px-3">
                 <p className="haulr-label text-text-muted">{copy.label}</p>
                 {unread > 0 ? (
-                    <Button tone="link" size="inline" pending={markAll.isPending} pendingLabel={copy.marking} onPress={() => markAll.mutate()}>
+                    <Button tone="link" size="inline" pending={markAll.isPending} pendingLabel={copy.marking} onPress={() => markAll.mutate(items[0]?.id)}>
                         {copy.markAll}
                     </Button>
                 ) : null}
@@ -44,6 +47,9 @@ export default function NotificationList({ onOpen }: Props) {
                     ))}
                 </ul>
             ) : null}
+            <Link href={appRoutes.notifications()} onClick={onOpen} className={`border-border text-text block border-t px-3 py-2.5 text-xs underline-offset-2 hover:underline ${FOCUS_RING}`}>
+                {copy.seeAll}
+            </Link>
         </div>
     );
 }

@@ -1,3 +1,5 @@
+import { MOCK_CARRIER_ONBOARDING_MEMBERSHIPS, MOCK_CARRIER_ONBOARDING_ORGANISATIONS } from "@/lib/data/mocks/carrier-onboarding";
+import { MOCK_ONBOARDING_MEMBERSHIPS, MOCK_ONBOARDING_ORGANISATIONS } from "@/lib/data/mocks/onboarding";
 import type { MockInvitation, MockOrganisation, MockScenario } from "@/lib/types";
 
 export const MOCK_ORGANISATIONS: Record<string, MockOrganisation> = {
@@ -7,6 +9,8 @@ export const MOCK_ORGANISATIONS: Record<string, MockOrganisation> = {
     harbor: { name: "Harbor Foods", side: "shipper", sso: true },
     blueMesa: { name: "Blue Mesa Transport", side: "carrier", sso: false },
     granite: { name: "Granite Line Carriers", side: "carrier", sso: false },
+    ...MOCK_ONBOARDING_ORGANISATIONS,
+    ...MOCK_CARRIER_ONBOARDING_ORGANISATIONS,
 };
 
 export const MOCK_MEMBERSHIPS: Record<string, string> = {
@@ -22,6 +26,9 @@ export const MOCK_MEMBERSHIPS: Record<string, string> = {
     "driver4@ridgeway.example": "ridgeway",
     "driver5@ridgeway.example": "ridgeway",
     "driver6@ridgeway.example": "ridgeway",
+    "lena@harborfoods.example": "harbor",
+    ...MOCK_ONBOARDING_MEMBERSHIPS,
+    ...MOCK_CARRIER_ONBOARDING_MEMBERSHIPS,
 };
 
 const northline = { organisation: "northline", inviter: "Priya Raman", role: "shipper.member" } as const;

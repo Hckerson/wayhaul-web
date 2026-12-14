@@ -15,18 +15,27 @@ import { acceptInvitation, checkInvitation, recordLocationConsent } from "@/lib/
 import { DRIVER_HANDLERS } from "@/lib/mocks/driver-routes";
 import { CARRIER_DASHBOARD_HANDLERS } from "@/lib/mocks/carrier-dashboard-routes";
 import { FACILITY_HANDLERS } from "@/lib/mocks/facility-routes";
+import { ONBOARDING_HANDLERS } from "@/lib/mocks/onboarding-routes";
+import { CARRIER_ONBOARDING_HANDLERS } from "@/lib/mocks/carrier-onboarding-routes";
+import { COMPLIANCE_HANDLERS } from "@/lib/mocks/compliance-routes";
 import { FLEET_HANDLERS } from "@/lib/mocks/fleet-routes";
 import { TENDER_HANDLERS } from "@/lib/mocks/tender-routes";
 import { QUOTE_REQUEST_HANDLERS } from "@/lib/mocks/quote-request-routes";
 import { INVOICE_HANDLERS } from "@/lib/mocks/invoice-routes";
 import { MESSAGING_HANDLERS } from "@/lib/mocks/messaging-routes";
 import { AMENDMENT_HANDLERS } from "@/lib/mocks/amendment-routes";
+import { EXCEPTION_HANDLERS } from "@/lib/mocks/exception-routes";
 import { LOAD_BOARD_HANDLERS } from "@/lib/mocks/load-board-routes";
 import { DASHBOARD_HANDLERS } from "@/lib/mocks/dashboard-routes";
 import { POSTING_HANDLERS } from "@/lib/mocks/posting-routes";
 import { BID_HANDLERS } from "@/lib/mocks/bid-routes";
 import { SAVED_HANDLERS } from "@/lib/mocks/saved-routes";
 import { APPROVAL_HANDLERS } from "@/lib/mocks/approval-routes";
+import { CLAIM_HANDLERS } from "@/lib/mocks/claim-routes";
+import { PROFILE_HANDLERS } from "@/lib/mocks/profile-routes";
+import { DOCUMENT_HANDLERS } from "@/lib/mocks/document-routes";
+import { SETTINGS_HANDLERS } from "@/lib/mocks/settings-routes";
+import { OPS_DASHBOARD_HANDLERS } from "@/lib/mocks/ops-dashboard-routes";
 import { inviteDriver } from "@/lib/mocks/team-invite";
 import { FREIGHT_HANDLERS } from "@/lib/mocks/freight-routes";
 import { pathOf, resolveRoute } from "@/lib/mocks/match-route";
@@ -71,15 +80,24 @@ const HANDLERS: Record<string, MockHandler> = {
     ...INVOICE_HANDLERS,
     ...MESSAGING_HANDLERS,
     ...AMENDMENT_HANDLERS,
+    ...EXCEPTION_HANDLERS,
     ...CARRIER_DASHBOARD_HANDLERS,
     ...TENDER_HANDLERS,
     ...FACILITY_HANDLERS,
+    ...ONBOARDING_HANDLERS,
+    ...CARRIER_ONBOARDING_HANDLERS,
+    ...COMPLIANCE_HANDLERS,
     ...LOAD_BOARD_HANDLERS,
     ...DASHBOARD_HANDLERS,
     ...POSTING_HANDLERS,
     ...BID_HANDLERS,
     ...SAVED_HANDLERS,
     ...APPROVAL_HANDLERS,
+    ...CLAIM_HANDLERS,
+    ...PROFILE_HANDLERS,
+    ...DOCUMENT_HANDLERS,
+    ...SETTINGS_HANDLERS,
+    ...OPS_DASHBOARD_HANDLERS,
 };
 
 const randomLatency = () => MOCK_LATENCY_MS.min + Math.random() * (MOCK_LATENCY_MS.max - MOCK_LATENCY_MS.min);

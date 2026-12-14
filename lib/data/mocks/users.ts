@@ -1,4 +1,7 @@
 import { MOCK_DRIVER_USERS } from "@/lib/data/mocks/drivers";
+import { MOCK_ONBOARDING_USERS } from "@/lib/data/mocks/onboarding";
+import { MOCK_CARRIER_ONBOARDING_USERS } from "@/lib/data/mocks/carrier-onboarding";
+import { MOCK_STAFF_USERS } from "@/lib/data/mocks/staff";
 import type { MockScenario, MockUser } from "@/lib/types";
 
 export const MOCK_USERS: readonly MockUser[] = [
@@ -83,33 +86,16 @@ export const MOCK_USERS: readonly MockUser[] = [
         mfa: false,
     },
     ...MOCK_DRIVER_USERS,
+    ...MOCK_ONBOARDING_USERS,
+    ...MOCK_CARRIER_ONBOARDING_USERS,
+    ...MOCK_STAFF_USERS,
     {
-        id: "usr_ops",
-        name: "Theo Banks",
-        email: "ops@haulr.test",
+        id: "usr_harbor_sso",
+        name: "Lena Ortega",
+        email: "lena@harborfoods.example",
         password: "hunter22",
-        role: "ADMIN",
-        roles: ["internal.ops"],
-        verified: true,
-        mfa: false,
-    },
-    {
-        id: "usr_finance",
-        name: "Priya Shah",
-        email: "finance@haulr.test",
-        password: "hunter22",
-        role: "ADMIN",
-        roles: ["internal.finance"],
-        verified: true,
-        mfa: false,
-    },
-    {
-        id: "usr_support",
-        name: "Sam Ortiz",
-        email: "support@haulr.test",
-        password: "hunter22",
-        role: "ADMIN",
-        roles: ["internal.support"],
+        role: "USER",
+        roles: ["shipper.member"],
         verified: true,
         mfa: false,
     },

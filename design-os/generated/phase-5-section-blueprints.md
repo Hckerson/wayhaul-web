@@ -1,6 +1,6 @@
 # Phase 5 — Section Blueprints
 
-`Haulr Design OS` · `Version 1.3.27` · `2026-12-09` · Previous: [Phase 4 — Page Blueprints](./phase-4-page-blueprints.md) · Next: [Phase 6 — Interaction Contracts](./phase-6-interaction-contracts.md)
+`Haulr Design OS` · `Version 1.3.39` · `2026-12-14` · Previous: [Phase 4 — Page Blueprints](./phase-4-page-blueprints.md) · Next: [Phase 6 — Interaction Contracts](./phase-6-interaction-contracts.md)
 
 Every page from [Phase 4](./phase-4-page-blueprints.md) is broken into sections, one per job. A section is a unit of behaviour: what it is responsible for, the data it needs, how the user interacts with it, and what happens when it is loading, empty or failing. Sections never say what they show, which components or controls they use, how they are arranged, their order on screen, their size, imagery or animation.
 
@@ -1883,12 +1883,12 @@ IDs: `SH-` shared sections (defined once, reused by reference), `SC-<page>.<n>` 
 ### PG-43 — Documents
 
 #### SC-43.1 — Document collection
-- Instance of **SH-05** combined with **SH-03** over the organisation's documents through `use-documents({ scope: 'organisation', ...params })`, for organisation members except drivers, with per-document access checked server-side. Filters: type (`docType`), load (`load`), date (`from`, `to`), party. Overrides: bulk download over 100 documents runs as LS-7; rate confirmations and invoices follow BR-05 role shaping; EM-1 states what will appear and when (Phase 3 §13); downloads through signed URLs expiring within 5 min (SEC-7); bulk download is a data export and never available in view-as.
+- Instance of **SH-05** combined with **SH-03** over the organisation's documents through `useOrgDocuments(params)` in `use-org-documents.ts`, for organisation members except drivers, with per-document access checked server-side. Filters: type (`docType`), load (`load`), date (`from`, `to`), party. Overrides: bulk download over 100 documents runs as LS-7; rate confirmations and invoices follow BR-05 role shaping; EM-1 states what will appear and when (Phase 3 §13); downloads through signed URLs expiring within 5 min (SEC-7); bulk download is a data export and never available in view-as.
 
 #### SC-43.2 — Company compliance documents
 - **Purpose:** Keep company documents current (insurance, W-9, agreements).
 - **Responsibilities:** Report each required company document with status and expiry; replace with a new version; remind before expiry (XS-12).
-- **Data requirements:** `use-documents({ scope: 'organisation' })` filtered to required company document types; upload through `use-document-upload`.
+- **Data requirements:** `useCompanyDocuments` in `use-org-documents.ts` (required company document types with versions and review results); upload through `useCompanyUpload`.
 - **Interaction model:** SH-03 upload behaviour: pick a file (IC-24), see type and limits before upload, upload with progress; the new version replaces the old one once accepted and the old version stays in history.
 - **Device needs:** DV-DESK: replace documents. DV-PHONE: photograph and upload a certificate. DV-AT: full parity.
 - **Accessibility requirements:** Expiry as text date and days remaining; status in words ("Expires in 12 days", "Expired"); upload progress and outcome announced.
@@ -1983,7 +1983,7 @@ IDs: `SH-` shared sections (defined once, reused by reference), `SC-<page>.<n>` 
 #### SC-47.1 — Password and MFA
 - **Purpose:** Secure the account.
 - **Responsibilities:** Change password; enrol, regenerate backup codes for, or remove MFA (removal blocked for roles that require it).
-- **Data requirements:** `use-change-password`, `use-mfa`.
+- **Data requirements:** `useSecurity`, `useChangePassword`, `useMfa` in `use-security.ts`.
 - **Interaction model:** IC-13 re-authentication; IC-03 for the new password with the breached-password check on submit; IC-04 to confirm enrolment codes; backup codes shown once.
 - **Device needs:** DV-DESK and DV-PHONE: change password and enrol MFA. DV-AT: full parity, including the text setup secret.
 - **Accessibility requirements:** Setup secret available as text as well as a scannable code; password rules stated before entry; outcome announced politely.
@@ -1996,7 +1996,7 @@ IDs: `SH-` shared sections (defined once, reused by reference), `SC-<page>.<n>` 
 #### SC-47.2 — Sessions
 - **Purpose:** Let the user control where they are signed in.
 - **Responsibilities:** Enumerate active sessions (device, location, last active); revoke one or all others.
-- **Data requirements:** `use-sessions`.
+- **Data requirements:** `useSessions` in `use-security.ts`.
 - **Interaction model:** Revoke with IC-12 naming the device.
 - **Device needs:** DV-DESK and DV-PHONE: review and revoke. DV-AT: full parity.
 - **Accessibility requirements:** Current session identified in text; revoke outcome announced politely.
@@ -2160,7 +2160,7 @@ IDs: `SH-` shared sections (defined once, reused by reference), `SC-<page>.<n>` 
 - **Technical notes:** Key `complianceKeys.vetting(carrierId)`, fetched on open and on explicit refresh only; registry data is Public and submitted details Internal (NFR-PRIV-1); vetting evidence retained 7 years (CMP-2); audit `vetting.source_refreshed`; analytics `compliance.vetting_source.refreshed` with source enum and outcome.
 
 #### SC-51.2 — Insurance and documents
-- Instance of **SH-03** scoped to the carrier's compliance documents, plus insurance verification results, through `use-documents({ scope: 'organisation', orgId: carrierId })` and `use-carrier-vetting(carrierId)`, for `internal.compliance`. Overrides: read and verify only (no upload by reviewers); each certificate states coverage against minimums in text; EM-1 names missing required documents; evidence retained 7 years (CMP-2).
+- Instance of **SH-03** scoped to the carrier's compliance documents, plus insurance verification results, through `useCarrierVetting(carrierId)` in `use-compliance.ts`, whose response embeds the carrier's company documents (built that way in place of a separate organisation document read), for `internal.compliance`. Overrides: read and verify only (no upload by reviewers); each certificate states coverage against minimums in text; EM-1 names missing required documents; evidence retained 7 years (CMP-2).
 
 #### SC-51.3 — Identity and fraud signals
 - **Purpose:** Detect impersonation and fraud.
@@ -2189,7 +2189,7 @@ IDs: `SH-` shared sections (defined once, reused by reference), `SC-<page>.<n>` 
 - **Technical notes:** Audited (`vetting.decided` with decision, reason and reviewer); retained 7 years (CMP-2); analytics `compliance.vetting.decided`.
 
 #### SC-51.5 — Decision history
-- Instance of **SH-11** scoped to the carrier through `use-audit-log({ scope: 'carrier', carrierId })`, for `internal.compliance`. Overrides: filters vetting and compliance actions only; EM-1 "No decisions recorded"; retention boundary stated (BR-26).
+- Instance of **SH-11** scoped to the carrier through `useAuditLog({ scope: 'carrier', scopeId: carrierId })` in `use-admin.ts`, for `internal.compliance`. Overrides: filters vetting and compliance actions only; EM-1 "No decisions recorded"; retention boundary stated (BR-26).
 
 ### PG-52 — Accounts
 

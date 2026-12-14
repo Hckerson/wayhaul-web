@@ -1,0 +1,28 @@
+import type { NotificationEvent } from "@/lib/types";
+
+export const PREFERENCE_EVENT_LABELS = {
+    loadPosted: "Load posted",
+    loadBooked: "Load booked",
+    etaChanged: "Arrival estimate changed",
+    trackingStale: "Tracking went quiet",
+    checkCallRequested: "Check call requested",
+    podVerified: "Proof of delivery verified",
+    bidReceived: "New bid",
+    bidAccepted: "Bid accepted",
+    bidDeclined: "Bid declined",
+    tenderOffered: "Load tendered to you",
+    quotePriced: "Custom quote priced",
+    quoteDeclined: "Custom quote declined",
+    amendmentProposed: "Change requested",
+    amendmentAnswered: "Change answered",
+    amendmentLapsed: "Change lapsed",
+    approvalRequested: "Approval waiting for you",
+    approvalDecided: "Approval decided",
+    invoiceIssued: "Invoice issued",
+    invoiceDue: "Invoice due",
+    messageReceived: "New message",
+    exceptionHandedOff: "Exception handed to you",
+    complianceChanged: "Compliance status changed",
+    exportReady: "Export ready",
+    securityChanged: "Sign-in security changed",
+} satisfies Record<NotificationEvent, string>;

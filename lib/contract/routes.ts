@@ -13,13 +13,25 @@ import type {
     ApprovalRequestDto,
     AttachmentUploadDto,
     AttentionPageDto,
+    AuditLogPageDto,
     AuthResponseDto,
+    AuthorityRecordDto,
+    AvatarUploadTicketDto,
     BidDto,
     BidListDto,
     BidResultDto,
     BulkTrackingLinkResultDto,
     CarrierMatchDto,
+    CarrierOnboardingDto,
+    CarrierVettingDto,
     CheckCallResponseDto,
+    ClaimDto,
+    ClaimEligibilityDto,
+    ClaimListDto,
+    CompanyDocumentsDto,
+    CompanyUploadTicketDto,
+    ComplianceStatusDto,
+    CoverageRiskPageDto,
     DocumentDto,
     DocumentPreviewDto,
     DownloadLinkDto,
@@ -29,6 +41,9 @@ import type {
     DriverTripDto,
     DriverTripsDto,
     EmailDto,
+    ExceptionDto,
+    ExceptionItemDto,
+    ExceptionSummaryDto,
     ExportJobDto,
     FacilityDto,
     FacilityOptionDto,
@@ -68,15 +83,21 @@ import type {
     LoadWatchDto,
     LocationConsentReceiptDto,
     MapPositionDto,
+    MemberInvitationSentDto,
     MessageAttachmentDto,
     MessageDto,
     MessagePageDto,
     MetricSetDto,
+    MfaBackupCodesDto,
+    MfaEnrolmentDto,
     MfaStatusDto,
     MyBidDto,
     NetworkStatsDto,
     NotificationPageDto,
+    NotificationPreferencesDto,
     OnboardingDto,
+    OrgDocumentDto,
+    OrgDocumentListDto,
     OrganisationStandingDto,
     PasswordResetDto,
     PayablesDto,
@@ -87,6 +108,7 @@ import type {
     PostLoadResultDto,
     PreferredCarrierDto,
     PreferredCarrierRemovedDto,
+    ProfileDto,
     PublicTrackingDto,
     QuickFindDto,
     QuickPayOutcomeDto,
@@ -97,13 +119,18 @@ import type {
     RateEstimateDto,
     RecommendationDismissalDto,
     RecommendedLoadDto,
+    RetenderResultDto,
     SavedEstimateDto,
     SavedSearchDeletedDto,
     SavedSearchDto,
     SavedSearchListDto,
+    SecurityDto,
+    SessionDto,
     SettlementDto,
     SettlementPageDto,
     SettlementSummaryDto,
+    SetupSessionDto,
+    ShipperOnboardingDto,
     TenderProgressDto,
     TenderRuleDeletedDto,
     TenderRuleDto,
@@ -111,6 +138,7 @@ import type {
     ThreadPageDto,
     TicketReceiptDto,
     TicketSummaryDto,
+    TrackingHealthDto,
     TrackingLinkDto,
     TrackingSendReceiptDto,
     TrendPointDto,
@@ -140,8 +168,10 @@ export const routes = {
         `/api/stats/users/total${queryString(query)}` as Endpoint<PeriodTotalResponseDto>,
     statsUsersSeries: (query: { period: "day" | "month" | "year" }) =>
         `/api/stats/users/series${queryString(query)}` as Endpoint<PeriodSeriesResponseDto>,
-    attentionList: (query: { scope: "shipper" | "carrier"; limit?: number }) =>
-        `/api/attention${queryString(query)}` as Endpoint<AttentionPageDto>,
+    attentionList: (query: {
+        scope: "shipper" | "carrier" | "ops";
+        limit?: number;
+    }) => `/api/attention${queryString(query)}` as Endpoint<AttentionPageDto>,
     settlementsSummary: () =>
         "/api/settlements/summary" as Endpoint<SettlementSummaryDto>,
     fleetDismissRecommendation: (loadId: string) =>
@@ -246,8 +276,8 @@ export const routes = {
     loadsBook: (loadId: string) =>
         `/api/loads/${loadId}/book` as Endpoint<LoadBookedDto>,
     metricsGet: (query?: {
-        scope?: "shipper";
-        period?: "week" | "30d" | "quarter";
+        scope?: "shipper" | "agent";
+        period?: "week" | "30d" | "quarter" | "shift" | "7d";
     }) => `/api/metrics${queryString(query)}` as Endpoint<MetricSetDto>,
     organisationsOnboarding: () =>
         "/api/organisations/onboarding" as Endpoint<OnboardingDto>,
@@ -302,7 +332,12 @@ export const routes = {
         `/api/driver/trips/${loadId}/documents/${documentId}/preview` as Endpoint<DocumentPreviewDto>,
     documentsDownload: (documentId: string) =>
         `/api/documents/${documentId}/download` as Endpoint<DownloadLinkDto>,
-    notificationsList: (query?: { cursor?: string; limit?: number }) =>
+    notificationsList: (query?: {
+        cursor?: string;
+        limit?: number;
+        unread?: "true";
+        event?: string;
+    }) =>
         `/api/notifications${queryString(query)}` as Endpoint<NotificationPageDto>,
     notificationsUnreadCount: () =>
         "/api/notifications/unread-count" as Endpoint<UnreadCountDto>,
@@ -407,6 +442,8 @@ export const routes = {
         `/api/invoices/${invoiceId}` as Endpoint<InvoiceDto>,
     paymentMethodsFindAll: () =>
         "/api/payment-methods" as Endpoint<PaymentMethodDto[]>,
+    paymentMethodsAttach: () =>
+        "/api/payment-methods" as Endpoint<PaymentMethodDto>,
     invoicesPay: () =>
         "/api/invoices/payments" as Endpoint<InvoicePaymentResultDto>,
     invoicesRemittance: (paymentId: string) =>
@@ -597,4 +634,197 @@ export const routes = {
         `/api/facilities/${facilityId}/archive` as Endpoint<FacilityDto>,
     facilitiesRemove: (facilityId: string) =>
         `/api/facilities/${facilityId}/remove` as Endpoint<FacilityRemovedDto>,
+    exceptionsQueue: (query?: {
+        type?:
+            | "trackingGap"
+            | "lateEta"
+            | "amendmentLapsed"
+            | "unassigned"
+            | "uncovered"
+            | "quoteOverdue"
+            | "detention"
+            | "carrierCancelled"
+            | "complianceChange";
+        severity?: "low" | "medium" | "high" | "critical";
+        owner?: "mine" | "unclaimed";
+        age?: "hour" | "day";
+        limit?: number;
+    }) =>
+        `/api/ops/exceptions${queryString(query)}` as Endpoint<
+            ExceptionItemDto[]
+        >,
+    exceptionsClaimNext: () =>
+        "/api/ops/exceptions/claim-next" as Endpoint<ExceptionDto>,
+    exceptionsFindOne: (exceptionId: string) =>
+        `/api/ops/exceptions/${exceptionId}` as Endpoint<ExceptionDto>,
+    exceptionsClaim: (exceptionId: string) =>
+        `/api/ops/exceptions/${exceptionId}/claim` as Endpoint<ExceptionDto>,
+    exceptionsRelease: (exceptionId: string) =>
+        `/api/ops/exceptions/${exceptionId}/release` as Endpoint<ExceptionDto>,
+    exceptionsHandOff: (exceptionId: string) =>
+        `/api/ops/exceptions/${exceptionId}/hand-off` as Endpoint<ExceptionDto>,
+    exceptionsAct: (exceptionId: string) =>
+        `/api/ops/exceptions/${exceptionId}/act` as Endpoint<ExceptionDto>,
+    exceptionsResolve: (exceptionId: string) =>
+        `/api/ops/exceptions/${exceptionId}/resolve` as Endpoint<ExceptionDto>,
+    claimsList: (query?: {
+        status?:
+            | "Filed"
+            | "UnderReview"
+            | "AwaitingResponse"
+            | "Resolved"
+            | "Denied";
+        type?: "overage" | "shortage" | "damage" | "billing";
+        turn?: "mine" | "theirs";
+        load?: string;
+        cursor?: string;
+        limit?: number;
+    }) => `/api/claims${queryString(query)}` as Endpoint<ClaimListDto>,
+    claimsCreate: () => "/api/claims" as Endpoint<ClaimDto>,
+    claimsEligibility: (loadId: string) =>
+        `/api/claims/eligibility/${loadId}` as Endpoint<ClaimEligibilityDto>,
+    claimsFindOne: (claimId: string) =>
+        `/api/claims/${claimId}` as Endpoint<ClaimDto>,
+    claimsRespond: (claimId: string) =>
+        `/api/claims/${claimId}/responses` as Endpoint<ClaimDto>,
+    claimsAddEvidence: (claimId: string) =>
+        `/api/claims/${claimId}/evidence` as Endpoint<ClaimDto>,
+    claimsResolve: (claimId: string) =>
+        `/api/claims/${claimId}/resolution` as Endpoint<ClaimDto>,
+    claimsDecide: (claimId: string) =>
+        `/api/claims/${claimId}/decision` as Endpoint<ClaimDto>,
+    onboardingShipper: (query?: { org?: string }) =>
+        `/api/organisations/onboarding/shipper${queryString(query)}` as Endpoint<ShipperOnboardingDto>,
+    onboardingSaveCompany: () =>
+        "/api/organisations/onboarding/shipper/company" as Endpoint<ShipperOnboardingDto>,
+    onboardingSaveBilling: () =>
+        "/api/organisations/onboarding/shipper/billing" as Endpoint<ShipperOnboardingDto>,
+    onboardingApplyCredit: () =>
+        "/api/organisations/onboarding/shipper/credit" as Endpoint<ShipperOnboardingDto>,
+    onboardingSaveTeam: () =>
+        "/api/organisations/onboarding/shipper/team" as Endpoint<ShipperOnboardingDto>,
+    teamInviteMember: () =>
+        "/api/team/invitations/members" as Endpoint<MemberInvitationSentDto>,
+    paymentMethodsCreateSetup: () =>
+        "/api/payment-methods/setup-sessions" as Endpoint<SetupSessionDto>,
+    notificationsMarkSelectedRead: () =>
+        "/api/notifications/read" as Endpoint<UnreadCountDto>,
+    usersProfile: () => "/api/users/me/profile" as Endpoint<ProfileDto>,
+    usersUpdateProfile: () => "/api/users/me/profile" as Endpoint<ProfileDto>,
+    usersRequestAvatar: () =>
+        "/api/users/me/avatar" as Endpoint<AvatarUploadTicketDto>,
+    usersCompleteAvatar: (uploadId: string) =>
+        `/api/users/me/avatar/${uploadId}/complete` as Endpoint<ProfileDto>,
+    usersRemoveAvatar: () =>
+        "/api/users/me/avatar/remove" as Endpoint<ProfileDto>,
+    usersChangeEmail: () => "/api/users/me/email" as Endpoint<ProfileDto>,
+    usersResendEmail: () =>
+        "/api/users/me/email/resend" as Endpoint<ProfileDto>,
+    usersCancelEmail: () =>
+        "/api/users/me/email/cancel" as Endpoint<ProfileDto>,
+    authReauthenticate: () =>
+        "/api/auth/reauthenticate" as Endpoint<AuthResponseDto>,
+    documentsListOrg: (query?: {
+        docType?:
+            | "bol"
+            | "pod"
+            | "rateConfirmation"
+            | "lumperReceipt"
+            | "damagePhoto"
+            | "invoice"
+            | "insuranceCertificate"
+            | "w9"
+            | "carrierAgreement";
+        load?: string;
+        from?: string;
+        to?: string;
+        party?: string;
+        cursor?: string;
+        limit?: number;
+    }) => `/api/documents${queryString(query)}` as Endpoint<OrgDocumentListDto>,
+    documentsCompany: () =>
+        "/api/documents/company" as Endpoint<CompanyDocumentsDto>,
+    documentsRequestCompany: () =>
+        "/api/documents/company" as Endpoint<CompanyUploadTicketDto>,
+    documentsCompleteCompany: (documentId: string) =>
+        `/api/documents/company/${documentId}/complete` as Endpoint<OrgDocumentDto>,
+    documentsBulkDownload: () =>
+        "/api/documents/bulk-download" as Endpoint<ExportJobDto>,
+    settingsSecurity: () => "/api/users/me/security" as Endpoint<SecurityDto>,
+    settingsChangePassword: () =>
+        "/api/users/me/password" as Endpoint<SecurityDto>,
+    settingsStartMfa: () =>
+        "/api/users/me/mfa/enrol" as Endpoint<MfaEnrolmentDto>,
+    settingsConfirmMfa: () =>
+        "/api/users/me/mfa/confirm" as Endpoint<MfaBackupCodesDto>,
+    settingsRegenerateBackupCodes: () =>
+        "/api/users/me/mfa/backup-codes" as Endpoint<MfaBackupCodesDto>,
+    settingsRemoveMfa: () =>
+        "/api/users/me/mfa/remove" as Endpoint<SecurityDto>,
+    settingsSessions: () => "/api/users/me/sessions" as Endpoint<SessionDto[]>,
+    settingsRevokeSession: (sessionId: string) =>
+        `/api/users/me/sessions/${sessionId}/revoke` as Endpoint<SessionDto[]>,
+    settingsRevokeOtherSessions: () =>
+        "/api/users/me/sessions/revoke-others" as Endpoint<SessionDto[]>,
+    settingsNotificationPreferences: () =>
+        "/api/users/me/notification-preferences" as Endpoint<NotificationPreferencesDto>,
+    settingsUpdateNotificationPreference: () =>
+        "/api/users/me/notification-preferences" as Endpoint<NotificationPreferencesDto>,
+    settingsUpdateQuietHours: () =>
+        "/api/users/me/notification-preferences/quiet-hours" as Endpoint<NotificationPreferencesDto>,
+    carrierOnboardingFind: (query?: { org?: string }) =>
+        `/api/onboarding/carrier${queryString(query)}` as Endpoint<CarrierOnboardingDto>,
+    carrierOnboardingSaveAuthority: () =>
+        "/api/onboarding/carrier/authority" as Endpoint<CarrierOnboardingDto>,
+    carrierOnboardingSaveCompany: () =>
+        "/api/onboarding/carrier/company" as Endpoint<CarrierOnboardingDto>,
+    carrierOnboardingSignAgreement: () =>
+        "/api/onboarding/carrier/agreement" as Endpoint<CarrierOnboardingDto>,
+    carrierOnboardingSaveDocuments: () =>
+        "/api/onboarding/carrier/documents" as Endpoint<CarrierOnboardingDto>,
+    carrierOnboardingSavePayout: () =>
+        "/api/onboarding/carrier/payout" as Endpoint<CarrierOnboardingDto>,
+    carrierOnboardingSubmit: () =>
+        "/api/onboarding/carrier/submit" as Endpoint<CarrierOnboardingDto>,
+    complianceLookupAuthority: (query: { usdot: string; mc: string }) =>
+        `/api/compliance/authority${queryString(query)}` as Endpoint<AuthorityRecordDto>,
+    complianceStatus: (query?: { org?: string }) =>
+        `/api/compliance/status${queryString(query)}` as Endpoint<ComplianceStatusDto>,
+    complianceResubmit: () =>
+        "/api/compliance/resubmit" as Endpoint<ComplianceStatusDto>,
+    payoutMethodsCreateSetup: () =>
+        "/api/payout-methods/setup-sessions" as Endpoint<SetupSessionDto>,
+    payoutMethodsAttach: () =>
+        "/api/payout-methods" as Endpoint<PaymentMethodDto>,
+    opsExceptionSummary: () =>
+        "/api/ops/exception-summary" as Endpoint<ExceptionSummaryDto>,
+    opsCoverageRisk: (query?: { cursor?: string; limit?: number }) =>
+        `/api/ops/coverage-risk${queryString(query)}` as Endpoint<CoverageRiskPageDto>,
+    opsRetender: () =>
+        "/api/ops/coverage-risk/retender" as Endpoint<RetenderResultDto>,
+    opsTrackingHealth: () =>
+        "/api/ops/tracking-health" as Endpoint<TrackingHealthDto>,
+    complianceVetting: (carrierId: string) =>
+        `/api/compliance/carriers/${carrierId}/vetting` as Endpoint<CarrierVettingDto>,
+    complianceRefreshVetting: (carrierId: string) =>
+        `/api/compliance/carriers/${carrierId}/vetting/refresh` as Endpoint<CarrierVettingDto>,
+    complianceReviewSignal: (carrierId: string, signalId: string) =>
+        `/api/compliance/carriers/${carrierId}/signals/${signalId}/review` as Endpoint<CarrierVettingDto>,
+    complianceDecide: (carrierId: string) =>
+        `/api/compliance/carriers/${carrierId}/decisions` as Endpoint<CarrierVettingDto>,
+    auditList: (query: {
+        scope: "platform" | "organisation" | "carrier" | "user" | "load";
+        scopeId?: string;
+        actor?: string;
+        action?:
+            | "vetting.decided"
+            | "vetting.deferred"
+            | "vetting.more_info_requested"
+            | "vetting.signal_reviewed"
+            | "vetting.source_refreshed";
+        from?: string;
+        to?: string;
+        cursor?: string;
+        limit?: number;
+    }) => `/api/audit-log${queryString(query)}` as Endpoint<AuditLogPageDto>,
 } as const;

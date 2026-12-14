@@ -1,6 +1,7 @@
 import { nanoid } from "nanoid";
 import { HTTP_STATUS, TIME_MS } from "@/lib/constants";
 import type { ExportJobDto, LoadExportFiltersDto } from "@/lib/contract/schemas";
+import { MOCK_DOCUMENT_MESSAGES } from "@/lib/data/mocks/documents";
 import { MOCK_EXPORTS } from "@/lib/data/mocks/exports";
 import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
 import { MOCK_SETTLEMENTS } from "@/lib/data/mocks/settlements";
@@ -9,20 +10,25 @@ import { FREIGHT_MESSAGES, visibleLoad, withCaller, type MockCaller } from "@/li
 import { freightStore } from "@/lib/mocks/freight-store";
 import { fail, ok } from "@/lib/mocks/http";
 import { EXPORT_RULES } from "@/lib/loads/shipments";
+import { documentFile } from "@/lib/mocks/document-files";
 import { deliveryOf, findLoads, pickupOf } from "@/lib/mocks/load-query";
 import { remittanceCsv } from "@/lib/mocks/settlement-views";
+import { zipOf } from "@/lib/mocks/zip";
 import type { MockExport, MockLoad } from "@/lib/types";
 import { csvLine } from "@/lib/utils/csv";
 import { fillTemplate } from "@/lib/utils/fill-template";
 import { exportRequestSchema, loadListQuerySchema } from "@/lib/validations/freight";
 
 const holder = globalThis as typeof globalThis & { haulrExports?: Map<string, MockExport> };
+const CSV = "text/csv; charset=utf-8";
+const ZIP = "application/zip";
 const jobs = () => (holder.haulrExports ??= new Map<string, MockExport>());
 const iso = (moment: number) => new Date(moment).toISOString();
 const durationOf = (job: MockExport) => (job.loadIds.length > EXPORT_RULES.instantRows ? MOCK_EXPORTS.jobMs : MOCK_EXPORTS.quickMs);
 const readyAt = (job: MockExport) => job.createdAt + durationOf(job);
 const expiresAt = (job: MockExport) => readyAt(job) + MOCK_EXPORTS.ttlHours * TIME_MS.hour;
-const fileNameOf = (job: MockExport) => fillTemplate(job.dataset === "remittances" ? MOCK_SETTLEMENTS.remittanceFileName : MOCK_EXPORTS.fileName, { date: iso(job.createdAt).slice(0, 10) });
+const FILE_NAMES = { loads: MOCK_EXPORTS.fileName, remittances: MOCK_SETTLEMENTS.remittanceFileName, documents: MOCK_DOCUMENT_MESSAGES.zipName } as const;
+const fileNameOf = (job: MockExport) => fillTemplate(FILE_NAMES[job.dataset], { date: iso(job.createdAt).slice(0, 10) });
 
 const statusOf = (job: MockExport, now: number): ExportJobDto["status"] => {
     if (now >= expiresAt(job)) return "expired";
@@ -52,18 +58,26 @@ const csvOf = (job: MockExport) => {
     return [MOCK_EXPORTS.columns.join(","), ...rows].join("\n");
 };
 
+const zipEntries = (job: MockExport) =>
+    job.loadIds.flatMap((id, index) => {
+        const file = documentFile(id);
+        return file ? [{ name: `${String(index + 1).padStart(4, "0")}-${file.fileName}`, bytes: file.bytes }] : [];
+    });
+
+const bodyOf = (job: MockExport) => (job.dataset === "documents" ? { body: zipOf(zipEntries(job)), contentType: ZIP } : { body: new TextEncoder().encode(csvOf(job)), contentType: CSV });
+
 const viewOf = (job: MockExport, now: number): ExportJobDto => {
     const status = statusOf(job, now);
     const done = status === "ready" || status === "expired";
     return {
         id: job.id,
         dataset: job.dataset,
-        format: "csv",
+        format: job.dataset === "documents" ? "zip" : "csv",
         status,
         rowCount: job.loadIds.length,
         progress: Math.min(1, (now - job.createdAt) / durationOf(job)),
         fileName: fileNameOf(job),
-        sizeBytes: done ? new TextEncoder().encode(csvOf(job)).length : null,
+        sizeBytes: done ? bodyOf(job).body.length : null,
         createdAt: iso(job.createdAt),
         readyAt: done ? iso(readyAt(job)) : null,
         expiresAt: done ? iso(expiresAt(job)) : null,
@@ -129,5 +143,5 @@ export const downloadExport = withCaller(({ path }, { exportId }, caller) => {
 
 export const exportFile = (exportId: string) => {
     const job = jobs().get(exportId);
-    return job && statusOf(job, new Date().getTime()) === "ready" ? { fileName: fileNameOf(job), body: csvOf(job) } : null;
+    return job && statusOf(job, new Date().getTime()) === "ready" ? { fileName: fileNameOf(job), ...bodyOf(job) } : null;
 };

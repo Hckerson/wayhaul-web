@@ -1,4 +1,4 @@
-import type { ApprovalQuery, AttentionScope, FacilityListParams, FleetQuery, ImportRowsParams, InvoiceListParams, LaneQuery, LoadBoardQuery, LoadListParams, MetricPeriod, PageParams, QuoteDeskQuery, RecommendationQuery, SettlementListParams, ThreadListParams, TicketStatus, TimelineParams, VehicleQuery } from "@/lib/types";
+import type { AnyMetricPeriod, ApprovalQuery, AuditQuery, AttentionScope, ClaimQuery, CoverageRiskQuery, DocumentVaultQuery, ExceptionQuery, FacilityListParams, FleetQuery, ImportRowsParams, InvoiceListParams, LaneQuery, LoadBoardQuery, LoadListParams, MetricScope, PageParams, QuoteDeskQuery, RecommendationQuery, SettlementListParams, ThreadListParams, TicketStatus, TimelineParams, VehicleQuery } from "@/lib/types";
 import { queryString } from "@/lib/utils/query-string";
 
 export const apiRoutes = {
@@ -29,6 +29,15 @@ export const apiRoutes = {
     approval: (requestId: string) => `/api/approvals/${encodeURIComponent(requestId)}`,
     approvalLane: (requestId: string) => `/api/approvals/${encodeURIComponent(requestId)}/lane`,
     approvalDelegations: () => "/api/approvals/delegations",
+    profile: () => "/api/profile",
+    security: () => "/api/settings/security",
+    sessions: () => "/api/settings/sessions",
+    notificationPreferences: () => "/api/settings/notification-preferences",
+    claims: (query: ClaimQuery) => `/api/claims${queryString(query)}`,
+    claim: (claimId: string) => `/api/claims/${encodeURIComponent(claimId)}`,
+    claimEligibility: (loadId: string) => `/api/claims/eligibility/${encodeURIComponent(loadId)}`,
+    documents: (query: DocumentVaultQuery) => `/api/documents${queryString(query)}`,
+    companyDocuments: () => "/api/documents/company",
     savedSearches: () => "/api/saved-searches",
     myBid: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}/my-bid`,
     fleetPlan: (query?: FleetQuery) => `/api/fleet/plan${queryString(query)}`,
@@ -39,6 +48,11 @@ export const apiRoutes = {
     quoteQueue: (query?: QuoteDeskQuery) => `/api/ops/quote-requests${queryString(query && { ...query, status: query.status?.join(","), equipment: query.equipment?.join(",") })}`,
     quoteRequest: (requestId: string) => `/api/ops/quote-requests/${encodeURIComponent(requestId)}`,
     quoteEvidence: (requestId: string) => `/api/ops/quote-requests/${encodeURIComponent(requestId)}/evidence`,
+    exceptions: (query?: ExceptionQuery) => `/api/ops/exceptions${queryString(query)}`,
+    exception: (exceptionId: string) => `/api/ops/exceptions/${encodeURIComponent(exceptionId)}`,
+    exceptionSummary: () => "/api/ops/exception-summary",
+    coverageRisk: (query: CoverageRiskQuery) => `/api/ops/coverage-risk${queryString(query)}`,
+    trackingHealth: () => "/api/ops/tracking-health",
     driverTrips: () => "/api/driver/trips",
     driverTrip: (loadId: string) => `/api/driver/trips/${encodeURIComponent(loadId)}`,
     driverDocument: (loadId: string, documentId: string) =>
@@ -71,8 +85,14 @@ export const apiRoutes = {
     facilities: (query?: FacilityListParams) => `/api/facilities${queryString(query)}`,
     facility: (facilityId: string) => `/api/facilities/${encodeURIComponent(facilityId)}`,
     geocode: (query: { line1: string; city: string; region: string; postalCode?: string }) => `/api/facilities/geocode${queryString(query)}`,
-    metrics: (period: MetricPeriod) => `/api/metrics${queryString({ scope: "shipper", period })}`,
+    metrics: (scope: MetricScope, period: AnyMetricPeriod) => `/api/metrics${queryString({ scope, period })}`,
     onboarding: () => "/api/organisations/onboarding",
+    shipperOnboarding: (query?: { org?: string }) => `/api/organisations/onboarding/shipper${queryString(query)}`,
+    carrierOnboarding: (query?: { org?: string }) => `/api/onboarding/carrier${queryString(query)}`,
+    authorityLookup: (query: { usdot: string; mc: string }) => `/api/compliance/authority${queryString(query)}`,
+    complianceStatus: (query?: { org?: string }) => `/api/compliance/status${queryString(query)}`,
+    carrierVetting: (carrierId: string) => `/api/compliance/carriers/${encodeURIComponent(carrierId)}/vetting`,
+    auditLog: (query: AuditQuery) => `/api/audit-log${queryString(query)}`,
     standing: () => "/api/standing",
     attention: (scope: AttentionScope) => `/api/attention${queryString({ scope })}`,
     settlementSummary: () => "/api/settlements/summary",

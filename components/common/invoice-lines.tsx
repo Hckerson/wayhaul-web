@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import ClaimItemLink from "@/components/common/claim-item-link";
 import Panel from "@/components/ui/panel";
 import type { InvoiceDto } from "@/lib/contract/schemas";
 import { INVOICE_COPY } from "@/lib/data/billing/invoice-copy";
@@ -46,7 +47,12 @@ export default function InvoiceLines({ invoice }: Props) {
                                 <th scope="row" className={clsx(CELL, "text-text font-normal")}>
                                     {copy.kinds[line.kind]}
                                 </th>
-                                <td className={CELL}>{line.description}</td>
+                                <td className={CELL}>
+                                    <span className="flex flex-col items-start gap-0.5">
+                                        {line.description}
+                                        {line.amountCents > 0 ? <ClaimItemLink loadId={invoice.loadId} itemId={line.id} label={copy.kinds[line.kind]} /> : null}
+                                    </span>
+                                </td>
                                 <td className={CELL}>
                                     {line.evidence ? (
                                         <a href={`#${evidenceAnchor(line.evidence.documentId)}`} className={clsx(RECORD_LINK, "font-sans")}>

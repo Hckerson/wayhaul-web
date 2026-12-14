@@ -14,6 +14,7 @@ export const MOCK_INVOICING = {
     documentNames: { pod: "POD {load}.pdf", rateConfirmation: "Rate confirmation {load}.pdf", lumperReceipt: "Lumper receipt {load}.pdf" },
     documentBytes: 184_320,
     lineNames: { fuel: "Fuel surcharge", fee: "Fee", deduction: "Deduction", accessorial: "Accessorial" },
+    claimCredit: "Credit from claim {id}",
     remittancePath: "/api/mock-storage/remittance",
     remittanceFile: "Remittance {reference}.csv",
     remittanceColumns: ["Payment reference", "Invoice", "Load", "Amount (USD)", "Method", "Paid at", "Paid by"],
@@ -29,8 +30,6 @@ export const MOCK_INVOICING = {
         verification: "This bank account isn't verified yet.",
     },
 };
-
-export const MOCK_INVOICE_DISPUTES: Partial<Record<string, number>> = { "HL-8DS6WJ4L": 9_000 };
 
 export const MOCK_INVOICE_ACCESSORIALS: Partial<Record<string, { amountCents: number; description: string }>> = {
     "HL-WC33HXDU": { amountCents: 18_500, description: "Lumper at delivery" },

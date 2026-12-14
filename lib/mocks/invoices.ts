@@ -6,6 +6,7 @@ import { withCaller, type MockCaller } from "@/lib/mocks/freight-access";
 import { freightStore } from "@/lib/mocks/freight-store";
 import { fail, ok } from "@/lib/mocks/http";
 import { invoiceOf, invoicePayments } from "@/lib/mocks/invoice-store";
+import { attachedMethods } from "@/lib/mocks/payment-setup";
 import { csvLine } from "@/lib/utils/csv";
 import { fillTemplate } from "@/lib/utils/fill-template";
 
@@ -17,7 +18,7 @@ export const invoiceLoad = (caller: MockCaller, invoiceId: string) => {
     return load && load.shipper === caller.organisation && INVOICED_STATUSES.includes(load.status) ? load : null;
 };
 
-export const methodsOf = (organisation: string | null) => MOCK_PAYMENT_METHODS.filter((method) => method.organisation === organisation);
+export const methodsOf = (organisation: string | null) => [...MOCK_PAYMENT_METHODS.filter((method) => method.organisation === organisation), ...attachedMethods(organisation)];
 
 export const missingInvoice = (path: string) => fail(HTTP_STATUS.notFound, MOCK_INVOICING.messages.missing, path);
 

@@ -1,4 +1,4 @@
-import { Dashboard, Help, Logout } from "@carbon/icons-react";
+import { Dashboard, Help, Logout, Settings, UserAvatar } from "@carbon/icons-react";
 import { appRoutes } from "@/lib/app-routes";
 import type { MenuEntry, QuickFindType } from "@/lib/types";
 
@@ -9,6 +9,8 @@ export const SHELL_COPY = {
     signOutId: "sign-out",
     menu: [
         { id: "dashboard", label: "Dashboard", icon: Dashboard, href: appRoutes.dashboard() },
+        { id: "profile", label: "Profile", icon: UserAvatar, href: appRoutes.profile() },
+        { id: "settings", label: "Settings", icon: Settings, href: appRoutes.settings() },
         { id: "help", label: "Help center", icon: Help, href: appRoutes.help() },
         { id: "sign-out", label: "Sign out", icon: Logout },
     ] satisfies MenuEntry[],

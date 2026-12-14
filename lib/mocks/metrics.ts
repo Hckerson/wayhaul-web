@@ -43,6 +43,9 @@ const figures = (loads: readonly MockLoad[]) => {
 };
 
 const UNITS: Record<MetricDto["id"], MetricDto["unit"]> = {
+    claimed: "count",
+    resolved: "count",
+    medianResolve: "minutes",
     onTimePickup: "percent",
     onTimeDelivery: "percent",
     trackingCompliance: "percent",
