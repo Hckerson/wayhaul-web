@@ -11,6 +11,7 @@ import { DRIVER_COPY } from "@/lib/data/driver/copy";
 import { SHELL_COPY } from "@/lib/data/shell";
 import { ERROR_COPY } from "@/lib/errors/constants";
 import { useLogout } from "@/lib/hooks/use-logout";
+import { uploadQueue } from "@/lib/carrier-onboarding/upload-queue";
 import { offlineQueue } from "@/lib/utils/offline-queue";
 import { pluralize } from "@/lib/utils/plural";
 
@@ -27,6 +28,7 @@ export default function WorkspaceAccount() {
     const signOut = () => {
         setWaiting(0);
         if (driver && user) void offlineQueue.clearCache(user.id).catch(() => undefined);
+        if (user) void uploadQueue.purge(user.id).catch(() => undefined);
         logout.mutate(undefined, {
             onSuccess: () => {
                 announce({ message: SHELL_COPY.signedOut });
