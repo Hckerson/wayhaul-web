@@ -1,7 +1,9 @@
 "use client";
+import ClaimItemLink from "@/components/common/claim-item-link";
 import MoneyBreakdown from "@/components/common/money-breakdown";
 import SectionFailure from "@/components/common/section-failure";
 import Skeleton from "@/components/ui/skeleton";
+import { CLAIMS } from "@/lib/claims/constants";
 import { SETTLEMENTS_COPY } from "@/lib/data/settlements/copy";
 import { useSettlement } from "@/lib/hooks/use-settlements";
 import { failureFrom } from "@/lib/utils/action-result";
@@ -39,7 +41,11 @@ export default function SettlementBreakdown({ settlementId }: Props) {
                                     {deduction.amountCents === null ? null : <span className="text-text font-mono tabular-nums">{formatMoney(deduction.amountCents, data.settlement.currency)}</span>}
                                 </p>
                                 <p className="text-text-secondary text-xs text-pretty">{deduction.reason}</p>
-                                {deduction.disputed ? <p className="text-signal-warning text-xs">{copy.disputed}</p> : null}
+                                {deduction.amountCents !== null && deduction.amountCents > 0 && !deduction.id.includes(CLAIMS.referencePrefix) ? (
+                                    <ClaimItemLink loadId={data.settlement.loadId} itemId={deduction.id} label={deduction.label} />
+                                ) : deduction.disputed ? (
+                                    <p className="text-signal-warning text-xs">{copy.disputed}</p>
+                                ) : null}
                             </li>
                         ))}
                     </ul>

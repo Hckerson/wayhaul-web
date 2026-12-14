@@ -11,6 +11,7 @@ interface Props {
     stops: ReactNode;
     money: ReactNode;
     documents: ReactNode;
+    claims?: ReactNode;
     timeline: ReactNode;
     conversation?: ReactNode;
 }
@@ -18,7 +19,7 @@ interface Props {
 const SLOT = "flex flex-col gap-4 empty:hidden";
 const COLUMN = "contents lg:flex lg:min-w-0 lg:flex-col lg:gap-4";
 
-export default function LoadSections({ amendment, actions, coverage, assignment, tracking, share, stops, money, documents, timeline, conversation }: Props) {
+export default function LoadSections({ amendment, actions, coverage, assignment, tracking, share, stops, money, documents, claims, timeline, conversation }: Props) {
     return (
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
             <div className={COLUMN}>
@@ -35,6 +36,7 @@ export default function LoadSections({ amendment, actions, coverage, assignment,
                 <div className={clsx(SLOT, "order-5")}>{stops}</div>
                 <div className={clsx(SLOT, "order-6")}>{money}</div>
                 <div className={clsx(SLOT, "order-7")}>{documents}</div>
+                <div className={clsx(SLOT, "order-7")}>{claims}</div>
             </div>
         </div>
     );
