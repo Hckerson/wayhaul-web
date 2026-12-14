@@ -1,6 +1,6 @@
 # Phase 3 — Information Architecture
 
-`Haulr Design OS` · `Version 1.3.27` · `2026-12-09` · Previous: [Phase 2 — Experience Maps](./phase-2-experience-maps.md) · Next: [Phase 4 — Page Blueprints](./phase-4-page-blueprints.md)
+`Haulr Design OS` · `Version 1.3.39` · `2026-12-14` · Previous: [Phase 2 — Experience Maps](./phase-2-experience-maps.md) · Next: [Phase 4 — Page Blueprints](./phase-4-page-blueprints.md)
 
 This phase fixes which pages exist, how they relate, which route group each belongs to and who can reach each one. It describes structure and reachability only. What any layout shows, and how, is decided when each page is built.
 
@@ -149,6 +149,8 @@ Route groups use the App Router's native parenthesised folders, which organise c
 ## 4. Role-Based Navigation
 
 The set of global destinations each role can reach from anywhere in its workspace. Order and presentation are decided at build time. Record pages (L3) and transactions (L4) are reached from their collections, not globally.
+
+**As built (1.3.39):** the primary navigation lists only built pages, for roles both this table and the page guard allow. Departures: `internal.finance` has no Documents entry because PG-43 refuses staff; PG-50 is listed for `internal.ops` only, although compliance and finance can open it; PG-17 has no entry because the onboarding redirect reaches it; PG-06 stays in the account menu.
 
 | Role | Global destinations |
 | --- | --- |

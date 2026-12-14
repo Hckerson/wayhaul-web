@@ -1,6 +1,6 @@
 # Phase 7 — Frontend Architecture
 
-`Haulr Design OS` · `Version 1.3.27` · `2026-12-09` · Previous: [Phase 6 — Interaction Contracts](./phase-6-interaction-contracts.md) · Next: [Phase 8 — Implementation Roadmap](./phase-8-implementation-roadmap.md)
+`Haulr Design OS` · `Version 1.3.39` · `2026-12-14` · Previous: [Phase 6 — Interaction Contracts](./phase-6-interaction-contracts.md) · Next: [Phase 8 — Implementation Roadmap](./phase-8-implementation-roadmap.md)
 
 How the code is organised to deliver Phases 1–6. This phase names files and folders because its job is code organisation. It says nothing about how anything looks; styling organisation follows the host repo's conventions (`styles/tokens.css`, `styles/globals.css`) and is not specified here.
 
@@ -83,6 +83,8 @@ app/
     loads/counts/route.ts            (exists) status counts (PG-26)
     loads/facets/route.ts            (exists) filter facets: places and carriers (PG-26)
     loads/[loadId]/route.ts          (exists) load record (PG-40)
+    loads/[loadId]/amendments/route.ts   (exists) a load's amendments (PG-64, SC-40.16)
+    loads/[loadId]/amendments/[amendmentId]/route.ts   (exists) one amendment, re-checked every 30 s (SC-64.1)
     loads/[loadId]/positions/route.ts   (exists) Server-Sent Events position stream (SH-02)
     loads/[loadId]/events/route.ts   (exists) timeline (SH-01)
     loads/[loadId]/documents/route.ts   (exists) document set (SH-03)
@@ -95,12 +97,14 @@ app/
     tender-rules/route.ts            (exists) lane tender rules (SC-29.2)
     carriers/search/route.ts         (exists) carrier search for adding to the roster (SC-29.1)
     positions/latest/route.ts        (exists) latest positions for the shipments map (SC-26.2)
+    documents/route.ts               (exists) the organisation's document vault with filters (PG-43)
+    documents/company/route.ts       (exists) required company documents with versions (SC-43.2)
     documents/[documentId]/download/route.ts   (exists) document download
     documents/[documentId]/preview/route.ts   (exists) short-lived inline preview link (IC-58)
     exports/[exportId]/route.ts      (exists) polled export job status (SC-26.3; later PG-59, PG-62, PG-63)
     exports/[exportId]/download/route.ts   (exists) export file
     search/route.ts                  (exists) quick find (IC-50)
-    notifications/route.ts           (exists) notification list (IC-53)
+    notifications/route.ts           (exists) notification list with type and unread filters and cursor paging (IC-53, PG-42)
     notifications/unread-count/route.ts   (exists) unread count (IC-53)
     tickets/route.ts                 (exists) support ticket list (PG-08, D-2)
     standing/route.ts                (exists) account standing (SH-06)
@@ -108,9 +112,17 @@ app/
     invoices/route.ts                (exists) invoice collection (PG-30)
     invoices/summary/route.ts        (exists) payables position (SC-30.1)
     payment-methods/route.ts         (exists) saved payment methods (SC-31.3; later PG-49)
+    profile/route.ts                 (exists) the signed-in user's profile, version-checked (PG-46)
+    settings/security/route.ts       (exists) password, two-step state and backup codes (SC-47.1)
+    settings/sessions/route.ts       (exists) signed-in devices (SC-47.2)
+    settings/notification-preferences/route.ts   (exists) per-event channels and quiet hours (SC-47.3)
     invoice-payments/[paymentId]/remittance/route.ts   (exists) remittance file for a payment (SC-31.3)
-    mock-storage/[documentId]/route.ts, mock-storage/exports/[exportId]/route.ts, mock-storage/import-files/[name]/route.ts, mock-storage/imports/[batchId]/route.ts, mock-storage/remittance/[paymentId]/route.ts   (exist) mocks only: stand-in for presigned storage
-    exceptions/route.ts
+    mock-storage/[documentId]/route.ts, mock-storage/exports/[exportId]/route.ts, mock-storage/import-files/[name]/route.ts, mock-storage/imports/[batchId]/route.ts, mock-storage/remittance/[paymentId]/route.ts, mock-storage/avatars/[uploadId]/route.ts   (exist) mocks only: stand-in for presigned storage
+    ops/exceptions/route.ts          (exists) exception queue, risk-ordered, polled every 15 s (PG-50)
+    ops/exceptions/[exceptionId]/route.ts   (exists) one exception with its context (SC-50.2)
+    ops/exception-summary/route.ts   (exists) open exceptions by type and severity (SC-21.1)
+    ops/coverage-risk/route.ts       (exists) loads at risk of going uncovered (SC-21.2)
+    ops/tracking-health/route.ts     (exists) tracking freshness across active loads (SC-21.3)
     threads/route.ts                 (exists) thread collection with unread counts, polled every 60 s (PG-41)
     threads/[threadId]/route.ts      (exists) one thread (SH-04)
     threads/[threadId]/messages/route.ts   (exists) messages, polled every 10 s while open (SH-04)
@@ -128,6 +140,10 @@ app/
     facilities/[facilityId]/route.ts (exists) one facility (SC-32.2)
     facilities/geocode/route.ts      (exists) address check (SC-32.2)
     approvals/route.ts               (exists) approval queue, polled every 30 s (PG-58)
+    audit-log/route.ts               (exists) audit entries by scope and cursor; the first slice of SH-11 (SC-51.5)
+    claims/route.ts                  (exists) claim collection with filters (PG-44); filing (PG-45)
+    claims/[claimId]/route.ts        (exists) one claim, version-checked (PG-45)
+    claims/eligibility/[loadId]/route.ts   (exists) what a load can be claimed for and the window (BR-17, SC-45.1)
     approvals/[requestId]/route.ts   (exists) one request with its evidence (SC-58.2)
     approvals/[requestId]/lane/route.ts   (exists) the lane compared with its 90-day median (SC-58.2)
     approvals/delegations/route.ts   (exists) cover while away (SC-58.4)
@@ -151,6 +167,11 @@ app/
     attention/route.ts               (exists) polled attention queue (SH-07)
     metrics/route.ts                 (exists) performance metrics by period (SH-08)
     organisations/onboarding/route.ts   (exists) setup guide progress (SC-18.4)
+    organisations/onboarding/shipper/route.ts   (exists) saved shipper onboarding steps, credit and payment state; `?org=` for view-as (PG-16)
+    onboarding/carrier/route.ts      (exists) saved carrier onboarding steps; `?org=` for view-as (PG-17)
+    compliance/authority/route.ts    (exists) registry lookup by USDOT and MC (SC-17.2)
+    compliance/status/route.ts       (exists) compliance status with reasons (SC-17.6, shared with PG-19)
+    compliance/carriers/[carrierId]/vetting/route.ts   (exists) carrier vetting record with evidence, signals and company documents (PG-51)
     settlements/route.ts             (exists) settlement collection (PG-38)
     settlements/[settlementId]/route.ts   (exists) one settlement with its breakdown (PG-38)
     settlements/summary/route.ts     (exists) pay outlook totals (SC-19.4, SC-38.1)
@@ -221,8 +242,8 @@ app/
   (workspace)/
     layout.tsx                                   (exists) authenticated workspace layout: session, frame and shell
     dashboard/page.tsx                           (exists) role-resolving redirect: shipper roles to PG-26, carrier dispatchers and admins to PG-65, drivers to PG-20; internal roles keep the holding page (Phase 8 §16)
-    onboarding/shipper/page.tsx                  PG-16
-    onboarding/carrier/page.tsx                  PG-17
+    onboarding/shipper/page.tsx                  PG-16 (exists)
+    onboarding/carrier/page.tsx                  PG-17 (exists)
     shipper/layout.tsx                           (exists) shipper role guard
     shipper/page.tsx                             PG-18 (exists)
     shipper/loads/page.tsx                       PG-26 (exists)
@@ -249,15 +270,15 @@ app/
     driver/page.tsx                              PG-20 (exists)
     driver/trips/[loadId]/page.tsx               PG-39 (exists)
     loads/[loadId]/page.tsx                      PG-40 (exists, with loading, error and not-found)
-    loads/[loadId]/amendments/[amendmentId]/page.tsx   PG-64
+    loads/[loadId]/amendments/[amendmentId]/page.tsx   PG-64 (exists)
     messages/page.tsx                            PG-41 (exists)
-    notifications/page.tsx                       PG-42
-    documents/page.tsx                           PG-43
-    claims/page.tsx                              PG-44
-    claims/new/page.tsx                          PG-45 (create)
-    claims/[claimId]/page.tsx                    PG-45
-    profile/page.tsx                             PG-46
-    settings/page.tsx                            PG-47
+    notifications/page.tsx                       PG-42 (exists)
+    documents/page.tsx                           PG-43 (exists)
+    claims/page.tsx                              PG-44 (exists)
+    claims/new/page.tsx                          PG-45 (create, exists)
+    claims/[claimId]/page.tsx                    PG-45 (exists)
+    profile/page.tsx                             PG-46 (exists)
+    settings/page.tsx                            PG-47 (exists)
     settings/organization/page.tsx               PG-48
     settings/billing/page.tsx                    PG-49
     settings/security/page.tsx                   PG-60
@@ -267,11 +288,11 @@ app/
     shippers/[shipperId]/page.tsx                PG-04
   (internal)/
     layout.tsx                                   (exists) internal-role guard
-    ops/page.tsx                                 PG-21
-    ops/exceptions/page.tsx                      PG-50
+    ops/page.tsx                                 PG-21 (exists)
+    ops/exceptions/page.tsx                      PG-50 (exists)
     ops/quotes/page.tsx                          PG-66 (exists at `(workspace)/ops/quotes`, guarded by `requireRoles(priceQuotes)` rather than the internal layout)
     compliance/page.tsx                          PG-22
-    compliance/carriers/[carrierId]/page.tsx     PG-51
+    compliance/carriers/[carrierId]/page.tsx     PG-51 (exists)
     finance/page.tsx                             PG-23
     support-console/page.tsx                     PG-24
     admin/page.tsx                               PG-25
@@ -367,11 +388,11 @@ Every hook lives in `lib/hooks/use-<resource>.ts` (host rule), and components co
 | `use-create-user.ts` (exists) | `useCreateUser` | Server Action |
 | `use-debounced-search.ts` (exists) | `useDebouncedSearch` | — |
 | `use-request-password-reset.ts`, `use-reset-password.ts`, `use-verify-email.ts`, `use-resend-verification.ts`, `use-mfa-challenge.ts` (exist; one file per hook, recorded 2026-10-09) | `useRequestPasswordReset`, `useResetPassword`, `useVerifyEmail`, `useResendVerification`, `useMfaChallenge` | Server Actions in `lib/actions/` (`request-password-reset.ts`, `reset-password.ts`, `verify-email.ts`, `mfa-challenge.ts`) |
-| `use-mfa.ts` | `useMfa` | Route Handlers (reads); Server Actions (writes) |
-| `use-sessions.ts` | `useSessions` | Route Handlers (reads); Server Actions (writes) |
-| `use-profile.ts` | `useProfile`, `useChangeEmail`, `useChangePassword` | Route Handlers (reads); Server Actions (writes) |
+| `use-security.ts` (exists) | `useSecurity`, `useChangePassword`, `useMfa` (enrol, confirm, backup codes, remove), `useSessions` (revoke one, revoke others) (exist); `useVerifiedDomains`, `useSsoConnection`, `useScim`, `useRoleMappings`, `useSessionPolicy` (PG-60) | Route Handlers (`app/api/settings/security`, `settings/sessions`); Server Actions (`change-password.ts`, `start-mfa.ts`, `confirm-mfa.ts`, `regenerate-backup-codes.ts`, `remove-mfa.ts`, `revoke-session.ts`, `revoke-other-sessions.ts`; sensitive changes re-authenticate, IC-13) |
+| `use-profile.ts` (exists) | `useProfile`, `useUpdateProfile`, `useChangeEmail` (with resend and cancel), `useReauthenticate`, `useAvatar` (exist) | Route Handlers (`app/api/profile`); Server Actions (`update-profile.ts`, `change-email.ts`, `resend-email-change.ts`, `cancel-email-change.ts`, `reauthenticate.ts`, `request-avatar-upload.ts`, `complete-avatar-upload.ts`, `remove-avatar.ts`) |
 | `use-organization.ts` | `useOrganization`, `useCreditApplication`, `useCredit` | Route Handlers (reads); Server Actions (writes) |
-| `use-onboarding.ts` (exists) | `useOnboarding` | Route Handler (`app/api/organisations/onboarding`) |
+| `use-onboarding.ts` (exists) | `useOnboarding` (setup guide), `useShipperOnboarding`, `useOnboardingSteps`, `useMemberInvite`, `usePaymentSetup` | Route Handlers (`app/api/organisations/onboarding`, `organisations/onboarding/shipper`); Server Actions (`shipper-onboarding.ts`: company, billing and team steps, credit application, setup session and payment method attach, invitations) |
+| `use-carrier-onboarding.ts` (exists) | `useCarrierOnboarding`, `useCarrierSteps`, `usePayoutSetup`, `useComplianceStatus` (shared with PG-19), `useAuthorityLookup` | Route Handlers (`app/api/onboarding/carrier`, `compliance/authority`, `compliance/status`); Server Actions (`carrier-onboarding.ts`: steps, agreement signature, payout setup behind re-authentication, submission) |
 | `use-account-standing.ts` (exists) | `useAccountStanding` | Route Handler (`app/api/standing`), stale after 60 s and refetched on focus (SH-06) |
 | `use-members.ts` | `useMembers`, `useInvitations`, `useInvitation` | Route Handlers (reads); Server Actions (writes) |
 | `use-accept-invitation.ts`, `use-location-consent.ts` (exist; one file per hook) | `useAcceptInvitation`, `useLocationConsent` | Server Actions (`accept-invitation.ts`, `record-location-consent.ts`); the invitation is read by the page's Server Component (D-2) |
@@ -382,7 +403,8 @@ Every hook lives in `lib/hooks/use-<resource>.ts` (host rule), and components co
 | `use-load-list.ts`, `use-load-facets.ts`, `use-row-load.ts`, `use-shipment-positions.ts` (exist) | `useLoadList`, `useLoadFacets`, `useRowLoad`, `useShipmentPositions` | Route Handlers (reads: the paged shipments list, which also serves PG-35 My Loads with the `needsAssignment`, shipper and driver filters, its facets, one row's load on demand, `app/api/positions/latest` for the map) |
 | `use-bulk-tracking.ts`, `use-export-job.ts` (exist) | `useShareTrackingLinks`, `useRequestExport`, `useExportJob`, `useExportDownload` | Server Actions (`share-tracking-links.ts`, `request-export.ts`); Route Handlers for the export job, polled, and its file (`app/api/exports/[exportId]`) |
 | `use-load-timeline.ts` (exists) | `useLoadTimeline` | Route Handler (`app/api/loads/[loadId]/events`) |
-| `use-load-positions.ts` (exists) | `useLoadPositions`, `useMapPositions`, `useCheckCall` (exist); `useTrackingHealth` | Server-Sent Events stream from a Route Handler, polling as the fallback; Server Action for check calls (`request-check-call.ts`, IC-10) |
+| `use-load-positions.ts` (exists) | `useLoadPositions`, `useMapPositions`, `useCheckCall` (exist; `positionKeys` shared with `use-tracking-health.ts`) | Server-Sent Events stream from a Route Handler, polling as the fallback; Server Action for check calls (`request-check-call.ts`, IC-10) |
+| `use-tracking-health.ts` (exists) | `useTrackingHealth` | Route Handler (`app/api/ops/tracking-health`, every 30 s, paused while hidden) |
 | `use-tracking.ts` (exists) | `useTracking`, `useTrackingLinks`, `useShareTrackingLink`, `useSendTrackingLink`, `useRevokeTrackingLink` | Route Handlers (reads: public `app/api/tracking/[token]`, `loads/[loadId]/tracking-links`); Server Actions (writes) |
 | `use-rate-estimate.ts`, `use-lane-trend.ts`, `use-save-estimate.ts` (exist; one file per hook) | `useRateEstimate`, `useLaneTrend`, `useSaveEstimate` | Route Handlers (reads, anonymous: `app/api/rate-estimate`, `app/api/rate-estimate/trend`); Server Action for saving (`save-estimate.ts`) |
 | `use-quote.ts` | `useSavedEstimates` | Route Handlers (reads); Server Actions (writes) |
@@ -397,6 +419,7 @@ Every hook lives in `lib/hooks/use-<resource>.ts` (host rule), and components co
 | `use-position-reporter.ts` (exists) | `usePositionReporter` | Server Action (`report-positions.ts`): driver position samples every 15 s, sent in batches every 30 s and kept while offline; stops when the server refuses (XF-06) |
 | `use-documents.ts` (exists) | `useDocuments`, `useDocumentDownload`, `useDocumentUpload` (exist); `useSignAgreement` | Route Handlers (reads); Server Actions (writes, presigned upload) |
 | `use-document-preview.ts` (exists) | `useDocumentPreview` | Route Handlers (`app/api/documents/[documentId]/preview` and the driver trip equivalent); an expired link is refreshed once (IC-58) |
+| `use-org-documents.ts` (exists) | `useOrgDocuments`, `useCompanyDocuments`, `useCompanyUpload`, `useBulkDownload` | Route Handlers (`app/api/documents`, `documents/company`); Server Actions (`request-company-upload.ts`, `complete-company-upload.ts`, `request-bulk-download.ts`; over 100 documents runs as an export job) |
 | `use-accessorials.ts` | `useAccessorials` | Route Handlers (reads); Server Actions (writes) |
 | `use-invoice.ts` (exists) | `useInvoice`, `useInvoiceList`, `useInvoiceSummary`, `usePayInvoices`, `useBatchPayInvoices`, `usePaymentMethods`, `useRemittance` (exist; `useInvoiceList` serves Phase 5's `useInvoices`) | Route Handlers (reads: `app/api/invoices`, `invoices/summary`, `invoices/[invoiceId]`, `payment-methods`, the remittance file); Server Actions (`pay-invoice-batch.ts`, `batch-pay-invoices.ts`, one idempotency key per confirmation or batch) |
 | `use-invoices.ts` | `useInvoices` (served by `useInvoiceList` in `use-invoice.ts`) | Route Handlers (reads) |
@@ -404,18 +427,19 @@ Every hook lives in `lib/hooks/use-<resource>.ts` (host rule), and components co
 | `use-settlement-summary.ts` (exists) | `useSettlementSummary` | Route Handler (`app/api/settlements/summary`): the SC-19.4 pay outlook |
 | `use-recommendation-actions.ts` (exists) | `useRecommendationActions` | Server Actions (`watch-load.ts`, `dismiss-recommendation.ts`): watch and dismiss on SC-19.3 (IC-33) |
 | `use-payment-methods.ts` | `usePaymentMethods` (the read exists today in `use-invoice.ts`) | Route Handlers (reads); Server Actions (writes) |
-| `use-claims.ts` | `useClaims`, `useClaim`, `useCreateClaim`, `useClaimActions` | Route Handlers (reads); Server Actions (writes) |
+| `use-claims.ts` (exists) | `useClaims`, `useClaim`, `useClaimEligibility`, `useCreateClaim`, `useClaimActions` | Route Handlers (`app/api/claims`, its detail, `claims/eligibility/[loadId]`); Server Actions (`create-claim.ts`, `add-claim-evidence.ts`, `respond-to-claim.ts`, `decide-claim.ts`, `resolve-claim.ts`; version-checked and idempotent) |
 | `use-messages.ts` (exists) | `useThreads`, `useThread`, `useLoadThread`, `useMessages`, `useSendMessage`, `useMarkRead`, `useAttachmentUpload`, `useAttachmentDownload` | Route Handlers (threads, messages, the load thread, attachment download; polled every 60 s and 10 s); Server Actions (`send-message.ts` with a nanoid idempotency key, `mark-thread-read.ts`, attachment request and completion) |
-| `use-notifications.ts` (exists) | `useNotifications`, `useUnreadCount`, `useMarkRead`, `useMarkAllRead` (exist); `useNotificationPreferences` | Route Handlers (reads, polled); Server Actions (writes) |
+| `use-notifications.ts` (exists) | `useNotifications` (cursor paged), `useUnreadCount`, `useMarkRead`, `useMarkSelectedRead`, `useMarkAllRead` (exist) | Route Handlers (`app/api/notifications`, `notifications/unread-count`, polled); Server Actions (`mark-notification-read.ts`, `mark-notifications-read.ts`, `mark-all-notifications-read.ts`) |
+| `use-notification-preferences.ts` (exists) | `useNotificationPreferences` | Route Handler (`app/api/settings/notification-preferences`); Server Actions (`update-notification-preference.ts`, `update-quiet-hours.ts`) |
 | `use-attention.ts` (exists) | `useAttentionItems` | Route Handler (`app/api/attention`, polled every 60 s and on focus) |
 | `use-metrics.ts` (exists) | `useMetrics` (exists); `useScorecard` | Route Handler (`app/api/metrics`); Server Actions (writes) |
 | `use-ratings.ts` | `useRateCounterparty` | Server Action |
 | `use-profiles.ts` | `useCarrierProfile`, `useShipperProfile` | Route Handlers (reads); Server Actions (writes) |
-| `use-exceptions.ts` | `useExceptions`, `useException`, `useExceptionSummary`, `useExceptionActions`, `useCoverageRisk` | Route Handlers (reads, polled); Server Actions (writes) |
-| `use-compliance.ts` | `useComplianceStatus`, `useAuthorityLookup`, `useCarrierVetting`, `useVettingDecision`, `useMonitoringEvents` | Route Handlers (reads); Server Actions (writes) |
+| `use-exceptions.ts` (exists) | `useExceptions`, `useException`, `usePrefetchException`, `useExceptionActions`, `useExceptionSummary`, `useCoverageRisk`, `useRetender`, `useClaimNext` | Route Handlers (`app/api/ops/exceptions` polled every 15 s, its detail, `ops/exception-summary`, `ops/coverage-risk`); Server Actions (`claim-exception.ts`, `claim-next-exception.ts`, `release-exception.ts`, `hand-off-exception.ts`, `act-on-exception.ts`, `resolve-exception.ts`, `retender-loads.ts` capped at 100 with an idempotency key) |
+| `use-compliance.ts` (exists) | `useCarrierVetting`, `useVettingDecision` (refresh, mark reviewed, decide) (exist); `useMonitoringEvents` (PG-22) | Route Handler (`app/api/compliance/carriers/[carrierId]/vetting`); Server Actions (`compliance.ts`, version-checked); `complianceKeys` shared with `use-carrier-onboarding.ts` |
 | `use-finance-queues.ts` | `usePodQueue`, `useVerifyPod`, `usePayoutFailures`, `useRetryPayout` | Route Handlers (reads); Server Actions (writes) |
 | `use-tickets.ts`, `use-create-ticket.ts` (exist) | `useTickets`, `useCreateTicket`, `useRequesterContext` | Route Handler for the list (`app/api/tickets`, D-2); Server Action for create (`create-ticket.ts`) |
-| `use-admin.ts` | `useAccounts`, `usePlatformConfig`, `useUpdateConfig`, `useAuditLog` | Route Handlers (reads); Server Actions (writes) |
+| `use-admin.ts` (exists) | `useAuditLog` (exists); `useAccounts`, `usePlatformConfig`, `useUpdateConfig` | Route Handler (`app/api/audit-log`); Server Actions (writes) |
 | `use-help-search.ts`, `use-article-feedback.ts` (exist; one file per hook) | `useHelpSearch`, `useArticleFeedback` | Local index; Server Action for feedback (`send-article-feedback.ts`) |
 | `use-quick-find.ts` (exists) | `useQuickFind` | Route Handler (`app/api/search`, IC-50) |
 | `use-session-timeout.ts` (exists) | `useSessionTimeout` | Route Handler (`app/api/session`: the session window and its idle refresh, IC-54) |
@@ -423,13 +447,12 @@ Every hook lives in `lib/hooks/use-<resource>.ts` (host rule), and components co
 | `use-templates.ts` | `useLoadTemplates`, `useRecurrences` | Route Handlers (reads); Server Actions (writes) |
 | `use-approvals.ts` (exists) | `useApprovalRequests`, `useApprovalRequest`, `useApprovalLane`, `useDecideApproval`, `useApprovalDelegations`, `useDelegationActions` (exist); `useSpendPolicy` | Route Handlers (`app/api/approvals` polled every 30 s, its request, lane and delegations); Server Actions (`decide-approval.ts`, the single decision for posts, bids and amendments; `delegate-approvals.ts`, `end-delegation.ts`) |
 | `use-reports.ts` | `useReport`, `useSavedReports`, `useReportSchedules` | Route Handlers (reads); Server Actions (writes) |
-| `use-security.ts` | `useVerifiedDomains`, `useSsoConnection`, `useScim`, `useRoleMappings`, `useSessionPolicy` | Route Handlers (reads); Server Actions (writes, all sensitive, IC-13) |
 | `use-integrations.ts` | `useApiKeys`, `useWebhooks`, `useWebhookDeliveries`, `useEdiConnections` | Route Handlers (reads, deliveries polled); Server Actions (writes) |
 | `use-privacy.ts` | `useExports`, `useRequestExport`, `usePrivacyRequests` | Route Handlers (reads, job status polled); Server Actions (writes) |
 | `use-fleet-plan.ts` (exists) | `useFleetPlan`, `useTruckAvailability`, `useRecommendedLoads` (here for SC-65.4) | Route Handlers (reads: `app/api/fleet/plan` polled, `fleet/recommendations`); Server Actions (`set-truck-unavailable.ts`, `end-truck-unavailable.ts`) |
 | `use-quote-requests.ts`, `use-quote-desk.ts` (exist) | `useQuoteRequests`, `useQuoteRequestActions` (shipper, SC-27.7); `useQuoteQueue`, `useQuoteRequest`, `useLaneEvidence`, `useQuoteDeskActions` (operations, PG-66) (exist). Phase 5's `useRequestCustomQuote`, `useWithdrawQuoteRequest`, `useClaimQuoteRequest`, `usePriceQuoteRequest` and `useDeclineQuoteRequest` are served by the two action hooks | Route Handlers (`app/api/ops/quote-requests` polled every 30 s, its request and evidence, `loads/drafts/[draftId]/quote-requests`); Server Actions (request, withdraw, claim, release, price, decline) |
 
-**Additions to existing hook files (version 1.1.0):** `use-loads.ts` gains `useAmendments`, `useAmendment`, `useProposeAmendment` and `useDecideAmendment`; the access hooks gain `useSsoDiscovery` (`use-sso-discovery.ts`, following the one-file-per-hook split above); `use-tickets.ts` gains `useViewAs`.
+**Additions to existing hook files (version 1.1.0):** `use-loads.ts` gains `useAmendments`, `useAmendment` and `useDecideAmendment` (exist; accept, decline and withdraw through `accept-amendment.ts`, `decline-amendment.ts` and `withdraw-amendment.ts`) and `useProposeAmendment` (planned, SC-40.16); the access hooks gain `useSsoDiscovery` (`use-sso-discovery.ts`, following the one-file-per-hook split above); `use-tickets.ts` gains `useViewAs`.
 
 **Existing hooks without transport (version 1.1.1).** These sit in `lib/hooks/` but wrap no resource, so they are not counted in the table above:
 
@@ -462,6 +485,19 @@ Every hook lives in `lib/hooks/use-<resource>.ts` (host rule), and components co
 | `use-connectivity.ts`, `use-page-visible.ts` (exist) | `useConnectivity`, `usePageVisible` | IC-55 connectivity; pausing polls and streams while hidden (§13) |
 | `use-shortcut.ts`, `use-recent-searches.ts` (exist) | `useShortcut`, `useApplePlatform`, `useRecentSearches` | IC-49 quick-find shortcut and IC-50 recent searches |
 | `use-clock.ts`, `use-now.ts`, `use-wide.ts` (exist) | `useClock`, `useNow`, `useWide` | Ticking time for ages and ETAs; the wide-layout breakpoint |
+| `use-exception-desk.ts` (exists) | `useExceptionDesk` | PG-50 desk state: filters and the selected exception in the URL, over `use-exceptions.ts` |
+| `use-exception-shortcuts.ts` (exists) | `useExceptionShortcuts` | IC-49 on PG-50: J, K, C, R and ? with an on/off switch |
+| `use-claim-draft.ts` (exists) | `useClaimDraft` | SC-45.1 filing draft kept locally per load and subject |
+| `use-onboarding-flow.ts` (exists) | `useOnboardingFlow` | PG-16 step state in the URL (`?step=`) and view-as (`?org=`), over `use-onboarding.ts` |
+| `use-step-save.ts` (exists) | `useStepSave` | PG-16 per-step save with the E-PRECONDITION conflict (SSB-8) |
+| `use-step-flow.ts` (exists) | `useStepFlow` | The step order, URL step and resume logic shared by PG-16 and PG-17 |
+| `use-authority-step.ts` (exists) | `useAuthorityStep` | SC-17.2 lookup outcomes (found, not found, registry down with manual entry, already registered, rate limited) |
+| `use-carrier-flow.ts` (exists) | `useCarrierFlow` | PG-17 step state over `useStepFlow` and `useCarrierOnboarding` |
+| `use-upload-replay.ts` (exists) | `useUploadReplay` | PG-17 offline insurance uploads replayed from the sealed `haulr-onboarding` store on reconnect |
+| `use-ops-wall.ts` (exists) | `useOpsWall` | PG-21 shared-screen mode (actions hidden, announcements muted), remembered per browser |
+| `use-nav-collapsed.ts` (exists) | `useNavCollapsed` | The navigation rail collapsed to icons, remembered in `localStorage` |
+| `use-billing-step.ts` (exists) | `useBillingStep` | SC-16.3 terms or prepay, credit decision and processor result |
+| `use-reauth-gate.ts` (exists) | `useReauthGate` | PG-47: runs a sensitive change after `reauth-dialog.tsx` when the sign-in is older than 10 minutes |
 
 **Naming across phases.** Phases 5 and 6 cite hooks in the kebab form used for files, with parameters (for example `use-account-standing()`). The export is always the camelCase equivalent (`useAccountStanding`), and it lives in the file listed in this table, which may group several related hooks (`useCredit` is exported from `use-organization.ts`).
 
@@ -548,7 +584,7 @@ Pure, framework-free helpers in `lib/utils/` (existing files kept):
 | Folder | What goes there | Examples (names only; appearance decided at build) |
 | --- | --- | --- |
 | `components/ui/` | Domain-free primitives implementing Phase 6 contracts, built on React Aria Components (§15) and styled with the host tokens; every one is shown on the dev-only `/primitives` page | `button.tsx`, `button-link.tsx`, `icon-button.tsx` (IC-11), `input.tsx`, `field.tsx`, `field-label.tsx`, `field-error.tsx` (IC-01), `combobox.tsx` (IC-05), `select.tsx` (IC-07, single select), `date-field.tsx`, `date-range-field.tsx`, `calendar-panel.tsx` (IC-08), `radio-group.tsx` (IC-09), `dialog.tsx`, `drawer.tsx` (IC-41), `confirm-dialog.tsx` (IC-12), `tabs.tsx` (IC-16), `search-field.tsx` (IC-19), `slider.tsx` (IC-18), `filter-chip.tsx` (IC-20), `pagination.tsx` (IC-21), `data-table.tsx` with `table-*.tsx` (IC-22, IC-23; a native table with its own selection, bulk bar, row menu and phone cards), `file-drop.tsx`, `file-row.tsx` (IC-24), `disclosure.tsx` (IC-32), `switch.tsx` (IC-36), `copy-button.tsx` (IC-44), `text-area.tsx` (IC-35 composer), `countdown.tsx` (IC-46), `toggletip.tsx` (IC-56), `menu.tsx`, `menu-item.tsx` (IC-57), `status-label.tsx`, `status-lane.tsx` (IC-59), and `panel.tsx`, `popover.tsx`, `tooltip.tsx`, `segmented-control.tsx`, `skeleton.tsx`, `kbd.tsx`, `count-badge.tsx` (all exist) |
-| `components/common/` | Shared compositions implementing shared sections (SH-) and repeated page sections | `shipments-table.tsx` over `data-table.tsx` (exists, SH-05; the generic `record-collection.tsx` when a second collection needs it), `load-timeline.tsx` (exists, SH-01), `load-position.tsx` (exists, SH-02), `load-documents.tsx` (exists, SH-03), `money-breakdown.tsx` (exists, SH-14), the other `load-*.tsx` sections of PG-40 (exist), `shipments-*.tsx` and `shipment-*.tsx` (exist, PG-26), `import-*.tsx` (exist, PG-56: intake, mapping with the column dictionary, row review and editor, pricing, progress, results and history), `freight-map.tsx` (exists, IC-30), `check-call.tsx` (exists, IC-10), `reason-dialog.tsx` (exists, IC-12 with a reason), `share-link.tsx` and `share-send-form.tsx` (exist, IC-44), `stop-instructions.tsx` (exists, IC-67), `shipper-*.tsx` (exist, PG-18), `facilities-board.tsx` and `facility-*.tsx` (exist, PG-32; the editor drawer with hours, rules, contacts and the pin picker on `freight-map.tsx`), `approval-*.tsx` and `approvals-board.tsx` (exist, PG-58; IC-62 in `approval-decision.tsx`), `saved-*.tsx`, `watched-*.tsx` and `watch-toggle.tsx` (exist, PG-36, IC-33, IC-34), `conversation.tsx` with `conversation-log.tsx`, `message-*.tsx` and `load-conversation.tsx` (exist, SH-04 on PG-41, SC-40.11 and SC-39.7), `thread-list*.tsx` and `messages-board.tsx` (exist, PG-41), `compare-bids.tsx` with `bid-*.tsx` (exist, PG-28), `preferred-*.tsx` and `tender-*.tsx` (exist, PG-29 and SC-28.4; `tender-response.tsx` on the carrier queue), `post-tender-choice.tsx` (exists, SC-27.5), `carrier-bid*.tsx` (exist, IC-28 bid entry on PG-33 and PG-34), `invoices-*.tsx` and `payables-position.tsx` (exist, PG-30), `settlements-*.tsx`, `settlement-*.tsx` and `quick-pay-dialog.tsx` (exist, PG-38), `quote-*.tsx` (exist, PG-66; IC-47 claim in `quote-desk.tsx`), `custom-quote-status.tsx` and `quote-request-panel.tsx` (exist, SC-27.7), `carrier-*.tsx` (exist, PG-19), `carrier-loads-*.tsx` and `carrier-load-columns.tsx` (exist, PG-35 on the shared data table), `attention-queue.tsx` with `attention-item.tsx` and `attention-due.tsx` (exist, SH-07, shared by PG-18 and PG-19), `metrics-panel.tsx` (exists, SH-08), `post-*.tsx` (exist, PG-27 and SH-13; IC-15 in `post-step-frame.tsx`, IC-40 in `post-stop-controls.tsx`), `load-board*.tsx` (exist, PG-33), `book-*.tsx` (exist, PG-34; IC-26 in `book-signing.tsx`, IC-27 in `book-load.tsx`), `location-field.tsx` (exists, IC-05 place entry shared by the estimator and the load board), `lane-line.tsx` (exists), `account-standing-notice.tsx` with `standing-blocker.tsx` (exist, SH-06), `invoice-*.tsx` (exist, PG-31; IC-43 in `invoice-payment.tsx`), `load-assignment.tsx` (exists, SC-40.5), `assignment-dialog.tsx` with `assignment-*.tsx` (exist, SH-15, IC-06, IC-39 inline driver invite), `dispatch-*.tsx` (exist, PG-65, IC-68 grid), `truck-*.tsx` (exist, SC-65.4 availability), `fleet-*.tsx` (exist, PG-37: vehicles with the editor drawer, drivers, invitations, removal), `driver-*.tsx` (exist, PG-20 and PG-39, IC-25, IC-29, IC-31), `lane-rule.tsx` (exists, shared with the landing page), `workspace-frame.tsx`, `workspace-account.tsx`, `workspace-page.tsx` and `workspace-heading.tsx` (exist, the workspace frame), `quick-find.tsx` (exists, IC-50), `notification-bell.tsx` and `notification-list.tsx` (exist, IC-53), `session-timeout.tsx` (exists, IC-54), `connectivity-bar.tsx` (exists, IC-55), `skip-link.tsx` (exists, IC-52), `breadcrumbs.tsx` (exists, IC-51), `document-preview.tsx` with `document-preview-body.tsx` (exist, IC-58), `section-state.tsx` and `section-failure.tsx` (exist, SSB-1 … SSB-3, IC-60), `status-toast.tsx` (exists), `login-form.tsx` (exists, SC-10.1), `error-summary.tsx` (exists, IC-02), `board-field.tsx` (exists, IC-03 reveal), `root-document.tsx` (exists), `public-page.tsx` (exists, the public page frame), `primitives-*.tsx` (exist, the `/primitives` specimens); planned: `scorecard.tsx` (SH-09), `step-flow.tsx` (SH-13) |
+| `components/common/` | Shared compositions implementing shared sections (SH-) and repeated page sections | `shipments-table.tsx` over `data-table.tsx` (exists, SH-05; the generic `record-collection.tsx` when a second collection needs it), `load-timeline.tsx` (exists, SH-01), `load-position.tsx` (exists, SH-02), `load-documents.tsx` (exists, SH-03), `money-breakdown.tsx` (exists, SH-14), the other `load-*.tsx` sections of PG-40 (exist), `shipments-*.tsx` and `shipment-*.tsx` (exist, PG-26), `import-*.tsx` (exist, PG-56: intake, mapping with the column dictionary, row review and editor, pricing, progress, results and history), `freight-map.tsx` (exists, IC-30), `check-call.tsx` (exists, IC-10), `reason-dialog.tsx` (exists, IC-12 with a reason), `share-link.tsx` and `share-send-form.tsx` (exist, IC-44), `stop-instructions.tsx` (exists, IC-67), `shipper-*.tsx` (exist, PG-18; `shipper-onboarding.tsx` is PG-16), `carrier-onboarding.tsx` and `carrier-authority-*.tsx`, `carrier-agreement-sign.tsx`, `carrier-payout-step.tsx` (exist, PG-17; company documents reuse `company-document*.tsx`, the agreement IC-26), `onboarding-*.tsx` (exist, PG-16, the step frame shared with PG-17: step frame, company, billing and credit, payment, team and invites, contacts, notices, conflict, done) with `processor-fields.tsx` and `processor-stand-in.tsx` (exist, IC-42 behind the `lib/billing/processor.ts` seam), `facilities-board.tsx` and `facility-*.tsx` (exist, PG-32; the editor drawer with hours, rules, contacts and the pin picker on `freight-map.tsx`), `approval-*.tsx` and `approvals-board.tsx` (exist, PG-58; IC-62 in `approval-decision.tsx`), `amendment-*.tsx` (exist, PG-64; IC-66 in `amendment-comparison.tsx`, IC-26 signing in `amendment-accept.tsx`) with `load-amendment.tsx` (exists, the open-amendment banner on PG-40), `claims-*.tsx` and `claim-*.tsx` (exist, PG-44 and PG-45: collection, filing with the load picker and evidence, exchange, finance decision, resolution, history; `claim-item-link.tsx` for SC-31.4 and SC-38.4) with `load-claims.tsx` (exists, SC-40.13), `profile-*.tsx` (exist, PG-46: details, photo, email change and the IC-67 conflict dialog) with `reauth-dialog.tsx` (exists, re-authentication by password or MFA code, shared with PG-47), `document-vault*.tsx` and `document-bulk-dialog.tsx` (exist, PG-43: the vault with filters and bulk download), `company-document*.tsx` (exist, SC-43.2: status, versions and upload, reused by PG-17), `settings-*.tsx` (exist, PG-47: password, two-step enrolment and backup codes, sessions, notification preferences and quiet hours), `carrier-vetting.tsx` and `vetting-*.tsx` (exist, PG-51: header, authority and safety, documents, identity and fraud signals, decision, history), `ops-*.tsx` (exist, PG-21: exception volume, coverage risk with the re-tender dialog, tracking health, live state), `exception-*.tsx` (exist, PG-50: queue, context, resolution, load actions, contacts, trace; IC-48 hand-off in `exception-ownership.tsx`), `saved-*.tsx`, `watched-*.tsx` and `watch-toggle.tsx` (exist, PG-36, IC-33, IC-34), `conversation.tsx` with `conversation-log.tsx`, `message-*.tsx` and `load-conversation.tsx` (exist, SH-04 on PG-41, SC-40.11 and SC-39.7), `thread-list*.tsx` and `messages-board.tsx` (exist, PG-41), `compare-bids.tsx` with `bid-*.tsx` (exist, PG-28), `preferred-*.tsx` and `tender-*.tsx` (exist, PG-29 and SC-28.4; `tender-response.tsx` on the carrier queue), `post-tender-choice.tsx` (exists, SC-27.5), `carrier-bid*.tsx` (exist, IC-28 bid entry on PG-33 and PG-34), `invoices-*.tsx` and `payables-position.tsx` (exist, PG-30), `settlements-*.tsx`, `settlement-*.tsx` and `quick-pay-dialog.tsx` (exist, PG-38), `quote-*.tsx` (exist, PG-66; IC-47 claim in `quote-desk.tsx`), `custom-quote-status.tsx` and `quote-request-panel.tsx` (exist, SC-27.7), `carrier-*.tsx` (exist, PG-19), `carrier-loads-*.tsx` and `carrier-load-columns.tsx` (exist, PG-35 on the shared data table), `attention-queue.tsx` with `attention-item.tsx` and `attention-due.tsx` (exist, SH-07, shared by PG-18 and PG-19), `metrics-panel.tsx` (exists, SH-08), `post-*.tsx` (exist, PG-27 and SH-13; IC-15 in `post-step-frame.tsx`, IC-40 in `post-stop-controls.tsx`), `load-board*.tsx` (exist, PG-33), `book-*.tsx` (exist, PG-34; IC-26 in `book-signing.tsx`, IC-27 in `book-load.tsx`), `location-field.tsx` (exists, IC-05 place entry shared by the estimator and the load board), `lane-line.tsx` (exists), `account-standing-notice.tsx` with `standing-blocker.tsx` (exist, SH-06), `invoice-*.tsx` (exist, PG-31; IC-43 in `invoice-payment.tsx`), `load-assignment.tsx` (exists, SC-40.5), `assignment-dialog.tsx` with `assignment-*.tsx` (exist, SH-15, IC-06, IC-39 inline driver invite), `dispatch-*.tsx` (exist, PG-65, IC-68 grid), `truck-*.tsx` (exist, SC-65.4 availability), `fleet-*.tsx` (exist, PG-37: vehicles with the editor drawer, drivers, invitations, removal), `driver-*.tsx` (exist, PG-20 and PG-39, IC-25, IC-29, IC-31), `lane-rule.tsx` (exists, shared with the landing page), `workspace-frame.tsx`, `workspace-account.tsx`, `workspace-page.tsx` and `workspace-heading.tsx` (exist, the workspace frame), `workspace-nav.tsx` with `workspace-nav-rail.tsx` and `workspace-nav-drawer.tsx` (exist, the role-based primary navigation from `lib/navigation/primary.ts` and `resolve.ts`), `quick-find.tsx` (exists, IC-50), `notification-bell.tsx` and `notification-list.tsx` (exist, IC-53) with `notification-item.tsx`, `notifications-feed.tsx` and `notifications-toolbar.tsx` (exist, PG-42), `session-timeout.tsx` (exists, IC-54), `connectivity-bar.tsx` (exists, IC-55), `skip-link.tsx` (exists, IC-52), `breadcrumbs.tsx` (exists, IC-51), `document-preview.tsx` with `document-preview-body.tsx` (exist, IC-58), `section-state.tsx` and `section-failure.tsx` (exist, SSB-1 … SSB-3, IC-60), `status-toast.tsx` (exists), `login-form.tsx` (exists, SC-10.1), `error-summary.tsx` (exists, IC-02), `board-field.tsx` (exists, IC-03 reveal), `root-document.tsx` (exists), `public-page.tsx` (exists, the public page frame), `primitives-*.tsx` (exist, the `/primitives` specimens); planned: `scorecard.tsx` (SH-09), `step-flow.tsx` (SH-13) |
 | `components/home/`, `components/auth/`, `components/legal/`, `components/help/`, `components/support/`, `components/estimator/`, `components/tracking/` | Sections used by one public, access, system or legal page (D-14) | `fork-section.tsx` (exists, SC-01.1), `lane-form.tsx` (exists, SC-01.2), `email-step.tsx` and `password-step.tsx` (exist, SC-10.1), `auth-links.tsx` (exists, SC-10.2), `forgot-form.tsx` (exists, SC-12.1), `reset-form.tsx` (exists, SC-13.1), `verify-email.tsx` (exists, SC-14.1), `code-challenge.tsx` and `code-step.tsx` (exist, SC-14.2, IC-04), `expired-panel.tsx` (exists, SC-13.1 expired link), `side-picker.tsx` (exists, SC-11.1), `consent-check.tsx` (exists, IC-38), `link-countdown.tsx` (exists, IC-46), `system-page.tsx` (exists, PG-53, PG-55), `server-error.tsx` (exists, PG-54), `signed-in.tsx` (exists, interim dashboard); in `components/legal/`: `legal-document.tsx`, `legal-history.tsx`, `legal-contents.tsx`, `sub-processors.tsx` and `print-button.tsx` (exist, SC-09.1, NFR-PRIV-7); in `components/help/` and `components/support/`: `help-center.tsx`, `help-article.tsx`, `support-desk.tsx` and `ticket-form.tsx` with their parts (exist, PG-06 … PG-08); in `components/estimator/`: `rate-estimator.tsx` (exists, composes PG-05), `lane-query-form.tsx` (exists, SC-05.1; IC-05 through `components/common/location-field.tsx`, IC-08), `estimate-panel.tsx`, `estimate-figures.tsx`, `rate-range.tsx` and `estimate-notice.tsx` (exist, SC-05.2), `trend-panel.tsx`, `trend-chart.tsx` and `trend-table.tsx` (exist, SC-05.3, IC-45), `estimate-actions.tsx` (exists, SC-05.4), `estimate-lane.tsx` (exists, SC-05.2); for PG-15 in `components/auth/`: `invite-view.tsx`, `invite-panel.tsx`, `invite-join-step.tsx`, `invite-notice.tsx` and `switch-account.tsx` (exist, SC-15.1), `location-consent-step.tsx` (exists, SC-15.2); in `components/tracking/`: `tracking-view.tsx` (exists, composes PG-02), `tracking-position.tsx`, `tracking-arrival.tsx` and `tracking-map.tsx` (exist, SC-02.1), `tracking-stops.tsx` (exists, SC-02.2), `tracking-link.tsx`, `tracking-ended.tsx` and `tracking-wait.tsx` (exist, SC-02.3) |
 | `components/wrappers/` | Behavioural wrappers | `motion-wrapper.tsx` (exists), `section-boundary.tsx` (exists, error + suspense per section, SSB-1/3), `route-focus.tsx` (exists, moves focus to the page heading after a route change, IC-51), `role-gate.tsx` (render by capability, never security) |
 | `components/providers/` | Providers (§5) | `provider.tsx`, `announcer-provider.tsx`, `session-provider.tsx`, `offline-queue-provider.tsx`, `auth-signal-provider.tsx`, `assembly-provider.tsx` (exist) |
