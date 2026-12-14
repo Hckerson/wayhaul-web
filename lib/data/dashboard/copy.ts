@@ -1,5 +1,5 @@
 import type { MetricDto, OnboardingTaskDto } from "@/lib/contract/schemas";
-import type { ActiveGroupId, ChoiceOption, MetricPeriod } from "@/lib/types";
+import type { ActiveGroupId, AgentMetricPeriod, ChoiceOption, MetricPeriod } from "@/lib/types";
 
 export const SHIPPER_DASHBOARD_COPY = {
     meta: "Dashboard",
@@ -54,6 +54,9 @@ export const METRICS_COPY = {
         spend: "Spend",
         costPerMile: "Cost per mile",
         timeToCoverage: "Time to coverage",
+        claimed: "Claimed",
+        resolved: "Resolved",
+        medianResolve: "Median time to resolve",
     } satisfies Record<MetricDto["id"], string>,
     definitions: {
         onTimePickup: "Share of delivered loads whose carrier arrived at pickup before the appointment window closed.",
@@ -62,6 +65,9 @@ export const METRICS_COPY = {
         spend: "Total of agreed shipper charges on loads delivered in the period.",
         costPerMile: "Spend divided by the loaded miles of those loads.",
         timeToCoverage: "Average time from posting to a carrier booking.",
+        claimed: "Exceptions you claimed in the period.",
+        resolved: "Exceptions you resolved in the period.",
+        medianResolve: "Middle value of the time from your claim to your resolution, for exceptions you resolved in the period.",
     } satisfies Record<MetricDto["id"], string>,
     change: { up: "up {delta} on the previous period", down: "down {delta} on the previous period", flat: "same as the previous period", none: "nothing to compare with yet" },
     sample: { one: "Based on 1 delivered load", other: "Based on {count} delivered loads" },
@@ -70,6 +76,17 @@ export const METRICS_COPY = {
     noValue: "Not enough data",
     points: { one: "1 point", other: "{count} points" },
     hours: "{hours} h",
+    minutes: "{minutes} min",
     perMile: "{amount}/mi",
     checked: "Updated {age}",
+} as const;
+
+export const AGENT_METRICS_COPY = {
+    label: "My throughput",
+    periods: [
+        { value: "shift", label: "This shift" },
+        { value: "7d", label: "Last 7 days" },
+    ] satisfies ChoiceOption<AgentMetricPeriod>[],
+    sample: { one: "Based on 1 claimed exception", other: "Based on {count} claimed exceptions" },
+    empty: "Nothing claimed yet this shift.",
 } as const;

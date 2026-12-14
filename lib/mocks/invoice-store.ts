@@ -2,9 +2,12 @@ import { TIME_MS } from "@/lib/constants";
 import type { InvoiceDto, InvoiceLineDto, InvoicePaymentDto, InvoicePaymentResultDto } from "@/lib/contract/schemas";
 import { invoiceIdOf } from "@/lib/billing/constants";
 import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
-import { MOCK_INVOICE_ACCESSORIALS, MOCK_INVOICE_DISPUTES, MOCK_INVOICING, MOCK_PAYMENT_METHODS } from "@/lib/data/mocks/invoices";
+import { MOCK_INVOICE_ACCESSORIALS, MOCK_INVOICING, MOCK_PAYMENT_METHODS } from "@/lib/data/mocks/invoices";
 import { MOCK_ORGANISATIONS } from "@/lib/data/mocks/team";
 import { CURRENCY } from "@/lib/loads/constants";
+import { isOpenClaim } from "@/lib/claims/constants";
+import { effectOn } from "@/lib/claims/effects";
+import { claimsOn } from "@/lib/mocks/claim-store";
 import { freightStore } from "@/lib/mocks/freight-store";
 import type { MockCharge, MockDocument, MockInvoicePayment, MockLoad } from "@/lib/types";
 import { fillTemplate } from "@/lib/utils/fill-template";
@@ -24,7 +27,7 @@ const PAID_STATUSES = new Set(["Paid", "Closed"]);
 const iso = (moment: number) => new Date(moment).toISOString();
 const placeOf = (facility: string) => `${MOCK_FACILITIES[facility].city}, ${MOCK_FACILITIES[facility].region}`;
 const deliveredAt = (load: MockLoad) => load.stops[load.stops.length - 1].departedAt ?? load.stops[load.stops.length - 1].arrivedAt;
-const issuedAt = (load: MockLoad) => Date.parse(deliveredAt(load) ?? load.updatedAt) + MOCK_INVOICING.issueAfterHours * TIME_MS.hour;
+export const issuedAt = (load: MockLoad) => Date.parse(deliveredAt(load) ?? load.updatedAt) + MOCK_INVOICING.issueAfterHours * TIME_MS.hour;
 
 const documentOf = (load: MockLoad, type: Evidence) => [...freightStore().documents.values()].find((document) => document.loadId === load.id && document.type === type);
 
@@ -64,6 +67,21 @@ const lineOf = (load: MockLoad, charge: LineCharge, index: number): InvoiceLineD
     return { id: `${load.id}-${index + 1}`, kind: charge.kind, description, amountCents: charge.amountCents, evidence: { documentId: evidence.id, label: evidence.fileName } };
 };
 
+const creditLines = (load: MockLoad, chargedCents: number): InvoiceLineDto[] => {
+    let left = chargedCents;
+    return claimsOn(load.id).flatMap((claim) => {
+        const effect = claim.decision?.outcome === "resolved" ? effectOn(MOCK_ORGANISATIONS[claim.claimant].side, claim.decision.amountCents, "invoice") : null;
+        const credit = effect ? Math.min(effect.amountCents, left) : 0;
+        left -= credit;
+        return credit > 0 ? [{ id: `${load.id}-${claim.id}`, kind: "deduction" as const, description: fillTemplate(MOCK_INVOICING.claimCredit, { id: claim.id }), amountCents: -credit, evidence: null }] : [];
+    });
+};
+
+const disputedOf = (load: MockLoad) =>
+    claimsOn(load.id)
+        .filter((claim) => claim.subject?.kind === "invoiceLine" && isOpenClaim(claim.status))
+        .reduce((sum, claim) => sum + claim.amountCents, 0);
+
 export const paymentOf = (payment: MockInvoicePayment, invoiceId: string): InvoicePaymentDto => ({
     id: payment.id,
     reference: payment.reference,
@@ -97,7 +115,8 @@ export const invoiceOf = (load: MockLoad): InvoiceDto => {
     withAccessorial(load);
     ensureDocument(load, "pod");
     const id = invoiceIdOf(load.id);
-    const lines = load.charges.filter(billable).map((charge, index) => lineOf(load, charge, index));
+    const charged = load.charges.filter(billable).map((charge, index) => lineOf(load, charge, index));
+    const lines = [...charged, ...creditLines(load, charged.reduce((sum, line) => sum + line.amountCents, 0))];
     const total = lines.reduce((sum, line) => sum + line.amountCents, 0);
     if (PAID_STATUSES.has(load.status)) seedPayment(load, id, total);
     const payments = [...invoicePayments().values()].filter((payment) => payment.invoiceIds.includes(id)).sort((first, second) => first.paidAt - second.paidAt);
@@ -107,7 +126,7 @@ export const invoiceOf = (load: MockLoad): InvoiceDto => {
         id,
         number: id,
         loadId: load.id,
-        status: load.status === "Disputed" ? "disputed" : paid >= total ? "paid" : "open",
+        status: load.status === "Disputed" || disputedOf(load) > 0 ? "disputed" : paid >= total ? "paid" : "open",
         shipper: { id: load.shipper, name: MOCK_ORGANISATIONS[load.shipper].name },
         carrier: load.carrier ? { id: load.carrier, name: MOCK_ORGANISATIONS[load.carrier].name } : null,
         lane: { origin: placeOf(load.stops[0].facility), destination: placeOf(load.stops[load.stops.length - 1].facility), deliveredAt: deliveredAt(load) },
@@ -118,7 +137,7 @@ export const invoiceOf = (load: MockLoad): InvoiceDto => {
         lines,
         totalCents: total,
         paidCents: paid,
-        disputedCents: load.status === "Disputed" ? Math.min(MOCK_INVOICE_DISPUTES[load.id] ?? 0, Math.max(0, total - paid)) : 0,
+        disputedCents: Math.min(disputedOf(load), Math.max(0, total - paid)),
         balanceCents: Math.max(0, total - paid),
         agreedRateCents: lines.find((line) => line.kind === "linehaul")?.amountCents ?? 0,
         rateConfirmationVersion: documentOf(load, "rateConfirmation")?.version ?? null,

@@ -1,4 +1,5 @@
 import type { DocumentDto, NotificationDto } from "@/lib/contract/schemas";
+import { MOCK_HISTORY_DOCUMENTS } from "@/lib/data/mocks/documents";
 import type { MockScenario } from "@/lib/types";
 
 interface LinkSeed {
@@ -65,6 +66,7 @@ export const MOCK_DOCUMENTS: readonly DocumentSeed[] = [
     pdf("HL-5RT8VK3M", "rateConfirmation", "rate-confirmation-HL-5RT8VK3M.pdf", ray, 236),
     pdf("HL-5RT8VK3M", "pod", "pod-chicago.pdf", ana, 216, 598_000),
     pdf("HL-5RT8VK3M", "invoice", "invoice-INV-7H3K2M.pdf", dana, 200, 96_000),
+    ...MOCK_HISTORY_DOCUMENTS,
 ];
 
 export const MOCK_NOTIFICATIONS: readonly NotificationSeed[] = [

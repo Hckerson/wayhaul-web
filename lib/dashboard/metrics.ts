@@ -10,6 +10,8 @@ export const formatMetric = (unit: MetricDto["unit"], value: number, currency: s
     if (unit === "percent") return `${Math.round(value)}%`;
     if (unit === "cents") return formatMoney(Math.round(value), currency);
     if (unit === "centsPerMile") return fillTemplate(METRICS_COPY.perMile, { amount: formatMoney(Math.round(value), currency) });
+    if (unit === "count") return String(Math.round(value));
+    if (unit === "minutes") return fillTemplate(METRICS_COPY.minutes, { minutes: String(Math.round(value)) });
     return fillTemplate(METRICS_COPY.hours, { hours: value.toFixed(HOUR_DIGITS) });
 };
 

@@ -2,72 +2,29 @@ import { z } from "zod";
 import { DRIVER_QUEUE } from "@/lib/driver/constants";
 import type { CachedValue, QueueEntry, QueueState } from "@/lib/types";
 import { queueEntrySchema } from "@/lib/validations/driver";
+import { createSealedStore, OWNER_INDEX, sealedSchema, settle } from "@/lib/utils/sealed-store";
 
 const { stores } = DRIVER_QUEUE;
-const OWNER_INDEX = "owner";
-const CIPHER = "AES-GCM";
-const IV_BYTES = 12;
 
 const EMPTY: QueueState = { owner: null, entries: [], syncing: false, lastSyncAt: null, failure: null, notices: [] };
-const sealedSchema = z.object({ iv: z.instanceof(Uint8Array), data: z.instanceof(ArrayBuffer) });
-const keySchema = z.object({ key: z.instanceof(CryptoKey) });
 const cachedSchema = sealedSchema.extend({ savedAt: z.number() });
+const { objects, seal, unseal } = createSealedStore({
+    database: DRIVER_QUEUE.database,
+    version: DRIVER_QUEUE.version,
+    keyStore: stores.keys,
+    stores: [
+        { name: stores.queue, keyPath: "id", byOwner: true },
+        { name: stores.keys, keyPath: OWNER_INDEX, byOwner: false },
+        { name: stores.cache, keyPath: "key", byOwner: true },
+    ],
+});
 
 let state = EMPTY;
-let database: Promise<IDBDatabase> | null = null;
 const listeners = new Set<() => void>();
-const keys = new Map<string, Promise<CryptoKey>>();
 
 const publish = (next: Partial<QueueState>) => {
     state = { ...state, ...next };
     listeners.forEach((listener) => listener());
-};
-
-const settle = <T>(request: IDBRequest<T>) =>
-    new Promise<T>((resolve, reject) => {
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-    });
-
-const connect = () =>
-    (database ??= new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open(DRIVER_QUEUE.database, DRIVER_QUEUE.version);
-        request.onupgradeneeded = () => {
-            const db = request.result;
-            db.createObjectStore(stores.queue, { keyPath: "id" }).createIndex(OWNER_INDEX, OWNER_INDEX);
-            db.createObjectStore(stores.keys, { keyPath: OWNER_INDEX });
-            db.createObjectStore(stores.cache, { keyPath: "key" }).createIndex(OWNER_INDEX, OWNER_INDEX);
-        };
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-    }));
-
-const objects = async (name: string, mode: IDBTransactionMode = "readonly") => (await connect()).transaction(name, mode).objectStore(name);
-
-const createKey = async (owner: string) => {
-    const stored = keySchema.safeParse(await settle((await objects(stores.keys)).get(owner)));
-    if (stored.success) return stored.data.key;
-    const key = await crypto.subtle.generateKey({ name: CIPHER, length: 256 }, false, ["encrypt", "decrypt"]);
-    await settle((await objects(stores.keys, "readwrite")).put({ owner, key }));
-    return key;
-};
-
-const keyFor = (owner: string) => {
-    const known = keys.get(owner) ?? createKey(owner);
-    keys.set(owner, known);
-    return known;
-};
-
-const seal = async (owner: string, bytes: Uint8Array<ArrayBuffer>) => {
-    const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
-    return { iv, data: await crypto.subtle.encrypt({ name: CIPHER, iv }, await keyFor(owner), bytes) };
-};
-
-const unseal = async (owner: string, record: unknown) => {
-    const sealed = sealedSchema.safeParse(record);
-    if (!sealed.success) return null;
-    const iv = new Uint8Array(sealed.data.iv);
-    return new Uint8Array(await crypto.subtle.decrypt({ name: CIPHER, iv }, await keyFor(owner), sealed.data.data));
 };
 
 const byAge = (first: QueueEntry, second: QueueEntry) => first.createdAt - second.createdAt;

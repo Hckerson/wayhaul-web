@@ -5,6 +5,7 @@ import type { AttentionItemDto } from "@/lib/contract/schemas";
 import { MOCK_ATTENTION, MOCK_RECOMMENDATIONS } from "@/lib/data/mocks/carrier-dashboard";
 import { MOCK_SAVED_MESSAGES } from "@/lib/data/mocks/saved";
 import { carrierAttention } from "@/lib/mocks/attention-carrier";
+import { opsAttention } from "@/lib/mocks/attention-ops";
 import { shipperAttention } from "@/lib/mocks/attention-shipper";
 import { carrierMarks, marksOf } from "@/lib/mocks/carrier-marks";
 import { fleetCarrier } from "@/lib/mocks/fleet-plan";
@@ -13,6 +14,7 @@ import { freightStore } from "@/lib/mocks/freight-store";
 import { fail, ok } from "@/lib/mocks/http";
 import { loadWatchRequestSchema, attentionQuerySchema } from "@/lib/validations/attention";
 import { queryOf } from "@/lib/validations/freight";
+import { OPS_DASHBOARD_ROLES } from "@/lib/ops/constants";
 import { SAVED } from "@/lib/saved/constants";
 import { fillTemplate } from "@/lib/utils/fill-template";
 
@@ -25,9 +27,9 @@ export const attentionList = withCaller(({ path }, _params, caller) => {
     const query = attentionQuerySchema.safeParse(queryOf(path));
     if (!query.success) return fail(HTTP_STATUS.badRequest, FREIGHT_MESSAGES.invalid, path);
     const { scope, limit = ATTENTION.pageSize } = query.data;
-    if (!hasAnyRole(caller.user.roles, ROLE_GROUPS[scope])) return fail(HTTP_STATUS.forbidden, MOCK_ATTENTION.forbidden, path);
+    if (!hasAnyRole(caller.user.roles, scope === "ops" ? OPS_DASHBOARD_ROLES : ROLE_GROUPS[scope])) return fail(HTTP_STATUS.forbidden, MOCK_ATTENTION.forbidden, path);
     const now = new Date().getTime();
-    const items = (scope === "carrier" ? carrierAttention : shipperAttention)(caller, now).sort(byDeadline);
+    const items = { carrier: carrierAttention, shipper: shipperAttention, ops: opsAttention }[scope](caller, now).sort(byDeadline);
     return ok(HTTP_STATUS.ok, { items: items.slice(0, limit), total: items.length, checkedAt: iso(now) });
 });
 

@@ -1,6 +1,8 @@
 import { appRoutes } from "@/lib/app-routes";
 import { hasAnyRole, ROLE_GROUPS } from "@/lib/auth/roles";
 import { CARRIER_COPY } from "@/lib/data/carrier/dashboard-copy";
+import { CLAIMS_COPY } from "@/lib/data/claims/copy";
+import { VETTING_COPY } from "@/lib/data/compliance/copy";
 import { CARRIER_LOADS_COPY } from "@/lib/data/carrier/loads-copy";
 import { SHIPPER_DASHBOARD_COPY } from "@/lib/data/dashboard/copy";
 import { DRIVER_COPY } from "@/lib/data/driver/copy";
@@ -45,3 +47,7 @@ export const tripTrail = (): Crumb[] => [PARENTS.trips()];
 export const shipmentsTrail = (): Crumb[] => [PARENTS.shipperHome()];
 
 export const bidsTrail = (loadId: string, back: string | null): Crumb[] => [PARENTS.shipperHome(), PARENTS.shipments(back), { label: loadId, href: withBack(appRoutes.load(loadId), back) }];
+
+export const claimTrail = (): Crumb[] => [{ label: CLAIMS_COPY.title, href: appRoutes.claims() }];
+
+export const vettingTrail = (): Crumb[] => [{ label: VETTING_COPY.trail.root, href: appRoutes.compliance() }];

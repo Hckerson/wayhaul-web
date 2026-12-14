@@ -88,6 +88,12 @@ const addLoads = (store: Pick<FreightStore, "loads" | "events">, specs: readonly
     });
 };
 
+const documentOf = (document: (typeof MOCK_DOCUMENTS)[number], index: number, now: number): [string, MockDocument] => {
+    const id = mockDocumentId(index);
+    const contentType = document.fileName.endsWith(".pdf") ? "application/pdf" : document.fileName.endsWith(".png") ? "image/png" : "image/jpeg";
+    return [id, { id, loadId: document.load, type: document.type, fileName: document.fileName, contentType, sizeBytes: document.sizeBytes, scanStatus: document.scanStatus, version: 1, uploadedByName: document.by, createdAt: at(now, -document.ageHours) }];
+};
+
 const seedFreight = (): FreightStore => {
     const now = new Date().getTime();
     const spine: Pick<FreightStore, "loads" | "events"> = { loads: new Map(), events: [] };
@@ -101,13 +107,7 @@ const seedFreight = (): FreightStore => {
                 { id: nanoid(), token: link.token, loadId: link.load, createdByName: link.by, createdAt: at(now, -link.ageHours), revokedAt: link.revokedHoursAgo ? at(now, -link.revokedHoursAgo) : null },
             ]),
         ),
-        documents: new Map(
-            MOCK_DOCUMENTS.map((document, index) => {
-                const id = mockDocumentId(index);
-                const contentType = document.fileName.endsWith(".pdf") ? "application/pdf" : document.fileName.endsWith(".png") ? "image/png" : "image/jpeg";
-                return [id, { id, loadId: document.load, type: document.type, fileName: document.fileName, contentType, sizeBytes: document.sizeBytes, scanStatus: document.scanStatus, version: 1, uploadedByName: document.by, createdAt: at(now, -document.ageHours) }];
-            }),
-        ),
+        documents: new Map(MOCK_DOCUMENTS.map((document, index) => documentOf(document, index, now))),
         notifications: new Map(
             MOCK_NOTIFICATIONS.map((notification) => {
                 const id = nanoid();
@@ -124,5 +124,11 @@ export const freightStore = (): FreightStore => {
     const store = (holder.haulrFreightStore ??= seedFreight());
     const added = MOCK_LOADS.filter((spec) => !store.loads.has(spec.id));
     if (added.length > 0) addLoads(store, added, new Date().getTime());
+    if (!store.documents.has(mockDocumentId(MOCK_DOCUMENTS.length - 1))) {
+        const now = new Date().getTime();
+        MOCK_DOCUMENTS.forEach((document, index) => {
+            if (!store.documents.has(mockDocumentId(index))) store.documents.set(...documentOf(document, index, now));
+        });
+    }
     return store;
 };

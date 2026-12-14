@@ -24,5 +24,8 @@ export const ATTENTION_COPY = {
         invoiceDue: "Invoice due",
         approvalAwaiting: "Waiting for your approval",
         approvalRequested: "Approval requested",
+        exceptionAssigned: "Your exception",
+        quoteAwaiting: "Quote to price",
+        detentionAwaiting: "Detention to approve",
     } satisfies Record<AttentionType, string>,
 } as const;

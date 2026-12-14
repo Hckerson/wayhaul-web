@@ -25,6 +25,9 @@ export const CAPABILITY_ROLES = {
     viewImports: ["shipper.member", "shipper.admin", "internal.support"],
     payInvoices: ["shipper.finance", "shipper.admin"],
     priceQuotes: ["internal.ops"],
+    manageOnboarding: ["shipper.admin"],
+    manageCarrierOnboarding: ["carrier.admin"],
+    viewAsOrganisation: ["internal.ops", "internal.support"],
 } as const satisfies Record<string, readonly RoleKey[]>;
 
 export type Capability = keyof typeof CAPABILITY_ROLES;

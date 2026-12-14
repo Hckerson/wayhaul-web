@@ -1,8 +1,8 @@
 import { routes } from "@/lib/contract/routes";
 import { relayRead, validSearch } from "@/lib/utils/relay-read";
-import { pageQuerySchema } from "@/lib/validations/freight";
+import { notificationQuerySchema } from "@/lib/validations/notifications";
 
 export const GET = relayRead((request) => {
-    const search = validSearch(request, pageQuerySchema);
+    const search = validSearch(request, notificationQuerySchema);
     return search === null ? null : `${routes.notificationsList()}${search}`;
 });

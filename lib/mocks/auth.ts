@@ -12,6 +12,7 @@ import {
 } from "@/lib/data/mocks/users";
 import { fail, issueSession, ok, playScenario, UNAVAILABLE } from "@/lib/mocks/http";
 import { openChallenge } from "@/lib/mocks/mfa";
+import { confirmEmailChange } from "@/lib/mocks/profile-email";
 import { MOCK_TOKEN_ALGORITHM, MOCK_TOKEN_SECRET, nowSeconds } from "@/lib/mocks/session-token";
 import { mockStore } from "@/lib/mocks/store";
 import type { MockHandler, MockResponse, MockUser } from "@/lib/types";
@@ -90,6 +91,8 @@ export const verifyEmail: MockHandler = ({ body, path }) => {
     const input = linkTokenSchema.safeParse(body);
     if (!input.success) return fail(400, INVALID_BODY, path);
     const email = MOCK_VERIFY_TOKENS[input.data.token];
+    const changed = email ? null : confirmEmailChange(input.data.token);
+    if (changed) return ok(200, { email: changed });
     if (!email) return fail(404, VERIFY_LINK_DEAD, path);
     const blocked = scenario(email, path);
     if (blocked) return blocked;

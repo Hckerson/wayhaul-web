@@ -7,7 +7,7 @@ import { completeImport, createImport, findImport, importResults, importTemplate
 import { loadFacets } from "@/lib/mocks/load-facets";
 import { transitionLoad } from "@/lib/mocks/load-transitions";
 import { cancellationTerms, countLoads, findLoad, listLoads, updateStopInstructions } from "@/lib/mocks/loads";
-import { listNotifications, markAllRead, markRead, unreadCount } from "@/lib/mocks/notifications";
+import { listNotifications, markAllRead, markRead, markSelectedRead, unreadCount } from "@/lib/mocks/notifications";
 import { loadPositions, mapPositions, requestCheckCall } from "@/lib/mocks/positions";
 import { quickFind } from "@/lib/mocks/search";
 import { pathOf } from "@/lib/mocks/match-route";
@@ -47,6 +47,7 @@ export const FREIGHT_HANDLERS: Record<string, MockHandler> = {
     [`GET ${routes.notificationsList()}`]: listNotifications,
     [`GET ${routes.notificationsUnreadCount()}`]: unreadCount,
     [`POST ${routes.notificationsMarkAllRead()}`]: markAllRead,
+    [`POST ${routes.notificationsMarkSelectedRead()}`]: markSelectedRead,
     [`POST ${routes.notificationsMarkRead(":notificationId")}`]: markRead,
     [`GET ${pathOf(routes.searchFind({ q: "" }))}`]: quickFind,
     [`GET ${routes.importsFindAll()}`]: listImports,

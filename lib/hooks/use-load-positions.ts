@@ -14,6 +14,7 @@ export const positionKeys = {
     all: ["positions"] as const,
     latest: (loadId: string) => ["positions", "latest", loadId] as const,
     map: () => ["positions", "map"] as const,
+    health: () => ["positions", "health"] as const,
 };
 
 export const useLoadPositions = (loadId: string, enabled = true) => {

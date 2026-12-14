@@ -2,11 +2,12 @@ import { addBusinessDays, format } from "date-fns";
 import { TIME_MS } from "@/lib/constants";
 import type { ChargeDto, MoneyDto, QuickPayOutcomeDto, SettlementDeductionDto, SettlementDto, SettlementRowDto } from "@/lib/contract/schemas";
 import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
-import { MOCK_DEDUCTIONS, MOCK_SETTLEMENTS } from "@/lib/data/mocks/settlements";
+import { MOCK_SETTLEMENTS } from "@/lib/data/mocks/settlements";
 import { MOCK_ORGANISATIONS } from "@/lib/data/mocks/team";
 import { CURRENCY } from "@/lib/loads/constants";
 import { freightStore } from "@/lib/mocks/freight-store";
 import { moneyOf } from "@/lib/mocks/load-views";
+import { settlementAdjustments } from "@/lib/mocks/settlement-claims";
 import type { LoadStatus, MockLoad, MockQuickPay, QuickPayReason, SettlementStatus } from "@/lib/types";
 import { csvLine } from "@/lib/utils/csv";
 
@@ -53,19 +54,20 @@ const placeOf = (facility: string) => ({ city: MOCK_FACILITIES[facility].city, r
 
 export const settlementOf = (load: MockLoad, now: number): SettlementView => {
     const quick = quickPays().get(load.id);
-    const seeds = MOCK_DEDUCTIONS[load.id] ?? [];
-    const carrier = moneyOf(load.charges, "carrier");
+    const id = settlementIdOf(load.id);
+    const { deductions, extras } = settlementAdjustments(load.id, id);
+    const base = moneyOf(load.charges, "carrier");
+    const carrier = { totalCents: base.totalCents + sum(extras.map((extra) => extra.amountCents)), parts: [...base.parts, ...extras] };
     const feeCents = quick?.feeCents ?? 0;
-    const deductionsCents = sum(seeds.map((seed) => seed.amountCents));
+    const deductionsCents = sum(deductions.map((deduction) => deduction.amountCents ?? 0));
     const status = statusOf(load, quick, now);
     const expected = status === "paid" || status === "processing" ? null : Math.max(now, addBusinessDays(Date.parse(load.updatedAt), rules.businessDays).getTime());
     const paidAt = status === "paid" ? (quick?.arrivesBy ?? Date.parse(load.updatedAt)) : null;
     const reason = reasonOf(status, expected, now);
-    const id = settlementIdOf(load.id);
     const netCents = carrier.totalCents - deductionsCents - feeCents;
     const parts: ChargeDto[] = [
         ...carrier.parts,
-        ...seeds.map((seed): ChargeDto => ({ kind: "deduction", amountCents: seed.amountCents, status: seed.disputed ? "disputed" : "agreed" })),
+        ...deductions.map((deduction): ChargeDto => ({ kind: "deduction", amountCents: deduction.amountCents ?? 0, status: deduction.disputed ? "disputed" : "agreed" })),
         ...(feeCents > 0 ? [{ kind: "quickPayFee", amountCents: feeCents, status: "agreed" } satisfies ChargeDto] : []),
     ];
     return {
@@ -83,12 +85,12 @@ export const settlementOf = (load: MockLoad, now: number): SettlementView => {
             grossCents: carrier.totalCents,
             deductionsCents,
             netCents,
-            heldCents: status === "disputed" ? sum(seeds.filter((seed) => seed.disputed).map((seed) => seed.amountCents)) : null,
+            heldCents: status === "disputed" ? sum(deductions.filter((deduction) => deduction.disputed).map((deduction) => deduction.amountCents ?? 0)) : null,
             quickPay: { eligible: reason === null, reason },
             failureReason: status === "failed" ? rules.failureReason : null,
         },
         money: { totalCents: netCents, currency: CURRENCY, pending: false, parts },
-        deductions: seeds.map((seed, index) => ({ id: `${id}-${index + 1}`, label: seed.label, reason: seed.reason, amountCents: seed.amountCents, disputed: seed.disputed ?? false })),
+        deductions,
     };
 };
 

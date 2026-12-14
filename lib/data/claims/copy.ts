@@ -1,0 +1,61 @@
+import type { ClaimDto, ClaimEffectDto } from "@/lib/contract/schemas";
+import type { ClaimReasonCode, ClaimRole, ClaimStatus, ClaimType, SignalTone } from "@/lib/types";
+
+export const CLAIMS_COPY = {
+    meta: "Claims",
+    title: "Claims",
+    file: "File a claim",
+    types: { overage: "Overage", shortage: "Shortage", damage: "Damage", billing: "Billing dispute" } satisfies Record<ClaimType, string>,
+    status: { Filed: "Filed", UnderReview: "Under review", AwaitingResponse: "Awaiting response", Resolved: "Resolved", Denied: "Denied" } satisfies Record<ClaimStatus, string>,
+    tones: { Filed: "info", UnderReview: "live", AwaitingResponse: "warning", Resolved: "success", Denied: "muted" } satisfies Record<ClaimStatus, SignalTone>,
+    roles: { claimant: "Claimant", respondent: "Respondent", finance: "Haulr finance" } satisfies Record<ClaimRole, string>,
+    turn: {
+        mine: "Your turn · due {deadline}",
+        theirs: "Waiting on {party} · due {deadline}",
+        closed: "Closed",
+        finance: "Haulr finance",
+    },
+    versus: "{claimant} v {respondent}",
+    subject: { invoiceLine: "{label} on invoice {record}", deduction: "{label} deduction on {record}" } satisfies Record<NonNullable<ClaimDto["subject"]>["kind"], string>,
+    effects: {
+        invoice: { credit: "Invoice {record} is reduced by {amount}.", debit: "Invoice {record} increases by {amount}." },
+        settlement: { credit: "Settlement {record} increases by {amount}.", debit: "Settlement {record} is reduced by {amount}." },
+    } satisfies Record<ClaimEffectDto["target"], Record<ClaimEffectDto["direction"], string>>,
+    noEffect: "No money moves on this claim.",
+    reasons: {
+        supported: "Evidence supports the claim",
+        partial: "Partly supported",
+        notLiable: "Respondent not liable",
+        insufficientEvidence: "Not enough evidence",
+        duplicate: "Duplicate claim",
+    } satisfies Record<ClaimReasonCode, string>,
+    waiting: {
+        label: "Waiting on you",
+        empty: "No claims are waiting on you. Checked {time}.",
+    },
+    item: { dispute: "Dispute", disputeLabel: "Dispute {label}", open: "Disputed · {id}" },
+    load: {
+        label: "Claims",
+        none: "No claims on this load.",
+        window: "Claims can be filed until {date}.",
+        closed: "The 9-month filing window closed on {date}.",
+        item: "{id} · {type} · {amount}",
+    },
+    list: {
+        caption: "Claims",
+        filters: "Filter claims",
+        status: "Status",
+        type: "Type",
+        turn: "Whose turn",
+        turns: { mine: "Mine", theirs: "Theirs" },
+        load: "Load",
+        loadPlaceholder: "HL-…",
+        any: "Any",
+        clear: "Clear filters",
+        adjusted: "Some filters in the link weren't valid, so defaults were used.",
+        columns: { claim: "Claim", type: "Type", load: "Load", parties: "Parties", amount: "Amount", status: "Status", turn: "Next step", filed: "Filed" },
+        emptyNone: "No claims yet. Claims are filed from a delivered load within 9 months of delivery: open the load and choose File a claim.",
+        emptyFiltered: "No claims match these filters.",
+        loads: "Your loads",
+    },
+} as const;
