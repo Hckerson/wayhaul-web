@@ -1,6 +1,6 @@
 # Phase 5 — Section Blueprints
 
-`Haulr Design OS` · `Version 1.3.39` · `2026-12-14` · Previous: [Phase 4 — Page Blueprints](./phase-4-page-blueprints.md) · Next: [Phase 6 — Interaction Contracts](./phase-6-interaction-contracts.md)
+`Haulr Design OS` · `Version 1.3.41` · `2026-12-19` · Previous: [Phase 4 — Page Blueprints](./phase-4-page-blueprints.md) · Next: [Phase 6 — Interaction Contracts](./phase-6-interaction-contracts.md)
 
 Every page from [Phase 4](./phase-4-page-blueprints.md) is broken into sections, one per job. A section is a unit of behaviour: what it is responsible for, the data it needs, how the user interacts with it, and what happens when it is loading, empty or failing. Sections never say what they show, which components or controls they use, how they are arranged, their order on screen, their size, imagery or animation.
 
@@ -1015,7 +1015,7 @@ IDs: `SH-` shared sections (defined once, reused by reference), `SC-<page>.<n>` 
 #### SC-23.1 — POD verification queue
 - **Purpose:** Verify PODs that failed automatic checks.
 - **Responsibilities:** Present the document and load context (consignee, delivery time, piece count, signature presence); verify or reject with reason; request recapture from the carrier; invoicing starts on verification (BR-13, BR-14).
-- **Data requirements:** `use-pod-queue({ cursor })`, `use-verify-pod`; reason vocabulary from constants; document via signed URL (SEC-7).
+- **Data requirements:** `usePodQueue`, `useVerifyPod` in `use-finance.ts`; reason vocabulary from constants; document via signed URL (SEC-7).
 - **Interaction model:** Keyboard-driven review: verify, reject with reason (IC-12 for reject), next (IC-49 shortcuts). Verification is SU-1 with the item removed and the next one opened; reject requires a reason and notifies the carrier to recapture.
 - **Device needs:** DV-DESK: review dozens of PODs in sequence with the keyboard. DV-AT: full parity with DV-DESK, including the document's text metadata.
 - **Accessibility requirements:** Document has text metadata (IC-58); decisions announced politely (IC-14) with the load reference; shortcuts are discoverable and remappable (IC-49, WCAG 2.1.4); focus moves to the next item after a decision.
@@ -1034,7 +1034,7 @@ IDs: `SH-` shared sections (defined once, reused by reference), `SC-<page>.<n>` 
 #### SC-23.4 — Payout failures
 - **Purpose:** Resolve failed carrier payouts.
 - **Responsibilities:** Report failures with reason (processor code mapped to plain words); retry after correction; contact the carrier.
-- **Data requirements:** `use-payout-failures({ cursor })`, `use-retry-payout`; cursor-paginated, page size 50 (maximum 200).
+- **Data requirements:** `usePayoutFailures`, `useRetryPayout` in `use-finance.ts`; cursor-paginated, page size 50 (maximum 200).
 - **Interaction model:** Retry (IC-12 confirmation stating amount and payee), message the carrier admin (SH-04 on the settlement's load thread); a retry is offered only once the payout method has changed or the processor reason allows it (G-5 explains otherwise).
 - **Device needs:** DV-DESK: work through failures with processor detail and messaging in one session. DV-PHONE: not required. DV-AT: full parity with DV-DESK.
 - **Accessibility requirements:** Reason text in plain words, never a raw processor code alone; amounts with currency; payee named in text; retry result announced politely (IC-14) and focus moved to the next failure (SSB-6).

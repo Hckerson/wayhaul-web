@@ -1,6 +1,6 @@
 # Phase 8 — Implementation Roadmap
 
-`Haulr Design OS` · `Version 1.3.39` · `2026-12-14` · Previous: [Phase 7 — Frontend Architecture](./phase-7-frontend-architecture.md) · Next: [Phase 9 — QA Checklist](./phase-9-qa-checklist.md)
+`Haulr Design OS` · `Version 1.3.41` · `2026-12-19` · Previous: [Phase 7 — Frontend Architecture](./phase-7-frontend-architecture.md) · Next: [Phase 9 — QA Checklist](./phase-9-qa-checklist.md)
 
 The plan for building Phases 1–7 in 16 weeks (8 two-week sprints), plus the single record of build status for every page, section, interaction contract and flow. Status lives here and nowhere else; the blueprints in Phases 1–7 record intent and are never edited to reflect progress (Critical Rules › Scope Preservation).
 
@@ -317,6 +317,8 @@ A feature with no implementation is **Specified**, not absent. Status is never r
 - **After stage 7: Operations Dashboard built** (PG-21, SC-21.1 … SC-21.4, XD-04) at `/ops`, now the landing page for operations and internal admin. Exception volume by type and severity links each count into the Exception Queue with its filter, with Claim next. Coverage risk lists at-risk loads with written risk bands and tender state, and re-tenders a selection (up to 100, idempotent) with per-load outcomes. Tracking health shows the fresh share and the stale loads. Personal throughput covers this shift or the last 7 days (claimed, resolved, median time to resolve). The ops attention queue routes quotes to the Quote Desk and detention to its exception. Everything refreshes every 30 s, paused while hidden; each part states its refresh time, marks itself Stale after 5 minutes and keeps its last values with a retry when a refresh fails. Internal admin reads only; finance is refused. A shared-screen switch hides actions and mutes announcements. Not yet: the background job for re-tendering more than 100 loads.
 - **After stage 7: Carrier Vetting Review built** (PG-51, SC-51.1 … SC-51.5, XF-12 compliance side, SH-11 first slice) at `/compliance/carriers/[carrierId]` for `internal.compliance`. Authority and safety refuse approval on an unsatisfactory rating or out-of-service order and ask for a recorded reason on a conditional one; insurance below the minimum is shown against the requirement; identity and fraud signals are marked reviewed one by one. A registry outage shows stale data and allows deferral with a reason; an overdue review states its SLA. Decisions (approve, reject, request information, suspend, reinstate) are version-checked, keeping the reviewer's input when a colleague decided meanwhile, and flow back to PG-17: the onboarding status updates, `complianceHold` lifts on approval or reinstatement, a `complianceChanged` notification reaches the carrier admin, and suspending a carrier with booked loads raises compliance exceptions. Decision history reads the shared audit log (`/api/audit-log`). Compliance can open the carrier's company documents, W-9 included, but not upload. Not yet: the review queue and monitoring events (PG-22) and a nav entry (a Compliance trail exists).
 - **After stage 7: workspace navigation built** (Phase 3 §2 and §4) in the workspace frame. Wide screens get a sticky left rail that collapses to icons (remembered); narrower screens open the same list in a drawer from a Menu button, closing on navigation. It is a `Primary` navigation landmark with Work and Shared groups and exactly one `aria-current` link; a load record marks Shipments, My loads or Operations by role. The Work group follows the side in the URL, and people with roles on two sides get Switch workspace. Only built pages are listed; labels reuse each page's title copy. Departures from Phase 3 §4 are noted there.
+- **After stage 7: Finance Operations Dashboard built** (PG-23, SC-23.1 … SC-23.5, XD-06) at `/finance`, now finance's home. The POD review queue shows one item at a time with its failed checks and document; verify, or reject with a reason (the carrier dispatcher is notified, `podRejected`), with next and previous, V/X/J/K shortcuts and optimistic removal. Failed payouts state the payee, reason and code, with a confirmed retry that cannot send twice and is hidden when the carrier must update their method. Disputes list claims waiting on finance with links to disputed invoices. Receivables ageing drills each bucket into the invoice list; quick pay shows count, fees and time to pay by period. Finance attention routes detention to the exception desk. Finance reads invoices (PG-30, payment hidden) and gets Finance and Invoices nav entries.
+- **After stage 7: Compliance Dashboard built** (PG-22, SC-22.1 … SC-22.3, XD-05) at `/compliance`, now compliance's home with a nav entry that PG-51 pages also highlight. The vetting queue orders carriers by SLA (overdue and near-breach countdowns) with status filters, each row opening PG-51. Monitoring turns expiring, lapsed and rejected documents and authority changes into events; acknowledging one takes a note, is audited into PG-51's history, moves focus to the next event and names the reviewer when someone acknowledged it first. A registry outage states the last fetch time. Affected loads lists booked, undelivered loads of carriers blocked by compliance (BR-18), each with its exception; reinstating clears them and suspending adds them.
 
 ### 9.2 Flows
 
@@ -326,8 +328,8 @@ A feature with no implementation is **Specified**, not absent. Status is never r
 | XF-02 | In progress | Solo 6 | XD-02 | Specified | S7 (team plan) |
 | XF-03 | In progress | After stage 7 (S4 team plan) | XD-03 | Specified | S5 (team plan) |
 | XF-04 | In progress | After stage 7 (S4 team plan) | XD-04 | In progress | After stage 7 (S8 team plan) |
-| XF-05 | In progress | Solo 3 | XD-05 | Specified | S4 (team plan) |
-| XF-06 | In progress | Solo 4 | XD-06 | Specified | S8 (team plan) |
+| XF-05 | In progress | Solo 3 | XD-05 | In progress | After stage 7 (S4 team plan) |
+| XF-06 | In progress | Solo 4 | XD-06 | In progress | After stage 7 (S8 team plan) |
 | XF-07 | In progress | Solo 2 | XD-07 | Specified | S8 (team plan) |
 | XF-08 | In progress | After stage 7 (S8 team plan) | XD-08 | Specified | S8 (team plan) |
 | XF-09 | In progress | Solo 4 | XS-01 | In progress | Solo 1 |
@@ -376,8 +378,8 @@ Size: **S** ≈ 2 engineer-days, **M** ≈ 5, **L** ≈ 10, **XL** ≈ 15, exclu
 | PG-19 | Carrier Dashboard | M | In progress | After stage 7 (S7 team plan) | PG-51 | Carrier Vetting Review | M | In progress | After stage 7 (S4 team plan) |
 | PG-20 | Driver Home | S | In progress | Solo 4 | PG-52 | Accounts | M | Specified | S8 (team plan) |
 | PG-21 | Operations Dashboard | M | In progress | After stage 7 (S8 team plan) | PG-53 | Not Found | S | In progress | Solo 1 |
-| PG-22 | Compliance Dashboard | S | Specified | S4 (team plan) | PG-54 | Server Error | S | In progress | Solo 1 |
-| PG-23 | Finance Operations Dashboard | M | Specified | S6, S8 (team plan) | PG-55 | Access Denied | S | In progress | Solo 1 |
+| PG-22 | Compliance Dashboard | S | In progress | After stage 7 (S4 team plan) | PG-54 | Server Error | S | In progress | Solo 1 |
+| PG-23 | Finance Operations Dashboard | M | In progress | After stage 7 (S6, S8 team plan) | PG-55 | Access Denied | S | In progress | Solo 1 |
 | PG-24 | Support Console | L | Specified | S8 (team plan) | PG-56 | Bulk Load Import | L | In progress | Built ahead (S4 team plan) |
 | PG-25 | Admin Dashboard | M | Specified | S8 (team plan) | PG-57 | Templates and Recurring Loads | M | Specified | S3 (team plan) |
 | PG-26 | Shipments | L | In progress | Solo 2 | PG-58 | Approvals | M | In progress | After stage 7 (S4 team plan) |
@@ -424,6 +426,8 @@ Each section appears once. Where a group of sections shares one status and stage
 | SC-17.1 … SC-17.6 | In progress | After stage 7 (S2 team plan) |
 | SC-21.1 … SC-21.4 | In progress | After stage 7 (S8 team plan) |
 | SC-51.1 … SC-51.5, SH-11 | In progress | After stage 7 (S4 team plan) |
+| SC-23.1 … SC-23.5 | In progress | After stage 7 (S6, S8 team plan) |
+| SC-22.1 … SC-22.3 | In progress | After stage 7 (S4 team plan) |
 | SC-30.1 … SC-30.3 | In progress | After stage 7 (S6 team plan) |
 | SC-38.1 … SC-38.3 | In progress | After stage 7 (S6 team plan) |
 | SC-06.1 … SC-06.3, SC-07.1 … SC-07.3, SC-08.1, SC-08.2 | In progress | Built ahead (S7 team plan) |
@@ -436,11 +440,11 @@ Each section appears once. Where a group of sections shares one status and stage
 | SC-31.1 … SC-31.3 | In progress | Solo 7 |
 | SC-10.3, SC-48.1 … SC-48.3, SC-60.1 … SC-60.5 | Specified | S2 (team plan) |
 | SC-57.1 … SC-57.3 | Specified | S3 (team plan) |
-| SC-03.1 … SC-03.3, SC-04.1, SC-04.2, SC-22.1 … SC-22.3, SC-40.17, SC-48.4, SH-09 | Specified | S4 (team plan) |
+| SC-03.1 … SC-03.3, SC-04.1, SC-04.2, SC-40.17, SC-48.4, SH-09 | Specified | S4 (team plan) |
 | SC-39.4, SC-40.12, SC-40.16 | Specified | S5 (team plan) |
-| SC-23.1, SC-40.9, SC-49.1 … SC-49.3, SC-62.1, SC-62.2, SC-63.1, SC-63.2 | Specified | S6 (team plan) |
+| SC-40.9, SC-49.1 … SC-49.3, SC-62.1, SC-62.2, SC-63.1, SC-63.2 | Specified | S6 (team plan) |
 | SC-40.14, SC-59.1 … SC-59.3, SC-61.1 … SC-61.3, SH-10, SH-12 | Specified | S7 (team plan) |
-| SC-23.2 … SC-23.5, SC-24.1 … SC-24.4, SC-25.1 … SC-25.3, SC-52.1 … SC-52.4 | Specified | S8 (team plan) |
+| SC-24.1 … SC-24.4, SC-25.1 … SC-25.3, SC-52.1 … SC-52.4 | Specified | S8 (team plan) |
 
 Check: 15 shared + 223 page sections = 238, matching [Phase 5 §13](./phase-5-section-blueprints.md#13-section-inventory).
 
