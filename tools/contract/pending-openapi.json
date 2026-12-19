@@ -19,7 +19,8 @@
                             "enum": [
                                 "shipper",
                                 "carrier",
-                                "ops"
+                                "ops",
+                                "finance"
                             ]
                         }
                     },
@@ -758,6 +759,15 @@
                         "schema": {
                             "type": "string",
                             "description": "Assigned driver id (carrier side)"
+                        }
+                    },
+                    {
+                        "name": "affectedByCompliance",
+                        "required": false,
+                        "in": "query",
+                        "description": "Staff only: booked, undelivered loads whose carrier is blocked by compliance (SC-22.3)",
+                        "schema": {
+                            "type": "boolean"
                         }
                     }
                 ],
@@ -2220,7 +2230,9 @@
                             "type": "string",
                             "enum": [
                                 "shipper",
-                                "agent"
+                                "agent",
+                                "receivables",
+                                "quickPay"
                             ]
                         }
                     },
@@ -2235,7 +2247,8 @@
                                 "30d",
                                 "quarter",
                                 "shift",
-                                "7d"
+                                "7d",
+                                "now"
                             ]
                         }
                     }
@@ -5090,6 +5103,12 @@
                     },
                     "429": {
                         "description": "More than three exports running for the organisation"
+                    },
+                    "403": {
+                        "description": "Re-authentication required (reason reauthRequired), view-as, or role cannot export this dataset"
+                    },
+                    "422": {
+                        "description": "Range outside retention"
                     }
                 },
                 "security": [
@@ -5098,6 +5117,61 @@
                     }
                 ],
                 "summary": "Export selected or filtered loads; over 100 rows runs as a background job",
+                "tags": [
+                    "exports"
+                ]
+            },
+            "get": {
+                "operationId": "ExportsController_list",
+                "parameters": [
+                    {
+                        "name": "dataset",
+                        "required": true,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "loads",
+                                "remittances",
+                                "documents",
+                                "audit"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ExportJobListDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Recent exports of one dataset for the caller's organisation (SC-63.2, SC-62.1)",
                 "tags": [
                     "exports"
                 ]
@@ -15001,8 +15075,126 @@
                                 "vetting.deferred",
                                 "vetting.more_info_requested",
                                 "vetting.signal_reviewed",
-                                "vetting.source_refreshed"
+                                "vetting.source_refreshed",
+                                "monitoring_event.acknowledged",
+                                "load.draft_saved",
+                                "load.posted",
+                                "load.quote_requested",
+                                "load.quote_withdrawn",
+                                "load.booked",
+                                "load.status_changed",
+                                "load.instructions_updated",
+                                "load.assigned",
+                                "amendment.accepted",
+                                "amendment.declined",
+                                "amendment.withdrawn",
+                                "bid.submitted",
+                                "bid.responded",
+                                "approval.decided",
+                                "approval.delegated",
+                                "approval.delegation_ended",
+                                "tender.declined",
+                                "tender.skipped",
+                                "tender_rule.created",
+                                "tender_rule.updated",
+                                "tender_rule.deleted",
+                                "preferred_carrier.added",
+                                "preferred_carrier.removed",
+                                "facility.created",
+                                "facility.updated",
+                                "facility.archived",
+                                "facility.removed",
+                                "tracking_link.created",
+                                "tracking_link.revoked",
+                                "tracking_link.sent",
+                                "check_call.requested",
+                                "document.uploaded",
+                                "company_document.uploaded",
+                                "document.bulk_downloaded",
+                                "export.requested",
+                                "audit_log.exported",
+                                "claim.filed",
+                                "claim.responded",
+                                "claim.evidence_added",
+                                "claim.resolved",
+                                "claim.decided",
+                                "invoice.paid",
+                                "payment_method.added",
+                                "payout_method.changed",
+                                "settlement.quick_pay_requested",
+                                "vehicle.added",
+                                "vehicle.updated",
+                                "vehicle.retired",
+                                "driver.invited",
+                                "driver.deactivated",
+                                "driver.unavailable_set",
+                                "driver.unavailable_ended",
+                                "member.invited",
+                                "member.role_changed",
+                                "invitation.resent",
+                                "invitation.revoked",
+                                "invitation.accepted",
+                                "import.created",
+                                "import.updated",
+                                "import.confirmed",
+                                "profile.updated",
+                                "avatar.changed",
+                                "email.change_requested",
+                                "email.change_cancelled",
+                                "password.changed",
+                                "mfa.enabled",
+                                "mfa.removed",
+                                "mfa.backup_codes_regenerated",
+                                "session.revoked",
+                                "notification_preferences.updated",
+                                "saved_search.changed",
+                                "onboarding.saved",
+                                "onboarding.submitted",
+                                "agreement.signed",
+                                "credit.applied",
+                                "message.sent",
+                                "api_key.created",
+                                "api_key.revoked",
+                                "security_policy.updated",
+                                "view_as.started",
+                                "view_as.ended",
+                                "ticket.replied",
+                                "ticket.status_changed",
+                                "ticket.assigned",
+                                "ticket.handed_off",
+                                "requester_context.viewed",
+                                "record.changed"
                             ]
+                        }
+                    },
+                    {
+                        "name": "actorType",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "member",
+                                "staff",
+                                "apiKey",
+                                "system"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "targetType",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "targetId",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
                         }
                     },
                     {
@@ -15079,6 +15271,1364 @@
                 "summary": "Audit entries for a scope, newest first, cursor-paginated (SH-11)",
                 "tags": [
                     "audit"
+                ]
+            }
+        },
+        "/api/finance/pod-reviews": {
+            "get": {
+                "operationId": "FinanceController_podReviews",
+                "parameters": [
+                    {
+                        "name": "cursor",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PodReviewPageDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.finance"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Proofs of delivery that failed automatic checks, oldest first (SC-23.1)",
+                "tags": [
+                    "finance"
+                ]
+            }
+        },
+        "/api/finance/pod-reviews/{reviewId}/decide": {
+            "post": {
+                "operationId": "FinanceController_decidePod",
+                "parameters": [
+                    {
+                        "name": "reviewId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DecidePodDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PodDecisionDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.finance"
+                    },
+                    "404": {
+                        "description": "Review not found"
+                    },
+                    "409": {
+                        "description": "Already decided by a colleague (decidedBy named)"
+                    },
+                    "412": {
+                        "description": "The review changed since it was opened"
+                    },
+                    "422": {
+                        "description": "Reject without a reason"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Verify or reject a proof of delivery; verification starts invoicing (BR-13, BR-14), rejection asks the carrier to recapture",
+                "tags": [
+                    "finance"
+                ]
+            }
+        },
+        "/api/finance/payout-failures": {
+            "get": {
+                "operationId": "FinanceController_payoutFailures",
+                "parameters": [
+                    {
+                        "name": "cursor",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PayoutFailurePageDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.finance"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Failed carrier payouts with the processor reason in plain words; bank details masked (SC-23.4)",
+                "tags": [
+                    "finance"
+                ]
+            }
+        },
+        "/api/finance/payout-failures/{settlementId}/retry": {
+            "post": {
+                "operationId": "FinanceController_retryPayout",
+                "parameters": [
+                    {
+                        "name": "settlementId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RetryPayoutDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/PayoutFailureDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.finance"
+                    },
+                    "404": {
+                        "description": "No failed payout for this settlement"
+                    },
+                    "409": {
+                        "description": "Already paid or retried by a colleague"
+                    },
+                    "422": {
+                        "description": "Not retryable until the payout method changes"
+                    },
+                    "503": {
+                        "description": "Processor unavailable; the retry waits for it"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Retry a failed payout; one payout per idempotency key (Phase 7 §19)",
+                "tags": [
+                    "finance"
+                ]
+            }
+        },
+        "/api/compliance/vetting-queue": {
+            "get": {
+                "operationId": "ComplianceController_queue",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "open",
+                                "PendingReview",
+                                "InfoRequested",
+                                "Suspended"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/VettingQueuePageDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.compliance, or view-as"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Carriers awaiting a decision, ordered by SLA (SC-22.1)",
+                "tags": [
+                    "compliance"
+                ]
+            }
+        },
+        "/api/compliance/monitoring-events": {
+            "get": {
+                "operationId": "ComplianceController_monitoring",
+                "parameters": [
+                    {
+                        "name": "acknowledged",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/MonitoringPageDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.compliance, or view-as"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Authority, insurance and document changes (SC-22.2)",
+                "tags": [
+                    "compliance"
+                ]
+            }
+        },
+        "/api/compliance/monitoring-events/{eventId}/acknowledge": {
+            "post": {
+                "operationId": "ComplianceController_acknowledgeMonitoring",
+                "parameters": [
+                    {
+                        "name": "eventId",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/MonitoringEventDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.compliance, or view-as"
+                    },
+                    "404": {
+                        "description": "No such event"
+                    },
+                    "409": {
+                        "description": "Acknowledged by another reviewer"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Acknowledge a monitoring change with a note; audited",
+                "tags": [
+                    "compliance"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/MonitoringAcknowledgeInputDto"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/support/queue": {
+            "get": {
+                "operationId": "SupportController_queue",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "open",
+                                "waiting",
+                                "resolved",
+                                "escalated"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "urgency",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "urgent",
+                                "high",
+                                "normal"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "cursor",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "required": false,
+                        "in": "query",
+                        "schema": {
+                            "type": "number"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TicketQueuePageDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.support"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Ticket queue with response targets (OPS-2), most urgent first (SC-24.1)",
+                "tags": [
+                    "support"
+                ]
+            }
+        },
+        "/api/support/queue/claim-next": {
+            "post": {
+                "operationId": "SupportController_claimNext",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TicketDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.support"
+                    },
+                    "404": {
+                        "description": "Queue clear"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Claim the most urgent unassigned open ticket (IC-47)",
+                "tags": [
+                    "support"
+                ]
+            }
+        },
+        "/api/support/tickets/{reference}": {
+            "get": {
+                "operationId": "SupportController_ticket",
+                "parameters": [
+                    {
+                        "name": "reference",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TicketDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.support"
+                    },
+                    "404": {
+                        "description": "Ticket not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "One ticket with its thread, consent and hand-off state (SC-24.2)",
+                "tags": [
+                    "support"
+                ]
+            }
+        },
+        "/api/support/tickets/{reference}/claim": {
+            "post": {
+                "operationId": "SupportController_claim",
+                "parameters": [
+                    {
+                        "name": "reference",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TicketVersionDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TicketDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.support"
+                    },
+                    "404": {
+                        "description": "Ticket not found"
+                    },
+                    "409": {
+                        "description": "Held by another agent (assignee named)"
+                    },
+                    "412": {
+                        "description": "The ticket changed since it was opened"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Claim a ticket (IC-47); audited as ticket.assigned",
+                "tags": [
+                    "support"
+                ]
+            }
+        },
+        "/api/support/tickets/{reference}/release": {
+            "post": {
+                "operationId": "SupportController_release",
+                "parameters": [
+                    {
+                        "name": "reference",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TicketVersionDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TicketDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.support"
+                    },
+                    "404": {
+                        "description": "Ticket not found"
+                    },
+                    "409": {
+                        "description": "Held by another agent (assignee named)"
+                    },
+                    "412": {
+                        "description": "The ticket changed since it was opened"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Release a claimed ticket back to the queue",
+                "tags": [
+                    "support"
+                ]
+            }
+        },
+        "/api/support/tickets/{reference}/hand-off": {
+            "post": {
+                "operationId": "SupportController_handOff",
+                "parameters": [
+                    {
+                        "name": "reference",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/HandOffTicketDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TicketDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.support"
+                    },
+                    "404": {
+                        "description": "Ticket not found"
+                    },
+                    "409": {
+                        "description": "Held by another agent (assignee named)"
+                    },
+                    "412": {
+                        "description": "The ticket changed since it was opened"
+                    },
+                    "422": {
+                        "description": "Reason missing"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Hand off to operations, compliance or finance with a reason (IC-48); the ticket becomes escalated; audited as ticket.handed_off",
+                "tags": [
+                    "support"
+                ]
+            }
+        },
+        "/api/support/tickets/{reference}/status": {
+            "post": {
+                "operationId": "SupportController_setStatus",
+                "parameters": [
+                    {
+                        "name": "reference",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TicketStatusChangeDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TicketDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.support"
+                    },
+                    "404": {
+                        "description": "Ticket not found"
+                    },
+                    "409": {
+                        "description": "Held by another agent (assignee named)"
+                    },
+                    "412": {
+                        "description": "The ticket changed since it was opened"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Move a ticket between open, waiting and resolved; resolving ends any view-as session on it; audited as ticket.status_changed",
+                "tags": [
+                    "support"
+                ]
+            }
+        },
+        "/api/support/tickets/{reference}/notes": {
+            "post": {
+                "operationId": "SupportController_addNote",
+                "parameters": [
+                    {
+                        "name": "reference",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TicketNoteDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/MessageDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.support"
+                    },
+                    "404": {
+                        "description": "Ticket not found"
+                    },
+                    "422": {
+                        "description": "Empty note"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Add an internal note to the ticket thread; never delivered to the requester",
+                "tags": [
+                    "support"
+                ]
+            }
+        },
+        "/api/support/tickets/{reference}/requester": {
+            "get": {
+                "operationId": "SupportController_requester",
+                "parameters": [
+                    {
+                        "name": "reference",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/RequesterContextDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.support"
+                    },
+                    "404": {
+                        "description": "Ticket not found"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Requester context: organisation, roles, standing, recent loads, open exceptions, prior tickets and view-as eligibility (SC-24.3); audited as requester_context.viewed, visible to the organisation",
+                "tags": [
+                    "support"
+                ]
+            },
+            "post": {
+                "operationId": "SupportController_linkRequester",
+                "parameters": [
+                    {
+                        "name": "reference",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequesterLookupDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/RequesterContextDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.support"
+                    },
+                    "404": {
+                        "description": "No account matches"
+                    },
+                    "409": {
+                        "description": "The ticket is already matched"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Match an unmatched requester by email or load reference and link the ticket to that account",
+                "tags": [
+                    "support"
+                ]
+            }
+        },
+        "/api/support/tickets/{reference}/view-as": {
+            "post": {
+                "operationId": "SupportController_startViewAs",
+                "parameters": [
+                    {
+                        "name": "reference",
+                        "required": true,
+                        "in": "path",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StartViewAsDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ViewAsSessionDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Not internal.support, the agent does not hold the ticket, or view-as is switched off"
+                    },
+                    "404": {
+                        "description": "Ticket or member not found"
+                    },
+                    "409": {
+                        "description": "The ticket is resolved"
+                    },
+                    "422": {
+                        "description": "Reason missing"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "Start a view-as session for a member of the requester's organisation (BR-27, XS-16). Returns a member-scoped session token carrying act {sub, name} for the agent and vas {ticket, mode, member, organisation}; exp is at most 60 minutes. Read-only unless the ticket carries write consent. Refresh re-issues the same act, vas and exp; re-authentication is refused. Audited as view_as.started, visible to the organisation",
+                "tags": [
+                    "support"
+                ]
+            }
+        },
+        "/api/support/view-as": {
+            "get": {
+                "operationId": "SupportController_viewAs",
+                "parameters": [],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ViewAsStateDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not a view-as session or expired"
+                    },
+                    "403": {
+                        "description": "Not a view-as session"
+                    },
+                    "409": {
+                        "description": "The ticket was resolved; the session has ended"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "The current view-as session for a token carrying act; the session ends when the ticket is resolved",
+                "tags": [
+                    "support"
+                ]
+            }
+        },
+        "/api/support/view-as/end": {
+            "post": {
+                "operationId": "SupportController_endViewAs",
+                "parameters": [],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EndViewAsDto"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/ApiEnvelopeDto"
+                                        },
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ViewAsEndDto"
+                                                }
+                                            },
+                                            "required": [
+                                                "data"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Not a view-as session"
+                    },
+                    "403": {
+                        "description": "Not a view-as session"
+                    }
+                },
+                "security": [
+                    {
+                        "bearer": []
+                    }
+                ],
+                "summary": "End the view-as session; audited as view_as.ended with its duration and cause",
+                "tags": [
+                    "support"
                 ]
             }
         }
@@ -15890,6 +17440,11 @@
                                 "$ref": "#/components/schemas/AmendmentSummaryDto"
                             }
                         ]
+                    },
+                    "complianceExceptionId": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Open complianceChange exception for this load; staff only, set with affectedByCompliance (SC-22.3)"
                     }
                 },
                 "required": [
@@ -18318,7 +19873,15 @@
                             "timeToCoverage",
                             "claimed",
                             "resolved",
-                            "medianResolve"
+                            "medianResolve",
+                            "agingCurrent",
+                            "aging1to30",
+                            "aging31to60",
+                            "aging61to90",
+                            "aging90plus",
+                            "quickPayCount",
+                            "quickPayFees",
+                            "timeToPay"
                         ]
                     },
                     "value": {
@@ -18364,7 +19927,9 @@
                         "type": "string",
                         "enum": [
                             "shipper",
-                            "agent"
+                            "agent",
+                            "receivables",
+                            "quickPay"
                         ]
                     },
                     "period": {
@@ -18374,7 +19939,8 @@
                             "30d",
                             "quarter",
                             "shift",
-                            "7d"
+                            "7d",
+                            "now"
                         ]
                     },
                     "from": {
@@ -19636,7 +21202,9 @@
                             "bidDeclined",
                             "tenderOffered",
                             "invoiceIssued",
-                            "securityChanged"
+                            "securityChanged",
+                            "podRejected",
+                            "auditExported"
                         ]
                     },
                     "loadId": {
@@ -19682,6 +21250,17 @@
                         "type": "string",
                         "nullable": true,
                         "description": "Set for invoiceIssued and invoiceDue; opens PG-31"
+                    },
+                    "exportDataset": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "loads",
+                            "remittances",
+                            "documents",
+                            "audit"
+                        ],
+                        "description": "Set with exportId; picks the page that opens the export"
                     }
                 },
                 "required": [
@@ -20080,7 +21659,8 @@
                         "enum": [
                             "open",
                             "waiting",
-                            "resolved"
+                            "resolved",
+                            "escalated"
                         ]
                     }
                 },
@@ -20113,7 +21693,8 @@
                         "enum": [
                             "open",
                             "waiting",
-                            "resolved"
+                            "resolved",
+                            "escalated"
                         ]
                     },
                     "updated": {
@@ -20644,7 +22225,8 @@
                     "format": {
                         "type": "string",
                         "enum": [
-                            "csv"
+                            "csv",
+                            "json"
                         ]
                     },
                     "loadIds": {
@@ -20657,6 +22239,22 @@
                     },
                     "filters": {
                         "$ref": "#/components/schemas/LoadExportFiltersDto"
+                    },
+                    "dataset": {
+                        "type": "string",
+                        "enum": [
+                            "loads",
+                            "audit"
+                        ],
+                        "description": "Defaults to loads"
+                    },
+                    "auditFilters": {
+                        "$ref": "#/components/schemas/AuditExportFiltersDto"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "description": "Recorded with audit_log.exported"
                     }
                 },
                 "required": [
@@ -20674,14 +22272,16 @@
                         "enum": [
                             "loads",
                             "remittances",
-                            "documents"
+                            "documents",
+                            "audit"
                         ]
                     },
                     "format": {
                         "type": "string",
                         "enum": [
                             "csv",
-                            "zip"
+                            "zip",
+                            "json"
                         ]
                     },
                     "status": {
@@ -24167,6 +25767,9 @@
             "MessageDto": {
                 "type": "object",
                 "properties": {
+                    "internal": {
+                        "type": "boolean"
+                    },
                     "id": {
                         "type": "string"
                     },
@@ -24254,6 +25857,9 @@
             "SendMessageDto": {
                 "type": "object",
                 "properties": {
+                    "internal": {
+                        "type": "boolean"
+                    },
                     "clientId": {
                         "type": "string"
                     },
@@ -28701,7 +30307,8 @@
                             "bidDeclined",
                             "tenderOffered",
                             "invoiceIssued",
-                            "securityChanged"
+                            "securityChanged",
+                            "podRejected"
                         ]
                     },
                     "channels": {
@@ -28797,7 +30404,8 @@
                             "bidDeclined",
                             "tenderOffered",
                             "invoiceIssued",
-                            "securityChanged"
+                            "securityChanged",
+                            "podRejected"
                         ]
                     },
                     "channel": {
@@ -30235,7 +31843,95 @@
                             "vetting.deferred",
                             "vetting.more_info_requested",
                             "vetting.signal_reviewed",
-                            "vetting.source_refreshed"
+                            "vetting.source_refreshed",
+                            "monitoring_event.acknowledged",
+                            "load.draft_saved",
+                            "load.posted",
+                            "load.quote_requested",
+                            "load.quote_withdrawn",
+                            "load.booked",
+                            "load.status_changed",
+                            "load.instructions_updated",
+                            "load.assigned",
+                            "amendment.accepted",
+                            "amendment.declined",
+                            "amendment.withdrawn",
+                            "bid.submitted",
+                            "bid.responded",
+                            "approval.decided",
+                            "approval.delegated",
+                            "approval.delegation_ended",
+                            "tender.declined",
+                            "tender.skipped",
+                            "tender_rule.created",
+                            "tender_rule.updated",
+                            "tender_rule.deleted",
+                            "preferred_carrier.added",
+                            "preferred_carrier.removed",
+                            "facility.created",
+                            "facility.updated",
+                            "facility.archived",
+                            "facility.removed",
+                            "tracking_link.created",
+                            "tracking_link.revoked",
+                            "tracking_link.sent",
+                            "check_call.requested",
+                            "document.uploaded",
+                            "company_document.uploaded",
+                            "document.bulk_downloaded",
+                            "export.requested",
+                            "audit_log.exported",
+                            "claim.filed",
+                            "claim.responded",
+                            "claim.evidence_added",
+                            "claim.resolved",
+                            "claim.decided",
+                            "invoice.paid",
+                            "payment_method.added",
+                            "payout_method.changed",
+                            "settlement.quick_pay_requested",
+                            "vehicle.added",
+                            "vehicle.updated",
+                            "vehicle.retired",
+                            "driver.invited",
+                            "driver.deactivated",
+                            "driver.unavailable_set",
+                            "driver.unavailable_ended",
+                            "member.invited",
+                            "member.role_changed",
+                            "invitation.resent",
+                            "invitation.revoked",
+                            "invitation.accepted",
+                            "import.created",
+                            "import.updated",
+                            "import.confirmed",
+                            "profile.updated",
+                            "avatar.changed",
+                            "email.change_requested",
+                            "email.change_cancelled",
+                            "password.changed",
+                            "mfa.enabled",
+                            "mfa.removed",
+                            "mfa.backup_codes_regenerated",
+                            "session.revoked",
+                            "notification_preferences.updated",
+                            "saved_search.changed",
+                            "onboarding.saved",
+                            "onboarding.submitted",
+                            "agreement.signed",
+                            "credit.applied",
+                            "message.sent",
+                            "api_key.created",
+                            "api_key.revoked",
+                            "security_policy.updated",
+                            "view_as.started",
+                            "view_as.ended",
+                            "ticket.replied",
+                            "ticket.status_changed",
+                            "ticket.assigned",
+                            "ticket.handed_off",
+                            "requester_context.viewed",
+                            "record.changed"
                         ]
                     },
                     "target": {
@@ -30269,6 +31965,29 @@
                     },
                     "correlationId": {
                         "type": "string"
+                    },
+                    "actorType": {
+                        "type": "string",
+                        "enum": [
+                            "member",
+                            "staff",
+                            "apiKey",
+                            "system"
+                        ]
+                    },
+                    "apiKeyLabel": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "ip": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Shown to org.security and internal.admin only (NFR-PRIV-1)"
+                    },
+                    "userAgent": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Shown to org.security and internal.admin only (NFR-PRIV-1)"
                     }
                 },
                 "required": [
@@ -30281,7 +32000,11 @@
                     "target",
                     "reason",
                     "changes",
-                    "correlationId"
+                    "correlationId",
+                    "actorType",
+                    "apiKeyLabel",
+                    "ip",
+                    "userAgent"
                 ],
                 "description": "Immutable audit entry (SH-11, BR-26); values the caller cannot read are masked by the server"
             },
@@ -30306,6 +32029,1533 @@
                     "items",
                     "nextCursor",
                     "retentionYears"
+                ]
+            },
+            "PodReviewItemDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "documentId": {
+                        "type": "string"
+                    },
+                    "loadId": {
+                        "type": "string"
+                    },
+                    "carrier": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "consignee": {
+                        "type": "string"
+                    },
+                    "deliveredAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "timeZone": {
+                        "type": "string"
+                    },
+                    "pallets": {
+                        "type": "number",
+                        "nullable": true
+                    },
+                    "pages": {
+                        "type": "number"
+                    },
+                    "signed": {
+                        "type": "boolean"
+                    },
+                    "checks": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "signatureMissing",
+                                "pageMissing",
+                                "consigneeMismatch",
+                                "unreadable",
+                                "pieceCount"
+                            ]
+                        }
+                    },
+                    "submittedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "version": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "id",
+                    "documentId",
+                    "loadId",
+                    "carrier",
+                    "consignee",
+                    "deliveredAt",
+                    "timeZone",
+                    "pallets",
+                    "pages",
+                    "signed",
+                    "checks",
+                    "submittedAt",
+                    "version"
+                ]
+            },
+            "PodReviewPageDto": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PodReviewItemDto"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "total": {
+                        "type": "number"
+                    },
+                    "checkedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor",
+                    "total",
+                    "checkedAt"
+                ]
+            },
+            "DecidePodDto": {
+                "type": "object",
+                "properties": {
+                    "decision": {
+                        "type": "string",
+                        "enum": [
+                            "verify",
+                            "reject"
+                        ]
+                    },
+                    "reason": {
+                        "type": "string",
+                        "enum": [
+                            "unreadable",
+                            "signatureMissing",
+                            "incomplete",
+                            "consigneeMismatch",
+                            "wrongLoad"
+                        ],
+                        "nullable": true
+                    },
+                    "note": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "version": {
+                        "type": "number"
+                    },
+                    "idempotencyKey": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "decision",
+                    "version",
+                    "idempotencyKey"
+                ]
+            },
+            "PodDecisionDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "loadId": {
+                        "type": "string"
+                    },
+                    "decision": {
+                        "type": "string",
+                        "enum": [
+                            "verify",
+                            "reject"
+                        ]
+                    },
+                    "decidedBy": {
+                        "type": "string"
+                    },
+                    "decidedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "loadStatus": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "loadId",
+                    "decision",
+                    "decidedBy",
+                    "decidedAt",
+                    "loadStatus"
+                ]
+            },
+            "PayoutFailureDto": {
+                "type": "object",
+                "properties": {
+                    "settlementId": {
+                        "type": "string"
+                    },
+                    "loadId": {
+                        "type": "string"
+                    },
+                    "carrier": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "payee": {
+                        "type": "string"
+                    },
+                    "accountLast4": {
+                        "type": "string"
+                    },
+                    "amountCents": {
+                        "type": "number"
+                    },
+                    "currency": {
+                        "type": "string"
+                    },
+                    "failedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "code": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "enum": [
+                            "accountClosed",
+                            "invalidAccount",
+                            "processorTimeout",
+                            "processorUnavailable"
+                        ]
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "failed",
+                            "retried",
+                            "awaitingProcessor"
+                        ]
+                    },
+                    "retryable": {
+                        "type": "boolean"
+                    },
+                    "methodChangedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "awaitingSince": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "retriedBy": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "settlementId",
+                    "loadId",
+                    "carrier",
+                    "payee",
+                    "accountLast4",
+                    "amountCents",
+                    "currency",
+                    "failedAt",
+                    "code",
+                    "reason",
+                    "state",
+                    "retryable",
+                    "methodChangedAt",
+                    "awaitingSince",
+                    "retriedBy"
+                ]
+            },
+            "PayoutFailurePageDto": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PayoutFailureDto"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "total": {
+                        "type": "number"
+                    },
+                    "checkedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor",
+                    "total",
+                    "checkedAt"
+                ]
+            },
+            "RetryPayoutDto": {
+                "type": "object",
+                "properties": {
+                    "idempotencyKey": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "idempotencyKey"
+                ]
+            },
+            "VettingQueueItemDto": {
+                "type": "object",
+                "properties": {
+                    "carrier": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "NotStarted",
+                            "InProgress",
+                            "PendingReview",
+                            "Approved",
+                            "Rejected",
+                            "InfoRequested",
+                            "Suspended"
+                        ]
+                    },
+                    "submittedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "dueAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "sla": {
+                        "type": "string",
+                        "enum": [
+                            "onTime",
+                            "nearBreach",
+                            "breached",
+                            "none"
+                        ]
+                    },
+                    "openSignals": {
+                        "type": "number"
+                    },
+                    "approvalBlock": {
+                        "type": "string",
+                        "enum": [
+                            "unsatisfactoryRating",
+                            "outOfService"
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "carrier",
+                    "status",
+                    "submittedAt",
+                    "dueAt",
+                    "sla",
+                    "openSignals",
+                    "approvalBlock"
+                ],
+                "description": "Carrier awaiting a compliance decision (SC-22.1); SLA computed server-side"
+            },
+            "VettingQueuePageDto": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VettingQueueItemDto"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "total": {
+                        "type": "number"
+                    },
+                    "checkedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor",
+                    "total",
+                    "checkedAt"
+                ]
+            },
+            "MonitoringAcknowledgementDto": {
+                "type": "object",
+                "properties": {
+                    "byName": {
+                        "type": "string"
+                    },
+                    "at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "note": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "byName",
+                    "at",
+                    "note"
+                ]
+            },
+            "MonitoringEventDto": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "carrier": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "type": {
+                        "type": "string",
+                        "enum": [
+                            "authorityRevoked",
+                            "authorityReinstated",
+                            "insuranceLapsed",
+                            "insuranceExpiring",
+                            "insuranceCancelled",
+                            "documentRejected",
+                            "safetyRatingChanged",
+                            "outOfServiceOrder"
+                        ]
+                    },
+                    "detail": {
+                        "type": "string"
+                    },
+                    "effectiveAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "source": {
+                        "type": "string",
+                        "enum": [
+                            "registry",
+                            "insurer",
+                            "documents"
+                        ]
+                    },
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "suspended",
+                            "reminderSent",
+                            "none"
+                        ]
+                    },
+                    "version": {
+                        "type": "number"
+                    },
+                    "acknowledged": {
+                        "nullable": true,
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/MonitoringAcknowledgementDto"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "carrier",
+                    "type",
+                    "detail",
+                    "effectiveAt",
+                    "source",
+                    "action",
+                    "version",
+                    "acknowledged"
+                ],
+                "description": "Authority, insurance or document change since the last review (SC-22.2); action reflects the carrier's real booking eligibility (BR-18)"
+            },
+            "MonitoringPageDto": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MonitoringEventDto"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "total": {
+                        "type": "number"
+                    },
+                    "registry": {
+                        "type": "object",
+                        "properties": {
+                            "source": {
+                                "type": "string",
+                                "enum": [
+                                    "ok",
+                                    "unavailable"
+                                ]
+                            },
+                            "fetchedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        },
+                        "required": [
+                            "source",
+                            "fetchedAt"
+                        ]
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor",
+                    "total",
+                    "registry"
+                ]
+            },
+            "MonitoringAcknowledgeInputDto": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "number"
+                    },
+                    "note": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                    }
+                },
+                "required": [
+                    "version",
+                    "note"
+                ]
+            },
+            "AuditExportFiltersDto": {
+                "type": "object",
+                "properties": {
+                    "actor": {
+                        "type": "string"
+                    },
+                    "actorType": {
+                        "type": "string",
+                        "enum": [
+                            "member",
+                            "staff",
+                            "apiKey",
+                            "system"
+                        ]
+                    },
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "vetting.decided",
+                            "vetting.deferred",
+                            "vetting.more_info_requested",
+                            "vetting.signal_reviewed",
+                            "vetting.source_refreshed",
+                            "monitoring_event.acknowledged",
+                            "load.draft_saved",
+                            "load.posted",
+                            "load.quote_requested",
+                            "load.quote_withdrawn",
+                            "load.booked",
+                            "load.status_changed",
+                            "load.instructions_updated",
+                            "load.assigned",
+                            "amendment.accepted",
+                            "amendment.declined",
+                            "amendment.withdrawn",
+                            "bid.submitted",
+                            "bid.responded",
+                            "approval.decided",
+                            "approval.delegated",
+                            "approval.delegation_ended",
+                            "tender.declined",
+                            "tender.skipped",
+                            "tender_rule.created",
+                            "tender_rule.updated",
+                            "tender_rule.deleted",
+                            "preferred_carrier.added",
+                            "preferred_carrier.removed",
+                            "facility.created",
+                            "facility.updated",
+                            "facility.archived",
+                            "facility.removed",
+                            "tracking_link.created",
+                            "tracking_link.revoked",
+                            "tracking_link.sent",
+                            "check_call.requested",
+                            "document.uploaded",
+                            "company_document.uploaded",
+                            "document.bulk_downloaded",
+                            "export.requested",
+                            "audit_log.exported",
+                            "claim.filed",
+                            "claim.responded",
+                            "claim.evidence_added",
+                            "claim.resolved",
+                            "claim.decided",
+                            "invoice.paid",
+                            "payment_method.added",
+                            "payout_method.changed",
+                            "settlement.quick_pay_requested",
+                            "vehicle.added",
+                            "vehicle.updated",
+                            "vehicle.retired",
+                            "driver.invited",
+                            "driver.deactivated",
+                            "driver.unavailable_set",
+                            "driver.unavailable_ended",
+                            "member.invited",
+                            "member.role_changed",
+                            "invitation.resent",
+                            "invitation.revoked",
+                            "invitation.accepted",
+                            "import.created",
+                            "import.updated",
+                            "import.confirmed",
+                            "profile.updated",
+                            "avatar.changed",
+                            "email.change_requested",
+                            "email.change_cancelled",
+                            "password.changed",
+                            "mfa.enabled",
+                            "mfa.removed",
+                            "mfa.backup_codes_regenerated",
+                            "session.revoked",
+                            "notification_preferences.updated",
+                            "saved_search.changed",
+                            "onboarding.saved",
+                            "onboarding.submitted",
+                            "agreement.signed",
+                            "credit.applied",
+                            "message.sent",
+                            "api_key.created",
+                            "api_key.revoked",
+                            "security_policy.updated",
+                            "view_as.started",
+                            "view_as.ended",
+                            "ticket.replied",
+                            "ticket.status_changed",
+                            "ticket.assigned",
+                            "ticket.handed_off",
+                            "requester_context.viewed",
+                            "record.changed"
+                        ]
+                    },
+                    "targetType": {
+                        "type": "string"
+                    },
+                    "targetId": {
+                        "type": "string"
+                    },
+                    "from": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "to": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "ExportJobListDto": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ExportJobDto"
+                        }
+                    }
+                },
+                "required": [
+                    "items"
+                ]
+            },
+            "TicketQueueItemDto": {
+                "type": "object",
+                "properties": {
+                    "reference": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "string",
+                        "enum": [
+                            "account",
+                            "loads",
+                            "billing",
+                            "claims",
+                            "technical",
+                            "other"
+                        ]
+                    },
+                    "urgency": {
+                        "type": "string",
+                        "enum": [
+                            "urgent",
+                            "high",
+                            "normal"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "open",
+                            "waiting",
+                            "resolved",
+                            "escalated"
+                        ]
+                    },
+                    "requester": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "email": {
+                                "type": "string"
+                            },
+                            "organisation": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "matched": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "email",
+                            "organisation",
+                            "matched"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "respondBy": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "firstResponseAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "assignee": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ],
+                        "nullable": true
+                    },
+                    "mine": {
+                        "type": "boolean"
+                    },
+                    "version": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "reference",
+                    "subject",
+                    "category",
+                    "urgency",
+                    "status",
+                    "requester",
+                    "createdAt",
+                    "respondBy",
+                    "firstResponseAt",
+                    "assignee",
+                    "mine",
+                    "version"
+                ]
+            },
+            "TicketQueuePageDto": {
+                "type": "object",
+                "properties": {
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TicketQueueItemDto"
+                        }
+                    },
+                    "nextCursor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "total": {
+                        "type": "number"
+                    },
+                    "checkedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "items",
+                    "nextCursor",
+                    "total",
+                    "checkedAt"
+                ]
+            },
+            "TicketDto": {
+                "type": "object",
+                "properties": {
+                    "reference": {
+                        "type": "string"
+                    },
+                    "subject": {
+                        "type": "string"
+                    },
+                    "category": {
+                        "type": "string",
+                        "enum": [
+                            "account",
+                            "loads",
+                            "billing",
+                            "claims",
+                            "technical",
+                            "other"
+                        ]
+                    },
+                    "urgency": {
+                        "type": "string",
+                        "enum": [
+                            "urgent",
+                            "high",
+                            "normal"
+                        ]
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "open",
+                            "waiting",
+                            "resolved",
+                            "escalated"
+                        ]
+                    },
+                    "requester": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "email": {
+                                "type": "string"
+                            },
+                            "organisation": {
+                                "type": "string",
+                                "nullable": true
+                            },
+                            "matched": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "email",
+                            "organisation",
+                            "matched"
+                        ]
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "respondBy": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "firstResponseAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "assignee": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ],
+                        "nullable": true
+                    },
+                    "mine": {
+                        "type": "boolean"
+                    },
+                    "version": {
+                        "type": "number"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "load": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "threadId": {
+                        "type": "string"
+                    },
+                    "writeConsent": {
+                        "type": "boolean"
+                    },
+                    "handoff": {
+                        "type": "object",
+                        "properties": {
+                            "team": {
+                                "type": "string",
+                                "enum": [
+                                    "ops",
+                                    "compliance",
+                                    "finance"
+                                ]
+                            },
+                            "reason": {
+                                "type": "string"
+                            },
+                            "by": {
+                                "type": "string"
+                            },
+                            "at": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        },
+                        "required": [
+                            "team",
+                            "reason",
+                            "by",
+                            "at"
+                        ],
+                        "nullable": true
+                    },
+                    "canClaim": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "reference",
+                    "subject",
+                    "category",
+                    "urgency",
+                    "status",
+                    "requester",
+                    "createdAt",
+                    "respondBy",
+                    "firstResponseAt",
+                    "assignee",
+                    "mine",
+                    "version",
+                    "description",
+                    "load",
+                    "threadId",
+                    "writeConsent",
+                    "handoff",
+                    "canClaim"
+                ]
+            },
+            "TicketVersionDto": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "version"
+                ]
+            },
+            "HandOffTicketDto": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "number"
+                    },
+                    "team": {
+                        "type": "string",
+                        "enum": [
+                            "ops",
+                            "compliance",
+                            "finance"
+                        ]
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "version",
+                    "team",
+                    "reason"
+                ]
+            },
+            "TicketStatusChangeDto": {
+                "type": "object",
+                "properties": {
+                    "version": {
+                        "type": "number"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "open",
+                            "waiting",
+                            "resolved"
+                        ]
+                    }
+                },
+                "required": [
+                    "version",
+                    "status"
+                ]
+            },
+            "TicketNoteDto": {
+                "type": "object",
+                "properties": {
+                    "clientId": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "clientId",
+                    "body"
+                ]
+            },
+            "RequesterLookupDto": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "query"
+                ]
+            },
+            "RequesterContextDto": {
+                "type": "object",
+                "properties": {
+                    "matched": {
+                        "type": "boolean"
+                    },
+                    "user": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "email": {
+                                "type": "string"
+                            },
+                            "roles": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "email",
+                            "roles"
+                        ],
+                        "nullable": true
+                    },
+                    "organisation": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "side": {
+                                "type": "string",
+                                "enum": [
+                                    "shipper",
+                                    "carrier"
+                                ]
+                            },
+                            "onboarded": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "side",
+                            "onboarded"
+                        ],
+                        "nullable": true
+                    },
+                    "standing": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/StandingBlockerDto"
+                        }
+                    },
+                    "suspended": {
+                        "type": "boolean"
+                    },
+                    "loads": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "type": "string"
+                                },
+                                "origin": {
+                                    "type": "string"
+                                },
+                                "destination": {
+                                    "type": "string"
+                                },
+                                "updatedAt": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "status",
+                                "origin",
+                                "destination",
+                                "updatedAt"
+                            ]
+                        }
+                    },
+                    "exceptions": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "type": {
+                                    "type": "string"
+                                },
+                                "severity": {
+                                    "type": "string"
+                                },
+                                "loadId": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "type",
+                                "severity",
+                                "loadId"
+                            ]
+                        }
+                    },
+                    "tickets": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "reference": {
+                                    "type": "string"
+                                },
+                                "subject": {
+                                    "type": "string"
+                                },
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "open",
+                                        "waiting",
+                                        "resolved",
+                                        "escalated"
+                                    ]
+                                },
+                                "updated": {
+                                    "type": "string",
+                                    "format": "date-time"
+                                }
+                            },
+                            "required": [
+                                "reference",
+                                "subject",
+                                "status",
+                                "updated"
+                            ]
+                        }
+                    },
+                    "members": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "string"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "roles": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "roles"
+                            ]
+                        }
+                    },
+                    "viewAs": {
+                        "type": "object",
+                        "properties": {
+                            "allowed": {
+                                "type": "boolean"
+                            },
+                            "reason": {
+                                "type": "string",
+                                "enum": [
+                                    "unmatched",
+                                    "notHolder",
+                                    "resolved",
+                                    "switchedOff"
+                                ],
+                                "nullable": true
+                            },
+                            "writeConsent": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "allowed",
+                            "reason",
+                            "writeConsent"
+                        ]
+                    }
+                },
+                "required": [
+                    "matched",
+                    "user",
+                    "organisation",
+                    "standing",
+                    "suspended",
+                    "loads",
+                    "exceptions",
+                    "tickets",
+                    "members",
+                    "viewAs"
+                ]
+            },
+            "StartViewAsDto": {
+                "type": "object",
+                "properties": {
+                    "memberId": {
+                        "type": "string"
+                    },
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "memberId",
+                    "reason"
+                ]
+            },
+            "ViewAsSessionDto": {
+                "type": "object",
+                "properties": {
+                    "accessToken": {
+                        "type": "string"
+                    },
+                    "ticket": {
+                        "type": "string"
+                    },
+                    "mode": {
+                        "type": "string",
+                        "enum": [
+                            "read",
+                            "write"
+                        ]
+                    },
+                    "member": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "organisation": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "expiresAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "accessToken",
+                    "ticket",
+                    "mode",
+                    "member",
+                    "organisation",
+                    "startedAt",
+                    "expiresAt"
+                ]
+            },
+            "ViewAsStateDto": {
+                "type": "object",
+                "properties": {
+                    "ticket": {
+                        "type": "string"
+                    },
+                    "mode": {
+                        "type": "string",
+                        "enum": [
+                            "read",
+                            "write"
+                        ]
+                    },
+                    "member": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "organisation": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "agent": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "expiresAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "ticket",
+                    "mode",
+                    "member",
+                    "organisation",
+                    "agent",
+                    "startedAt",
+                    "expiresAt"
+                ]
+            },
+            "EndViewAsDto": {
+                "type": "object",
+                "properties": {
+                    "cause": {
+                        "type": "string",
+                        "enum": [
+                            "ended",
+                            "expired"
+                        ]
+                    }
+                },
+                "required": [
+                    "cause"
+                ]
+            },
+            "ViewAsEndDto": {
+                "type": "object",
+                "properties": {
+                    "ticket": {
+                        "type": "string"
+                    },
+                    "durationSeconds": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "ticket",
+                    "durationSeconds"
                 ]
             }
         }

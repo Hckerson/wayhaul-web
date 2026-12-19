@@ -17,6 +17,7 @@ export const MOCK_MEMBERSHIPS: Record<string, string> = {
     "dispatch@northline.example": "northline",
     "admin@junipergoods.example": "juniper",
     "approver@northline.example": "northline",
+    "security@northline.example": "northline",
     "ray@ridgeway.example": "ridgeway",
     "dispatch@ridgeway.example": "ridgeway",
     "dispatch@bluemesa.example": "blueMesa",

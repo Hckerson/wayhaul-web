@@ -68,5 +68,6 @@ export const HISTORY_COPY = {
         "vetting.more_info_requested": "Information requested",
         "vetting.signal_reviewed": "Signal reviewed",
         "vetting.source_refreshed": "Registry refreshed",
+        "monitoring_event.acknowledged": "Monitoring change acknowledged",
     },
 } as const;

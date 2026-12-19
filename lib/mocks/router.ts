@@ -1,6 +1,7 @@
 import { MOCK_LATENCY_MS } from "@/lib/constants";
 import { routes } from "@/lib/contract/routes";
 import { checkReset, confirmReset, login, refreshSession, register, requestReset, resendVerification, verifyEmail } from "@/lib/mocks/auth";
+import { withAudit } from "@/lib/mocks/audit-seam";
 import { fail } from "@/lib/mocks/http";
 import { answerChallenge, challengeStatus } from "@/lib/mocks/mfa";
 import { recordFeedback } from "@/lib/mocks/help";
@@ -36,6 +37,9 @@ import { PROFILE_HANDLERS } from "@/lib/mocks/profile-routes";
 import { DOCUMENT_HANDLERS } from "@/lib/mocks/document-routes";
 import { SETTINGS_HANDLERS } from "@/lib/mocks/settings-routes";
 import { OPS_DASHBOARD_HANDLERS } from "@/lib/mocks/ops-dashboard-routes";
+import { FINANCE_HANDLERS } from "@/lib/mocks/finance-routes";
+import { SUPPORT_HANDLERS } from "@/lib/mocks/support-routes";
+import { viewAsGate } from "@/lib/mocks/view-as-guard";
 import { inviteDriver } from "@/lib/mocks/team-invite";
 import { FREIGHT_HANDLERS } from "@/lib/mocks/freight-routes";
 import { pathOf, resolveRoute } from "@/lib/mocks/match-route";
@@ -98,6 +102,8 @@ const HANDLERS: Record<string, MockHandler> = {
     ...DOCUMENT_HANDLERS,
     ...SETTINGS_HANDLERS,
     ...OPS_DASHBOARD_HANDLERS,
+    ...FINANCE_HANDLERS,
+    ...SUPPORT_HANDLERS,
 };
 
 const randomLatency = () => MOCK_LATENCY_MS.min + Math.random() * (MOCK_LATENCY_MS.max - MOCK_LATENCY_MS.min);
@@ -108,8 +114,10 @@ export async function mockRequest(request: MockRequest, latency = randomLatency(
     await pause(latency);
     const method = request.method.toUpperCase();
     const path = request.path.split("?")[0];
+    const gated = await viewAsGate(request, method, path);
+    if (gated) return gated;
     const found = resolveRoute(HANDLERS, method, path);
-    return found ? found.handler(request, found.params) : fail(404, `${NO_MOCK} ${method} ${path}`, request.path);
+    return found ? withAudit(request, () => found.handler(request, found.params)) : fail(404, `${NO_MOCK} ${method} ${path}`, request.path);
 }
 
 export const toResponse = ({ status, body, headers }: MockResponse) =>

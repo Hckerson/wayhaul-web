@@ -1,4 +1,5 @@
 import { MOCK_VETTING_REGISTRY } from "@/lib/data/mocks/carrier-vetting";
+import { MOCK_MONITORED_REGISTRY } from "@/lib/data/mocks/monitoring";
 import type { MockRegistryRecord } from "@/lib/types";
 
 const address = (line1: string, city: string, region: string, postalCode: string) => ({ line1, city, region, postalCode });
@@ -16,6 +17,7 @@ const record = (usdot: string, mc: string, legalName: string, place: MockRegistr
 
 export const MOCK_REGISTRY: Record<string, MockRegistryRecord> = {
     ...MOCK_VETTING_REGISTRY,
+    ...MOCK_MONITORED_REGISTRY,
     "2841735": record("2841735", "MC-982211", "PINECREST FREIGHT LLC", address("410 Rail Yard Rd", "Joliet", "IL", "60436")),
     "3157204": record("3157204", "MC-1104388", "CEDAR RIDGE TRANSPORT INC", address("77 Quarry Ln", "Knoxville", "TN", "37902")),
     "3022918": record("3022918", "MC-1047720", "IRONWOOD HAULERS LLC", address("1900 Foundry Ave", "Gary", "IN", "46402")),

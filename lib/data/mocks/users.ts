@@ -46,6 +46,16 @@ export const MOCK_USERS: readonly MockUser[] = [
         mfa: true,
     },
     {
+        id: "usr_northline_security",
+        name: "Priya Natarajan",
+        email: "security@northline.example",
+        password: "hunter22",
+        role: "USER",
+        roles: ["org.security"],
+        verified: true,
+        mfa: false,
+    },
+    {
         id: "usr_carrier",
         name: "Ray Okoro",
         email: "ray@ridgeway.example",

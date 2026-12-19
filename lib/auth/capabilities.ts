@@ -24,6 +24,7 @@ export const CAPABILITY_ROLES = {
     respondToBids: ["shipper.member", "shipper.admin"],
     viewImports: ["shipper.member", "shipper.admin", "internal.support"],
     payInvoices: ["shipper.finance", "shipper.admin"],
+    readInvoices: ["shipper.finance", "shipper.admin", "internal.finance"],
     priceQuotes: ["internal.ops"],
     manageOnboarding: ["shipper.admin"],
     manageCarrierOnboarding: ["carrier.admin"],

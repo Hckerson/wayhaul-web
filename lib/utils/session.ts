@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { backendFetch, readJson } from "@/lib/api-server";
 import { authResponseDtoSchema } from "@/lib/contract/schemas";
-import { HTTP_STATUS, MFA_CHALLENGE_MINUTES, MFA_COOKIE, SESSION_COOKIE, SESSION_MAX_AGE, SESSION_REQUIRED } from "@/lib/constants";
+import { HTTP_STATUS, MFA_CHALLENGE_MINUTES, MFA_COOKIE, SESSION_COOKIE, SESSION_MAX_AGE, SESSION_REQUIRED, VIEW_AS_ORIGIN_COOKIE } from "@/lib/constants";
 import { routes } from "@/lib/contract/routes";
 import { sessionWindowOf } from "@/lib/utils/session-user";
 import {
@@ -12,7 +12,7 @@ import {
     type SessionPayload,
 } from "@/lib/utils/verify-session-token";
 import { mfaChallengeSchema } from "@/lib/validations/auth";
-import { serverEnv } from "@/lib/validations/env";
+import { cookieOptions } from "@/lib/utils/cookie-options";
 
 const SECONDS_PER_MINUTE = 60;
 
@@ -20,13 +20,6 @@ const authEnvelopeSchema = z.object({
     data: authResponseDtoSchema.extend({ accessToken: z.string().min(1) }),
 });
 
-const cookieOptions = (maxAge: number) => ({
-    httpOnly: true,
-    secure: serverEnv().NODE_ENV === "production",
-    sameSite: "lax" as const,
-    path: "/",
-    maxAge,
-});
 
 export const getSession = async (): Promise<SessionPayload | null> => {
     const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -87,4 +80,21 @@ export const refreshSession = async (): Promise<NextResponse> => {
     const response = NextResponse.json(sessionWindowOf(session));
     response.cookies.set(SESSION_COOKIE, token, cookieOptions(SESSION_MAX_AGE));
     return response;
+};
+
+export const beginViewAs = async (accessToken: string) => {
+    const jar = await cookies();
+    const current = jar.get(SESSION_COOKIE)?.value;
+    const session = current ? await verifySessionToken(current) : null;
+    if (current && session && !session.act) jar.set(VIEW_AS_ORIGIN_COOKIE, current, cookieOptions(SESSION_MAX_AGE));
+    jar.set(SESSION_COOKIE, accessToken, cookieOptions(SESSION_MAX_AGE));
+};
+
+export const finishViewAs = async () => {
+    const jar = await cookies();
+    const origin = jar.get(VIEW_AS_ORIGIN_COOKIE)?.value;
+    const session = origin ? await verifySessionToken(origin) : null;
+    if (origin && session) jar.set(SESSION_COOKIE, origin, cookieOptions(SESSION_MAX_AGE));
+    else jar.delete(SESSION_COOKIE);
+    jar.delete(VIEW_AS_ORIGIN_COOKIE);
 };

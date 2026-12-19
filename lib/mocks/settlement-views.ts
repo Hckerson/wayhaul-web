@@ -2,9 +2,11 @@ import { addBusinessDays, format } from "date-fns";
 import { TIME_MS } from "@/lib/constants";
 import type { ChargeDto, MoneyDto, QuickPayOutcomeDto, SettlementDeductionDto, SettlementDto, SettlementRowDto } from "@/lib/contract/schemas";
 import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
+import { PAYOUT_REASONS } from "@/lib/data/finance/copy";
 import { MOCK_SETTLEMENTS } from "@/lib/data/mocks/settlements";
 import { MOCK_ORGANISATIONS } from "@/lib/data/mocks/team";
 import { CURRENCY } from "@/lib/loads/constants";
+import { financeStore, payoutFailed } from "@/lib/mocks/finance-store";
 import { freightStore } from "@/lib/mocks/freight-store";
 import { moneyOf } from "@/lib/mocks/load-views";
 import { settlementAdjustments } from "@/lib/mocks/settlement-claims";
@@ -36,7 +38,7 @@ export const feeOf = (grossCents: number) => Math.round((grossCents * rules.quic
 
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
 
-const failed = (load: MockLoad) => Boolean(load.carrier && rules.failed[load.carrier]?.includes(load.id));
+const failed = (load: MockLoad) => Boolean(load.carrier) && payoutFailed(load.id);
 
 const statusOf = (load: MockLoad, quick: MockQuickPay | undefined, now: number): SettlementStatus => {
     if (quick) return quick.arrivesBy > now ? "processing" : "paid";
@@ -87,7 +89,7 @@ export const settlementOf = (load: MockLoad, now: number): SettlementView => {
             netCents,
             heldCents: status === "disputed" ? sum(deductions.filter((deduction) => deduction.disputed).map((deduction) => deduction.amountCents ?? 0)) : null,
             quickPay: { eligible: reason === null, reason },
-            failureReason: status === "failed" ? rules.failureReason : null,
+            failureReason: status === "failed" ? PAYOUT_REASONS[financeStore().payouts.get(load.id)?.reason ?? "accountClosed"] : null,
         },
         money: { totalCents: netCents, currency: CURRENCY, pending: false, parts },
         deductions,

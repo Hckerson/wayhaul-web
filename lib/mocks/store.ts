@@ -2,6 +2,7 @@ import { MOCK_LOCATION_CONSENTS } from "@/lib/data/mocks/drivers";
 import { MOCK_INVITATIONS, MOCK_MEMBERSHIPS } from "@/lib/data/mocks/team";
 import { MOCK_TICKETS } from "@/lib/data/mocks/tickets";
 import { MOCK_RESET_TOKENS, MOCK_USERS } from "@/lib/data/mocks/users";
+import { seedTicket } from "@/lib/mocks/ticket-seed";
 import type { LocationDecision, MockChallenge, MockInvitation, MockSavedEstimate, MockTicket, MockUser } from "@/lib/types";
 
 interface MockStore {
@@ -27,7 +28,7 @@ const seed = (): MockStore => ({
     verifiedEmails: new Set(MOCK_USERS.filter((user) => user.verified).map(keyOf)),
     mfaChallenges: new Map(),
     usedBackupCodes: new Set(),
-    tickets: new Map(MOCK_TICKETS.map((ticket) => [ticket.reference, { ...ticket }])),
+    tickets: new Map(MOCK_TICKETS.map((ticket) => [ticket.reference, seedTicket(ticket)])),
     savedEstimates: new Map(),
     invitations: new Map(Object.entries(MOCK_INVITATIONS).map(([token, invitation]) => [token, { ...invitation }])),
     memberships: new Map(Object.entries(MOCK_MEMBERSHIPS)),
@@ -40,5 +41,6 @@ export const mockStore = (): MockStore => {
     Object.entries(MOCK_MEMBERSHIPS)
         .filter(([email]) => !store.memberships.has(email))
         .forEach(([email, organisation]) => store.memberships.set(email, organisation));
+    MOCK_TICKETS.filter((ticket) => !store.tickets.get(ticket.reference)?.createdAt).forEach((ticket) => store.tickets.set(ticket.reference, seedTicket(ticket)));
     return store;
 };

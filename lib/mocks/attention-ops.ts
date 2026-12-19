@@ -53,3 +53,12 @@ export const opsAttention = (caller: MockCaller, now: number): AttentionItemDto[
     });
     return [...mine, ...detention, ...quotes];
 };
+
+export const financeAttention = (_caller: MockCaller, now: number): AttentionItemDto[] =>
+    [...exceptionStore(now).values()].flatMap((record) => {
+        const load = freightStore().loads.get(record.loadId);
+        const approved = record.history.some((entry) => entry.kind === "detentionApproved");
+        return load && record.status === "open" && record.type === "detention" && !approved
+            ? [itemOf(load, "detentionAwaiting", record.id, fillTemplate(attention.detention, { amount: formatMoney(record.detentionCents ?? 0, CURRENCY) }), null, record.id)]
+            : [];
+    });

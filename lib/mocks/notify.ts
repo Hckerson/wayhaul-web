@@ -4,7 +4,7 @@ import { freightStore } from "@/lib/mocks/freight-store";
 import { mockStore } from "@/lib/mocks/store";
 import type { RoleKey } from "@/lib/types";
 
-export type NotificationSubject = Partial<Pick<NotificationDto, "loadId" | "amendmentId" | "approvalId" | "exceptionId" | "invoiceId" | "threadId" | "exportId">>;
+export type NotificationSubject = Partial<Pick<NotificationDto, "loadId" | "amendmentId" | "approvalId" | "exceptionId" | "invoiceId" | "threadId" | "exportId" | "exportDataset">>;
 
 export const membersOf = (organisation: string | null, roles: readonly RoleKey[]) => {
     const { users, memberships } = mockStore();

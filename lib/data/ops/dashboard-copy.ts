@@ -7,12 +7,6 @@ export const OPS_DASHBOARD_COPY = {
     title: "Operations",
     wall: "Shared screen",
     wallHint: "Hides actions and stays quiet for a wall display.",
-    live: {
-        updated: "Updated {age}",
-        delayed: "Feed delayed. Last updated {age}.",
-        stale: "Stale",
-        retry: "Try again",
-    },
     volume: {
         label: "Exceptions",
         open: { one: "1 open", other: "{count} open" },

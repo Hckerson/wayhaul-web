@@ -1,7 +1,7 @@
 import { SignJWT } from "jose";
 import { hasAnyRole, ROLE_GROUPS } from "@/lib/auth/roles";
 import { SESSION_IDLE } from "@/lib/constants";
-import type { MockUser } from "@/lib/types";
+import type { MockUser, MockViewAsClaims } from "@/lib/types";
 
 export const MOCK_TOKEN_ALGORITHM = "HS256";
 
@@ -20,4 +20,12 @@ export const signMockToken = (user: MockUser, authTime = nowSeconds()) =>
         .setSubject(user.id)
         .setIssuedAt()
         .setExpirationTime(`${idleSeconds(user)}s`)
+        .sign(MOCK_TOKEN_SECRET);
+
+export const signViewAsToken = (user: MockUser, { act, vas, exp }: MockViewAsClaims) =>
+    new SignJWT({ email: user.email, role: user.role, roles: user.roles, authTime: nowSeconds(), act, vas })
+        .setProtectedHeader({ alg: MOCK_TOKEN_ALGORITHM })
+        .setSubject(user.id)
+        .setIssuedAt()
+        .setExpirationTime(exp)
         .sign(MOCK_TOKEN_SECRET);

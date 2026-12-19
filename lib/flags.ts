@@ -15,7 +15,7 @@ export const FLAGS: Record<FlagKey, FlagSpec> = {
     webhooks: { default: false, owner: "Platform", removeBy: "2027-09-30", purpose: "Outbound webhooks" },
     edi: { default: false, owner: "Platform", removeBy: "2027-12-31", purpose: "EDI tender and status exchange" },
     reports: { default: false, owner: "Shipper experience", removeBy: "2027-06-30", purpose: "Scheduled reports" },
-    viewAs: { default: false, owner: "Support", removeBy: "2027-06-30", purpose: "Support view-as sessions" },
+    viewAs: { default: true, owner: "Support", removeBy: "2027-06-30", purpose: "Support view-as sessions" },
     passkeys: { default: false, owner: "Identity", removeBy: "2027-06-30", purpose: "Passkey sign-in" },
     driverServiceWorker: { default: false, owner: "Driver app", removeBy: "2027-06-30", purpose: "Offline driver app shell" },
 };

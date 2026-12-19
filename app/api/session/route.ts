@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { backendFetch, readJson, relay } from "@/lib/api-server";
-import { HTTP_STATUS, INVALID_CREDENTIALS, SESSION_COOKIE } from "@/lib/constants";
+import { HTTP_STATUS, INVALID_CREDENTIALS, SESSION_COOKIE, VIEW_AS_ORIGIN_COOKIE } from "@/lib/constants";
 import { routes } from "@/lib/contract/routes";
 import { refreshSession, startChallenge, startSession } from "@/lib/utils/session";
 import { withHandler } from "@/lib/utils/with-action";
@@ -32,6 +32,7 @@ export const POST = withHandler(async (request: NextRequest) => {
 export const DELETE = withHandler(async () => {
     const response = new NextResponse(null, { status: 204 });
     response.cookies.delete(SESSION_COOKIE);
+    response.cookies.delete(VIEW_AS_ORIGIN_COOKIE);
     return response;
 });
 

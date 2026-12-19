@@ -1,5 +1,5 @@
 import type { routes } from "@/lib/contract/routes";
-import type { AuditEntryDto, CarrierVettingDto, VettingDecisionInputDto, VettingMismatchDto, VettingSafetyDto, VettingSignalDto } from "@/lib/contract/schemas";
+import type { AuditEntryDto, CarrierVettingDto, MonitoringEventDto, VettingDecisionInputDto, VettingMismatchDto, VettingSafetyDto, VettingSignalDto } from "@/lib/contract/schemas";
 
 export type VettingDecision = VettingDecisionInputDto["decision"];
 export type VettingReason = VettingDecisionInputDto["reasonCode"];
@@ -43,4 +43,25 @@ export interface VettingDecisionForm {
     note: string;
     requested: VettingRequestedKey[];
     conditionalReason: string;
+}
+
+export type MonitoringType = MonitoringEventDto["type"];
+export type VettingQueueQuery = NonNullable<Parameters<typeof routes.complianceQueue>[0]>;
+export type QueueStatus = NonNullable<VettingQueueQuery["status"]>;
+export type MonitoringQuery = NonNullable<Parameters<typeof routes.complianceMonitoring>[0]>;
+
+export interface MockMonitoringSeed {
+    organisation: string;
+    type: MonitoringType;
+    detail: string;
+    daysAgo: number;
+    source: MonitoringEventDto["source"];
+}
+
+export interface MockMonitoringAck {
+    organisation: string;
+    type: MonitoringType;
+    byName: string;
+    hoursAgo: number;
+    note: string;
 }

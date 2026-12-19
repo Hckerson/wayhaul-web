@@ -1,7 +1,7 @@
 export const REAUTH_COPY = {
     title: "Confirm it's you",
     reason: "Confirm it's you to {action}.",
-    actions: { email: "change your email", mfa: "change two-step verification", sessions: "sign out your other sessions", payoutMethod: "add a payout method" },
+    actions: { email: "change your email", mfa: "change two-step verification", sessions: "sign out your other sessions", payoutMethod: "add a payout method", audit: "export the audit log" },
     password: "Password",
     caps: "Caps Lock is on.",
     code: "Authenticator code",

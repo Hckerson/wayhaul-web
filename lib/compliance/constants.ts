@@ -13,7 +13,22 @@ export const AUDIT = {
         user: ["internal.admin"],
         load: ["internal.ops", "internal.admin"],
     },
-} as const satisfies { pageSize: number; maxPageSize: number; retentionYears: number; readers: Record<AuditQuery["scope"], readonly RoleKey[]> };
+    orgReaders: ["org.security", "shipper.admin", "carrier.admin"],
+    orgStaffReaders: ["internal.admin", "internal.support"],
+    ipReaders: ["org.security", "internal.admin"],
+    orgPageSize: 100,
+    longRangeDays: 90,
+} as const satisfies {
+    pageSize: number;
+    maxPageSize: number;
+    retentionYears: number;
+    readers: Record<AuditQuery["scope"], readonly RoleKey[]>;
+    orgReaders: readonly RoleKey[];
+    orgStaffReaders: readonly RoleKey[];
+    ipReaders: readonly RoleKey[];
+    orgPageSize: number;
+    longRangeDays: number;
+};
 
 export const VETTING = {
     staleMs: 60_000,
@@ -54,3 +69,12 @@ export const DECIDED_STATUS: Record<Exclude<VettingDecision, "defer">, VettingSt
 };
 
 export const BOOKED_STATUSES: readonly LoadStatus[] = ["Booked", "Dispatched", "AtPickup", "InTransit", "AtDelivery"];
+
+export const COMPLIANCE_DASHBOARD = {
+    pageSize: 50,
+    maxPageSize: 200,
+    refreshMs: 60_000,
+    nearBreachMs: 4 * 60 * 60 * 1_000,
+    expiringDays: 30,
+    noteMax: 1_000,
+} as const;

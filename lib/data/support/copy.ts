@@ -65,7 +65,7 @@ export const SUPPORT_COPY = {
         label: "Your tickets",
         part: "your tickets",
         filterLabel: "Show tickets",
-        filters: { all: "All", open: "Open", waiting: "Waiting on you", resolved: "Resolved" } satisfies Record<TicketStatus | "all", string>,
+        filters: { all: "All", open: "Open", waiting: "Waiting on you", resolved: "Resolved", escalated: "With a specialist" } satisfies Record<TicketStatus | "all", string>,
         empty: "No tickets yet. Anything you send appears here.",
         signedOut: "Sign in to follow the tickets you've opened.",
         signIn: "Sign in",

@@ -45,6 +45,7 @@ import type {
     ExceptionItemDto,
     ExceptionSummaryDto,
     ExportJobDto,
+    ExportJobListDto,
     FacilityDto,
     FacilityOptionDto,
     FacilityRemovedDto,
@@ -91,6 +92,8 @@ import type {
     MfaBackupCodesDto,
     MfaEnrolmentDto,
     MfaStatusDto,
+    MonitoringEventDto,
+    MonitoringPageDto,
     MyBidDto,
     NetworkStatsDto,
     NotificationPageDto,
@@ -102,9 +105,13 @@ import type {
     PasswordResetDto,
     PayablesDto,
     PaymentMethodDto,
+    PayoutFailureDto,
+    PayoutFailurePageDto,
     PeriodSeriesResponseDto,
     PeriodTotalResponseDto,
     PlaceDto,
+    PodDecisionDto,
+    PodReviewPageDto,
     PostLoadResultDto,
     PreferredCarrierDto,
     PreferredCarrierRemovedDto,
@@ -119,6 +126,7 @@ import type {
     RateEstimateDto,
     RecommendationDismissalDto,
     RecommendedLoadDto,
+    RequesterContextDto,
     RetenderResultDto,
     SavedEstimateDto,
     SavedSearchDeletedDto,
@@ -136,6 +144,8 @@ import type {
     TenderRuleDto,
     ThreadDto,
     ThreadPageDto,
+    TicketDto,
+    TicketQueuePageDto,
     TicketReceiptDto,
     TicketSummaryDto,
     TrackingHealthDto,
@@ -145,6 +155,10 @@ import type {
     UnreadCountDto,
     UploadTicketDto,
     UserResponseDto,
+    VettingQueuePageDto,
+    ViewAsEndDto,
+    ViewAsSessionDto,
+    ViewAsStateDto,
     WatchedLoadListDto,
 } from "./schemas";
 
@@ -169,7 +183,7 @@ export const routes = {
     statsUsersSeries: (query: { period: "day" | "month" | "year" }) =>
         `/api/stats/users/series${queryString(query)}` as Endpoint<PeriodSeriesResponseDto>,
     attentionList: (query: {
-        scope: "shipper" | "carrier" | "ops";
+        scope: "shipper" | "carrier" | "ops" | "finance";
         limit?: number;
     }) => `/api/attention${queryString(query)}` as Endpoint<AttentionPageDto>,
     settlementsSummary: () =>
@@ -212,6 +226,7 @@ export const routes = {
         needsAssignment?: boolean;
         shipper?: string;
         driver?: string;
+        affectedByCompliance?: boolean;
     }) => `/api/loads${queryString(query)}` as Endpoint<LoadPageDto>,
     loadsCounts: () => "/api/loads/counts" as Endpoint<LoadCountDto[]>,
     loadsFindOne: (loadId: string) =>
@@ -276,8 +291,8 @@ export const routes = {
     loadsBook: (loadId: string) =>
         `/api/loads/${loadId}/book` as Endpoint<LoadBookedDto>,
     metricsGet: (query?: {
-        scope?: "shipper" | "agent";
-        period?: "week" | "30d" | "quarter" | "shift" | "7d";
+        scope?: "shipper" | "agent" | "receivables" | "quickPay";
+        period?: "week" | "30d" | "quarter" | "shift" | "7d" | "now";
     }) => `/api/metrics${queryString(query)}` as Endpoint<MetricSetDto>,
     organisationsOnboarding: () =>
         "/api/organisations/onboarding" as Endpoint<OnboardingDto>,
@@ -395,6 +410,9 @@ export const routes = {
     trackingLinksCreateMany: () =>
         "/api/tracking-links" as Endpoint<BulkTrackingLinkResultDto[]>,
     exportsCreate: () => "/api/exports" as Endpoint<ExportJobDto>,
+    exportsList: (query: {
+        dataset: "loads" | "remittances" | "documents" | "audit";
+    }) => `/api/exports${queryString(query)}` as Endpoint<ExportJobListDto>,
     exportsFindOne: (exportId: string) =>
         `/api/exports/${exportId}` as Endpoint<ExportJobDto>,
     exportsDownload: (exportId: string) =>
@@ -821,10 +839,153 @@ export const routes = {
             | "vetting.deferred"
             | "vetting.more_info_requested"
             | "vetting.signal_reviewed"
-            | "vetting.source_refreshed";
+            | "vetting.source_refreshed"
+            | "monitoring_event.acknowledged"
+            | "load.draft_saved"
+            | "load.posted"
+            | "load.quote_requested"
+            | "load.quote_withdrawn"
+            | "load.booked"
+            | "load.status_changed"
+            | "load.instructions_updated"
+            | "load.assigned"
+            | "amendment.accepted"
+            | "amendment.declined"
+            | "amendment.withdrawn"
+            | "bid.submitted"
+            | "bid.responded"
+            | "approval.decided"
+            | "approval.delegated"
+            | "approval.delegation_ended"
+            | "tender.declined"
+            | "tender.skipped"
+            | "tender_rule.created"
+            | "tender_rule.updated"
+            | "tender_rule.deleted"
+            | "preferred_carrier.added"
+            | "preferred_carrier.removed"
+            | "facility.created"
+            | "facility.updated"
+            | "facility.archived"
+            | "facility.removed"
+            | "tracking_link.created"
+            | "tracking_link.revoked"
+            | "tracking_link.sent"
+            | "check_call.requested"
+            | "document.uploaded"
+            | "company_document.uploaded"
+            | "document.bulk_downloaded"
+            | "export.requested"
+            | "audit_log.exported"
+            | "claim.filed"
+            | "claim.responded"
+            | "claim.evidence_added"
+            | "claim.resolved"
+            | "claim.decided"
+            | "invoice.paid"
+            | "payment_method.added"
+            | "payout_method.changed"
+            | "settlement.quick_pay_requested"
+            | "vehicle.added"
+            | "vehicle.updated"
+            | "vehicle.retired"
+            | "driver.invited"
+            | "driver.deactivated"
+            | "driver.unavailable_set"
+            | "driver.unavailable_ended"
+            | "member.invited"
+            | "member.role_changed"
+            | "invitation.resent"
+            | "invitation.revoked"
+            | "invitation.accepted"
+            | "import.created"
+            | "import.updated"
+            | "import.confirmed"
+            | "profile.updated"
+            | "avatar.changed"
+            | "email.change_requested"
+            | "email.change_cancelled"
+            | "password.changed"
+            | "mfa.enabled"
+            | "mfa.removed"
+            | "mfa.backup_codes_regenerated"
+            | "session.revoked"
+            | "notification_preferences.updated"
+            | "saved_search.changed"
+            | "onboarding.saved"
+            | "onboarding.submitted"
+            | "agreement.signed"
+            | "credit.applied"
+            | "message.sent"
+            | "api_key.created"
+            | "api_key.revoked"
+            | "security_policy.updated"
+            | "view_as.started"
+            | "view_as.ended"
+            | "ticket.replied"
+            | "ticket.status_changed"
+            | "ticket.assigned"
+            | "ticket.handed_off"
+            | "requester_context.viewed"
+            | "record.changed";
+        actorType?: "member" | "staff" | "apiKey" | "system";
+        targetType?: string;
+        targetId?: string;
         from?: string;
         to?: string;
         cursor?: string;
         limit?: number;
     }) => `/api/audit-log${queryString(query)}` as Endpoint<AuditLogPageDto>,
+    financePodReviews: (query?: { cursor?: string; limit?: number }) =>
+        `/api/finance/pod-reviews${queryString(query)}` as Endpoint<PodReviewPageDto>,
+    financeDecidePod: (reviewId: string) =>
+        `/api/finance/pod-reviews/${reviewId}/decide` as Endpoint<PodDecisionDto>,
+    financePayoutFailures: (query?: { cursor?: string; limit?: number }) =>
+        `/api/finance/payout-failures${queryString(query)}` as Endpoint<PayoutFailurePageDto>,
+    financeRetryPayout: (settlementId: string) =>
+        `/api/finance/payout-failures/${settlementId}/retry` as Endpoint<PayoutFailureDto>,
+    complianceQueue: (query?: {
+        status?: "open" | "PendingReview" | "InfoRequested" | "Suspended";
+        cursor?: string;
+        limit?: number;
+    }) =>
+        `/api/compliance/vetting-queue${queryString(query)}` as Endpoint<VettingQueuePageDto>,
+    complianceMonitoring: (query?: {
+        acknowledged?: boolean;
+        cursor?: string;
+        limit?: number;
+    }) =>
+        `/api/compliance/monitoring-events${queryString(query)}` as Endpoint<MonitoringPageDto>,
+    complianceAcknowledgeMonitoring: (eventId: string) =>
+        `/api/compliance/monitoring-events/${eventId}/acknowledge` as Endpoint<MonitoringEventDto>,
+    supportQueue: (query?: {
+        status?: "open" | "waiting" | "resolved" | "escalated";
+        urgency?: "urgent" | "high" | "normal";
+        cursor?: string;
+        limit?: number;
+    }) =>
+        `/api/support/queue${queryString(query)}` as Endpoint<TicketQueuePageDto>,
+    supportClaimNext: () =>
+        "/api/support/queue/claim-next" as Endpoint<TicketDto>,
+    supportTicket: (reference: string) =>
+        `/api/support/tickets/${reference}` as Endpoint<TicketDto>,
+    supportClaim: (reference: string) =>
+        `/api/support/tickets/${reference}/claim` as Endpoint<TicketDto>,
+    supportRelease: (reference: string) =>
+        `/api/support/tickets/${reference}/release` as Endpoint<TicketDto>,
+    supportHandOff: (reference: string) =>
+        `/api/support/tickets/${reference}/hand-off` as Endpoint<TicketDto>,
+    supportSetStatus: (reference: string) =>
+        `/api/support/tickets/${reference}/status` as Endpoint<TicketDto>,
+    supportAddNote: (reference: string) =>
+        `/api/support/tickets/${reference}/notes` as Endpoint<MessageDto>,
+    supportRequester: (reference: string) =>
+        `/api/support/tickets/${reference}/requester` as Endpoint<RequesterContextDto>,
+    supportLinkRequester: (reference: string) =>
+        `/api/support/tickets/${reference}/requester` as Endpoint<RequesterContextDto>,
+    supportStartViewAs: (reference: string) =>
+        `/api/support/tickets/${reference}/view-as` as Endpoint<ViewAsSessionDto>,
+    supportViewAs: () => "/api/support/view-as" as Endpoint<ViewAsStateDto>,
+    supportEndViewAs: () =>
+        "/api/support/view-as/end" as Endpoint<ViewAsEndDto>,
 } as const;

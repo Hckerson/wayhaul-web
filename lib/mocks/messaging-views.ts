@@ -26,7 +26,8 @@ export const attachmentDto = (attachment: MockAttachment, now: number): MessageA
     return { id, fileName, contentType, sizeBytes, scanStatus };
 };
 
-export const threadMessages = (threadId: string) => [...messagingStore().messages.values()].filter((message) => message.threadId === threadId).sort((first, second) => first.sentAt - second.sentAt);
+export const threadMessages = (threadId: string, caller?: MockCaller) =>
+    [...messagingStore().messages.values()].filter((message) => message.threadId === threadId && (!message.internal || caller?.staff === true)).sort((first, second) => first.sentAt - second.sentAt);
 
 export const toMessage = (message: MockMessage, caller: MockCaller, thread: MockThread, now: number): MessageDto => {
     const author = userById(message.authorId);
@@ -49,11 +50,12 @@ export const toMessage = (message: MockMessage, caller: MockCaller, thread: Mock
         }),
         sentAt: new Date(message.sentAt).toISOString(),
         seenBy,
+        internal: message.internal ?? false,
     };
 };
 
 export const toThread = (thread: MockThread, caller: MockCaller, access: Access): ThreadDto => {
-    const messages = threadMessages(thread.id);
+    const messages = threadMessages(thread.id, caller);
     const latest = messages.at(-1);
     const read = messagingStore().reads.get(readKey(thread.id, caller.user.id)) ?? 0;
     const author = latest ? userById(latest.authorId) : undefined;

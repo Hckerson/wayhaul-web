@@ -1,7 +1,7 @@
 import { TIME_MS } from "@/lib/constants";
 import type { AttentionScope } from "@/lib/types";
 
-export const ATTENTION_SCOPES = ["shipper", "carrier", "ops"] as const satisfies readonly AttentionScope[];
+export const ATTENTION_SCOPES = ["shipper", "carrier", "ops", "finance"] as const satisfies readonly AttentionScope[];
 
 export const ATTENTION = {
     refreshMs: TIME_MS.minute,

@@ -2,6 +2,7 @@ import { MOCK_FACILITIES } from "@/lib/data/mocks/facilities";
 import { MOCK_ORGANISATIONS } from "@/lib/data/mocks/team";
 import { TRACKING } from "@/lib/loads/constants";
 import { minutesSince } from "@/lib/loads/tracking";
+import { affectedByCompliance } from "@/lib/mocks/compliance-affected";
 import { etaOf, latestPosition } from "@/lib/mocks/fleet";
 import { sees, type MockCaller } from "@/lib/mocks/freight-access";
 import { freightStore } from "@/lib/mocks/freight-store";
@@ -60,7 +61,7 @@ const silent = (load: MockLoad, now: number) => {
 };
 
 export const findLoads = (caller: MockCaller, filters: LoadListFilters, now: number) => {
-    const { status, equipment, q, late, origin, destination, carrier, exceptions, batch, sort, needsAssignment, shipper, driver } = filters;
+    const { status, equipment, q, late, origin, destination, carrier, exceptions, batch, sort, needsAssignment, shipper, driver, affectedByCompliance: affected } = filters;
     return [...freightStore().loads.values()]
         .filter(sees(caller))
         .filter((load) => !status?.length || status.includes(load.status))
@@ -76,5 +77,6 @@ export const findLoads = (caller: MockCaller, filters: LoadListFilters, now: num
         .filter((load) => needsAssignment !== "true" || (load.status === "Booked" && !load.driver))
         .filter((load) => !shipper || load.shipper === shipper)
         .filter((load) => !driver || load.driver === driver)
+        .filter((load) => affected !== "true" || !caller.staff || affectedByCompliance(load))
         .sort(sorter(sort));
 };

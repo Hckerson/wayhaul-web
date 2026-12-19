@@ -47,3 +47,5 @@ export * from "./settings";
 export * from "./carrier-onboarding";
 export * from "./ops-dashboard";
 export * from "./compliance";
+export * from "./finance";
+export * from "./audit";

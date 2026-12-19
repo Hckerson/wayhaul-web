@@ -1,6 +1,7 @@
 import { routes } from "@/lib/contract/routes";
 import { createLinks } from "@/lib/mocks/bulk-tracking";
 import { completeUpload, downloadDocument, listDocuments, previewDocument, requestUpload } from "@/lib/mocks/documents";
+import { listExports } from "@/lib/mocks/export-list";
 import { createExport, downloadExport, findExport } from "@/lib/mocks/load-exports";
 import { confirmImport, excludeImportRows, importRows, mapImport, priceImport, updateImportRow } from "@/lib/mocks/import-steps";
 import { completeImport, createImport, findImport, importResults, importTemplate, listImports } from "@/lib/mocks/imports";
@@ -36,6 +37,7 @@ export const FREIGHT_HANDLERS: Record<string, MockHandler> = {
     [`POST ${routes.trackingLinksRevoke(":linkId")}`]: revokeLink,
     [`POST ${routes.trackingLinksCreateMany()}`]: createLinks,
     [`POST ${routes.exportsCreate()}`]: createExport,
+    [`GET ${pathOf(routes.exportsList({ dataset: "audit" }))}`]: listExports,
     [`GET ${routes.exportsFindOne(":exportId")}`]: findExport,
     [`GET ${routes.exportsDownload(":exportId")}`]: downloadExport,
     [`GET ${routes.publicTrackingFind(":token")}`]: publicTracking,

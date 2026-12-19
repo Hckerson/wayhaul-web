@@ -1,0 +1,38 @@
+import { routes } from "@/lib/contract/routes";
+
+const id = ":id";
+
+export const AUDIT_SKIPPED: readonly string[] = [
+    `POST ${routes.authLogin()}`,
+    `POST ${routes.authRefresh()}`,
+    `POST ${routes.authRegister()}`,
+    `POST ${routes.authCheckPasswordReset()}`,
+    `POST ${routes.authRequestPasswordReset()}`,
+    `POST ${routes.authResendVerification()}`,
+    `POST ${routes.authVerifyEmail()}`,
+    `POST ${routes.authMfaChallenge()}`,
+    `POST ${routes.authMfaVerify()}`,
+    `POST ${routes.authReauthenticate()}`,
+    `POST ${routes.supportListMine()}`,
+    `POST ${routes.teamCheckInvitation()}`,
+    `POST ${routes.helpRecordFeedback()}`,
+    `POST ${routes.pricingSaveEstimate()}`,
+    `POST ${routes.notificationsMarkRead(id)}`,
+    `POST ${routes.notificationsMarkAllRead()}`,
+    `POST ${routes.notificationsMarkSelectedRead()}`,
+    `POST ${routes.messagingMarkRead(id)}`,
+    `POST ${routes.messagingRequestAttachment(id)}`,
+    `POST ${routes.savedSearchesViewed(id)}`,
+    `POST ${routes.driversReportPositions(id)}`,
+    `POST ${routes.driversPodPage(id)}`,
+    `POST ${routes.documentsRequestUpload(id)}`,
+    `POST ${routes.documentsRequestCompany()}`,
+    `POST ${routes.documentsCompleteCompany(id)}`,
+    `POST ${routes.usersRequestAvatar()}`,
+    `POST ${routes.usersUpdateProfile()}`,
+    `PATCH ${routes.usersUpdateProfile()}`,
+    `POST ${routes.settingsStartMfa()}`,
+    `POST ${routes.usersResendEmail()}`,
+    `POST ${routes.fleetDismissRecommendation(id)}`,
+    `POST ${routes.supportEndViewAs()}`,
+];

@@ -2,6 +2,7 @@ import { nanoid } from "nanoid";
 import { HTTP_STATUS, TIME_MS } from "@/lib/constants";
 import { MOCK_PROFILE_MESSAGES as messages } from "@/lib/data/mocks/profiles";
 import { SIGNATURES } from "@/lib/mocks/documents";
+import { recordCallerAudit } from "@/lib/mocks/audit-store";
 import { withCaller } from "@/lib/mocks/freight-access";
 import { fail, ok } from "@/lib/mocks/http";
 import { profileOf, profileStore } from "@/lib/mocks/profile-store";
@@ -21,9 +22,14 @@ export const updateProfile = withCaller(({ path, body }, _params, caller) => {
     const renaming = fullName !== undefined && fullName !== caller.user.name;
     const refused = (renaming ? managedRefusal(caller, path) : null) ?? staleProfile(profile, version, path);
     if (refused) return refused;
+    const changes = [
+        ...(renaming ? [{ field: messages.auditFields.name, before: caller.user.name, after: fullName }] : []),
+        ...(phoneNumber !== undefined && (phoneNumber || null) !== profile.phoneNumber ? [{ field: messages.auditFields.phone, before: profile.phoneNumber, after: phoneNumber || null }] : []),
+    ];
     if (renaming) caller.user.name = fullName;
     if (phoneNumber !== undefined) profile.phoneNumber = phoneNumber || null;
     touch(profile, caller);
+    if (changes.length > 0) recordCallerAudit(caller, { action: "profile.updated", target: { type: "user", id: caller.user.id, label: caller.user.name }, reason: null, changes });
     return ok(HTTP_STATUS.ok, toProfile(caller, profile));
 });
 
