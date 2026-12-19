@@ -15,7 +15,9 @@ interface Props {
 
 const { confirm: copy } = ROSTER_COPY;
 
-const phrasing = (removal: RosterRemoval) => {
+type Phrasing = { text: (typeof copy)["retire" | "deactivate" | "revoke"]; values: Readonly<Record<string, string>> };
+
+const phrasing = (removal: RosterRemoval): Phrasing => {
     if (removal.kind === "retire") return { text: copy.retire, values: { unit: removal.vehicle.unit } };
     if (removal.kind === "deactivate") return { text: copy.deactivate, values: { name: removal.driver.name } };
     return { text: copy.revoke, values: { email: removal.invitation.email } };

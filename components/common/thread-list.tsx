@@ -25,7 +25,7 @@ interface Props {
 }
 
 const { threads: copy } = MESSAGING_COPY;
-const ALL = "all";
+const ALL = "all" as const;
 const KIND_OPTIONS = [ALL, ...THREAD_KINDS].map((value) => ({ value, label: copy.kinds[value] }));
 
 export default function ThreadList({ threads, filters, search, onSearch, onFilters, onClear, selected, onSelect }: Props) {

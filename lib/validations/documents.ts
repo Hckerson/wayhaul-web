@@ -4,6 +4,7 @@ import {
     companyDocumentsDtoSchema,
     companyUploadRequestDtoSchema,
     companyUploadTicketDtoSchema,
+    documentPreviewDtoSchema,
     orgDocumentDtoSchema,
     orgDocumentListDtoSchema,
 } from "@/lib/contract/schemas";
@@ -41,3 +42,4 @@ export const orgDocumentListEnvelopeSchema = enveloped(orgDocumentListDtoSchema)
 export const companyDocumentsEnvelopeSchema = enveloped(companyDocumentsDtoSchema);
 export const companyUploadTicketEnvelopeSchema = enveloped(companyUploadTicketDtoSchema);
 export const orgDocumentEnvelopeSchema = enveloped(orgDocumentDtoSchema);
+export const documentPreviewEnvelopeSchema = enveloped(documentPreviewDtoSchema);

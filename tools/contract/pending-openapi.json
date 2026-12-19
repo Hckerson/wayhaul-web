@@ -30308,7 +30308,8 @@
                             "tenderOffered",
                             "invoiceIssued",
                             "securityChanged",
-                            "podRejected"
+                            "podRejected",
+                            "auditExported"
                         ]
                     },
                     "channels": {
@@ -30405,7 +30406,8 @@
                             "tenderOffered",
                             "invoiceIssued",
                             "securityChanged",
-                            "podRejected"
+                            "podRejected",
+                            "auditExported"
                         ]
                     },
                     "channel": {

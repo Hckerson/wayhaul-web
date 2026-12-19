@@ -9,11 +9,13 @@ import { fail } from "@/lib/mocks/http";
 import { membersOf, notify } from "@/lib/mocks/notify";
 import { signedInRecently, withReason } from "@/lib/mocks/profile-views";
 import { REAUTH_REQUIRED } from "@/lib/profile/constants";
-import type { MockExport } from "@/lib/types";
+import type { MockExport, MockResponse } from "@/lib/types";
+
+type AuditExportRequest = { failure: MockResponse } | { ids: string[]; extra: Pick<MockExport, "format" | "readerRoles"> };
 
 const { messages } = MOCK_AUDIT_EXPORT;
 
-export const auditExportRequest = async (path: string, token: string | undefined, caller: MockCaller, input: LoadExportRequestDto) => {
+export const auditExportRequest = async (path: string, token: string | undefined, caller: MockCaller, input: LoadExportRequestDto): Promise<AuditExportRequest> => {
     if (caller.staff || !caller.organisation || !hasAnyRole(caller.user.roles, AUDIT.orgReaders)) return { failure: fail(HTTP_STATUS.forbidden, messages.refused, path) };
     if (!(await signedInRecently(token))) return { failure: withReason(fail(HTTP_STATUS.forbidden, messages.reauth, path), REAUTH_REQUIRED) };
     const filters = input.auditFilters ?? {};

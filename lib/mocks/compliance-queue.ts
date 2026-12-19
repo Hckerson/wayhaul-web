@@ -8,7 +8,7 @@ import { applicationOf } from "@/lib/mocks/carrier-vetting-store";
 import { vettingView } from "@/lib/mocks/carrier-vetting-view";
 import { FREIGHT_MESSAGES, withCaller, type MockCaller } from "@/lib/mocks/freight-access";
 import { fail, ok } from "@/lib/mocks/http";
-import type { QueueStatus } from "@/lib/types";
+import type { VettingQueueStatus } from "@/lib/types";
 import { queueQuerySchema } from "@/lib/validations/compliance";
 import { queryOf } from "@/lib/validations/freight";
 
@@ -23,7 +23,7 @@ const slaOf = (dueAt: string | null, now: number): VettingQueueItemDto["sla"] =>
     return left <= COMPLIANCE_DASHBOARD.nearBreachMs ? "nearBreach" : "onTime";
 };
 
-const shown = (status: QueueStatus) => (item: VettingQueueItemDto) => (status === "open" ? OPEN.includes(item.status) : item.status === status);
+const shown = (status: VettingQueueStatus) => (item: VettingQueueItemDto) => (status === "open" ? OPEN.includes(item.status) : item.status === status);
 const dueOrder = (item: VettingQueueItemDto) => (item.dueAt ? Date.parse(item.dueAt) : Number.MAX_SAFE_INTEGER);
 
 export const vettingQueue = withCaller(({ path }, _params, caller) => {

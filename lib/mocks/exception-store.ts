@@ -25,7 +25,7 @@ const merge = (store: Map<string, MockException>, found: MockDetection) => {
     else if (known.status === "open") Object.assign(known, { severity: found.severity, rule: found.rule, evidence: found.evidence });
 };
 
-export const exceptionStore = (now: number) => {
+export const exceptionStore = (now: number): Map<string, MockException> => {
     const state = (holder.haulrExceptions ??= { store: new Map(), seededAt: now });
     MOCK_EXCEPTION_SEEDS.forEach(({ raisedHoursAgo, ...seed }) => merge(state.store, { ...seed, raisedAt: state.seededAt - raisedHoursAgo * TIME_MS.hour }));
     detect(now).forEach((found) => merge(state.store, found));

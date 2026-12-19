@@ -4,7 +4,7 @@ import { local } from "@/lib/api-client";
 import { apiRoutes } from "@/lib/api-routes";
 import { COMPLIANCE_DASHBOARD, VETTING } from "@/lib/compliance/constants";
 import type { CarrierVettingDto, MonitoringAcknowledgeInputDto, VettingDecisionInputDto, VettingSignalReviewInputDto } from "@/lib/contract/schemas";
-import type { MonitoringQuery, QueueStatus } from "@/lib/types";
+import type { MonitoringQuery, VettingQueueStatus } from "@/lib/types";
 import { auditKeys } from "@/lib/hooks/use-admin";
 import { loadKeys } from "@/lib/hooks/use-loads";
 import { READ_RETRY, unwrap } from "@/lib/utils/action-result";
@@ -15,7 +15,7 @@ export const complianceKeys = {
     status: (org: string | null = null) => ["compliance", "status", org ?? "own"] as const,
     vetting: (carrierId: string) => ["compliance", "vetting", carrierId] as const,
     queue: () => ["compliance", "queue"] as const,
-    queueOf: (status: QueueStatus) => ["compliance", "queue", status] as const,
+    queueOf: (status: VettingQueueStatus) => ["compliance", "queue", status] as const,
     monitoringAll: () => ["compliance", "monitoring"] as const,
     monitoring: (params: Pick<MonitoringQuery, "acknowledged">) => ["compliance", "monitoring", params] as const,
 };
@@ -45,7 +45,7 @@ export const useVettingDecision = (carrierId: string) => {
 
 const LIVE = { refetchInterval: COMPLIANCE_DASHBOARD.refreshMs, refetchOnWindowFocus: true, staleTime: COMPLIANCE_DASHBOARD.refreshMs } as const;
 
-export const useVettingQueue = (status: QueueStatus) =>
+export const useVettingQueue = (status: VettingQueueStatus) =>
     useInfiniteQuery({
         queryKey: complianceKeys.queueOf(status),
         queryFn: async ({ pageParam, signal }) =>

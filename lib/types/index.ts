@@ -49,3 +49,9 @@ export * from "./ops-dashboard";
 export * from "./compliance";
 export * from "./finance";
 export * from "./audit";
+
+export type { AmendmentStatus } from "./amendments";
+export type { AuditActorType } from "./audit";
+export type { InvoiceStatus } from "./billing";
+export type { FacilityType } from "./facilities";
+export type { QuoteRequestStatus } from "./quote";

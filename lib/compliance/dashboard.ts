@@ -1,14 +1,14 @@
 import { formatDistanceStrict } from "date-fns";
 import type { VettingQueueItemDto } from "@/lib/contract/schemas";
 import { COMPLIANCE_DASHBOARD_COPY } from "@/lib/data/compliance/dashboard-copy";
-import type { QueueStatus } from "@/lib/types";
+import type { VettingQueueStatus } from "@/lib/types";
 import { fillTemplate } from "@/lib/utils/fill-template";
 import { pluralize } from "@/lib/utils/plural";
 import { vettingTime } from "@/lib/compliance/view";
 
 const copy = COMPLIANCE_DASHBOARD_COPY.queue;
 
-export const QUEUE_FILTERS: readonly QueueStatus[] = ["open", "PendingReview", "InfoRequested", "Suspended"];
+export const QUEUE_FILTERS: readonly VettingQueueStatus[] = ["open", "PendingReview", "InfoRequested", "Suspended"];
 
 export const ageOf = (iso: string, now: number) => formatDistanceStrict(Date.parse(iso), now);
 

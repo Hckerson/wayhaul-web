@@ -14,7 +14,7 @@ interface MessagingStore {
     messages: Map<string, MockMessage>;
     reads: Map<string, number>;
     attachments: Map<string, MockAttachment>;
-    blobs: Map<string, Uint8Array>;
+    blobs: Map<string, Uint8Array<ArrayBuffer>>;
     flaky: Set<string>;
 }
 

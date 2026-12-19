@@ -13,11 +13,13 @@ export const PROFILE_COPY = {
         "carrier.dispatcher": "Dispatcher",
         "carrier.admin": "Carrier admin",
         "carrier.driver": "Driver",
+        "public.tracking": "Tracking link",
         "internal.ops": "Haulr operations",
         "internal.compliance": "Haulr compliance",
         "internal.finance": "Haulr finance",
         "internal.support": "Haulr support",
         "internal.admin": "Haulr admin",
+        "org.security": "Organisation security",
     } satisfies Record<RoleKey, string>,
     details: {
         label: "Personal details",

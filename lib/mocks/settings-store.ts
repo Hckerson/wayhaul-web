@@ -36,7 +36,7 @@ const seeded = (user: MockUser, now: number): MockSettings => ({
     passwordLockedUntil: null,
 });
 
-export const settingsOf = (user: MockUser) => {
+export const settingsOf = (user: MockUser): MockSettings => {
     const store = (holder.haulrSettings ??= new Map());
     const existing = store.get(user.id);
     if (existing) return existing;

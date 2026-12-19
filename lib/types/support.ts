@@ -57,9 +57,9 @@ export interface SessionViewAs extends ViewAsClaims {
     expiresAt: number;
 }
 
-export interface SupportQueueQuery {
+export type SupportQueueQuery = {
     status?: TicketStatus;
     urgency?: TicketUrgency;
     cursor?: string;
     limit?: number;
-}
+};

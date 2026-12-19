@@ -14,7 +14,6 @@ export function register() {
         dsn: env.SENTRY_DSN,
         release: env.NEXT_PUBLIC_RELEASE,
         environment: env.NODE_ENV,
-        sendDefaultPii: false,
         tracesSampleRate: OBSERVABILITY.tracesSampleRate,
         beforeSend: scrubEvent,
     });

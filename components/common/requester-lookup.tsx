@@ -28,7 +28,7 @@ export default function RequesterLookup({ reference }: Props) {
             onError: (error) => {
                 const text = refusalText(error);
                 setProblem(text);
-                announce({ message: text });
+                if (text) announce({ message: text });
             },
         });
     };

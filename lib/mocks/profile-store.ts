@@ -30,7 +30,7 @@ const seeded = (userId: string, now: number): MockProfile => {
     };
 };
 
-export const profileStore = () => (holder.haulrProfiles ??= { profiles: new Map(), uploads: new Map(), blobs: new Map() });
+export const profileStore = (): ProfileStore => (holder.haulrProfiles ??= { profiles: new Map(), uploads: new Map(), blobs: new Map() });
 
 export const profileOf = (userId: string) => {
     const { profiles } = profileStore();

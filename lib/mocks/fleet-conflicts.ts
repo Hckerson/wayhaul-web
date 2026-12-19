@@ -11,7 +11,7 @@ const coordsOf = (facility: string): [number, number] => [MOCK_FACILITIES[facili
 
 export const pairConflicts = (truck: MockTruck, loads: readonly MockLoad[]): FleetConflictDto[] => {
     const ordered = [...loads].sort((first, second) => spanOf(first).from - spanOf(second).from);
-    return ordered.slice(1).flatMap((next, index) => {
+    return ordered.slice(1).flatMap((next, index): FleetConflictDto[] => {
         const previous = ordered[index];
         const gapHours = (spanOf(next).from - spanOf(previous).to) / TIME_MS.hour;
         const drive = milesApart(coordsOf(previous.stops[previous.stops.length - 1].facility), coordsOf(next.stops[0].facility)) / FLEET.averageMph;

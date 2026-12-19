@@ -17,12 +17,13 @@ interface Props {
 export default function AuditWorkspace({ initialValues, adjusted, staff, org }: Props) {
     const router = useRouter();
     const [values, setValues] = useState(initialValues);
+    const [pick, setPick] = useState("");
 
     if (staff && !org) {
         return (
             <div className="flex max-w-md flex-col gap-2">
                 <p className="text-text-secondary text-sm text-pretty">{AUDIT_COPY.staffPickHint}</p>
-                <SearchField label={AUDIT_COPY.staffPick} size="sm" onSubmit={(value) => (value.trim() ? router.push(auditHref(NO_AUDIT_FILTERS, value.trim())) : undefined)} />
+                <SearchField label={AUDIT_COPY.staffPick} size="sm" value={pick} onChange={setPick} onSubmit={(value) => (value.trim() ? router.push(auditHref(NO_AUDIT_FILTERS, value.trim())) : undefined)} />
             </div>
         );
     }

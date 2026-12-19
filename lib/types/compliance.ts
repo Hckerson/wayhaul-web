@@ -47,7 +47,7 @@ export interface VettingDecisionForm {
 
 export type MonitoringType = MonitoringEventDto["type"];
 export type VettingQueueQuery = NonNullable<Parameters<typeof routes.complianceQueue>[0]>;
-export type QueueStatus = NonNullable<VettingQueueQuery["status"]>;
+export type VettingQueueStatus = NonNullable<VettingQueueQuery["status"]>;
 export type MonitoringQuery = NonNullable<Parameters<typeof routes.complianceMonitoring>[0]>;
 
 export interface MockMonitoringSeed {

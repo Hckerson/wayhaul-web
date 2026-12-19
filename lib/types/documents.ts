@@ -6,7 +6,7 @@ export type PreviewSource = { kind: "load" } | { kind: "trip"; loadId: string };
 
 export type CompanyDocumentType = CompanyDocumentRequirementDto["type"];
 
-export interface DocumentVaultQuery {
+export type DocumentVaultQuery = {
     docType?: OrgDocumentDto["type"];
     load?: string;
     from?: string;
@@ -14,7 +14,7 @@ export interface DocumentVaultQuery {
     party?: string;
     cursor?: string;
     limit?: number;
-}
+};
 
 export type DocumentVaultFilterKey = "docType" | "load" | "from" | "to" | "party";
 

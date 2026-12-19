@@ -10,7 +10,7 @@ import { QUEUE_FILTERS } from "@/lib/compliance/dashboard";
 import { vettingTime } from "@/lib/compliance/view";
 import { COMPLIANCE_DASHBOARD_COPY } from "@/lib/data/compliance/dashboard-copy";
 import { useVettingQueue } from "@/lib/hooks/use-compliance";
-import type { QueueStatus } from "@/lib/types";
+import type { VettingQueueStatus } from "@/lib/types";
 import { failureFrom } from "@/lib/utils/action-result";
 import { fillTemplate } from "@/lib/utils/fill-template";
 import { pluralize } from "@/lib/utils/plural";
@@ -18,7 +18,7 @@ import { pluralize } from "@/lib/utils/plural";
 const copy = COMPLIANCE_DASHBOARD_COPY.queue;
 
 export default function ComplianceQueue() {
-    const [status, setStatus] = useState<QueueStatus>("open");
+    const [status, setStatus] = useState<VettingQueueStatus>("open");
     const query = useVettingQueue(status);
     const items = query.data?.pages.flatMap((page) => page.items) ?? [];
     const first = query.data?.pages[0];

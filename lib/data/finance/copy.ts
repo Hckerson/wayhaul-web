@@ -1,4 +1,4 @@
-import type { PayoutFailureReason, PodCheck, PodRejectReason } from "@/lib/types";
+import type { PayoutFailureReason, PodReviewCheck, PodRejectReason } from "@/lib/types";
 
 export const PAYOUT_REASONS = {
     accountClosed: "The bank returned the payout because the account on file is closed.",
@@ -30,7 +30,7 @@ export const FINANCE_COPY = {
             consigneeMismatch: "Consignee name doesn't match the load",
             unreadable: "Hard to read",
             pieceCount: "Piece count doesn't match",
-        } satisfies Record<PodCheck, string>,
+        } satisfies Record<PodReviewCheck, string>,
         submitted: "Submitted {age}",
         carrier: "Carrier",
         open: "Open the document",
