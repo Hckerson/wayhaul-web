@@ -27,21 +27,18 @@ export default function QuoteDesk({ initial }: Props) {
     const [filters, setFilters] = useState(initial.filters);
     const [selected, setSelected] = useState(initial.request);
     const queue = useQuoteQueue(deskQuery(filters));
-    const detail = useQuoteRequest(selected);
-    const { claim, release } = useQuoteDeskActions(selected ?? "");
+    const first = queue.data?.[0]?.id ?? null;
+    const active = selected ?? first;
+    const detail = useQuoteRequest(active);
+    const { claim, release } = useQuoteDeskActions(active ?? "");
     const current = detail.data ?? null;
-    const back = `${pathname}${deskSearch(filters, selected)}`;
+    const back = `${pathname}${deskSearch(filters, active)}`;
     const failed = claim.isError ? failureFrom(claim.error) : release.isError ? failureFrom(release.error) : null;
     const missing = detail.isError && failureFrom(detail.error)?.errorClass === "not-found";
-    const first = queue.data?.[0]?.id ?? null;
 
     useEffect(() => {
         window.history.replaceState(null, "", back);
     }, [back]);
-
-    useEffect(() => {
-        if (selected === null && first !== null) setSelected(first);
-    }, [selected, first]);
 
     const select = (requestId: string) => {
         setSelected(requestId);
@@ -66,9 +63,9 @@ export default function QuoteDesk({ initial }: Props) {
 
     return (
         <div className="grid items-start gap-4 xl:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]">
-            <QuoteQueue queue={queue} filters={filters} onFilters={changeFilters} selected={selected} onSelect={select} onClaim={claimCurrent} onRelease={releaseCurrent} />
+            <QuoteQueue queue={queue} filters={filters} onFilters={changeFilters} selected={active} onSelect={select} onClaim={claimCurrent} onRelease={releaseCurrent} />
             <div className="flex min-w-0 flex-col gap-4">
-                {selected === null || missing ? (
+                {active === null || missing ? (
                     <p className="text-text-secondary text-sm">{missing ? copy.missing : copy.none}</p>
                 ) : detail.isError ? (
                     <SectionFailure label={copy.none} failure={failureFrom(detail.error)} onRetry={() => void detail.refetch()} />

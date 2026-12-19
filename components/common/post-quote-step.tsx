@@ -33,7 +33,7 @@ export default function PostQuoteStep({ flow, live, custom }: Props) {
     const quoting = useQuote();
     const announce = useAnnounce();
     const [problem, setProblem] = useState<PostProblem | null>(null);
-    const [previousCents, setPreviousCents] = useState<number | null>(null);
+    const [previousCents, setPreviousCents] = useState<number | null>(() => (draft.quote && !live ? draft.quote.price.totalCents : null));
     const [unpriced, setUnpriced] = useState<QuoteRequestReason | null>(null);
     const operationsPriced = customQuoteOf(useQuoteRequests(draft.draftId).data, draft.quote) !== null;
     const asked = useRef(false);
@@ -42,25 +42,35 @@ export default function PostQuoteStep({ flow, live, custom }: Props) {
     const slow = useSlow(pending, LOADING_SLOW_MS);
     const timedOut = useSlow(pending, POSTING.quoteTimeoutMs);
 
-    const request = async () => {
+    const fetchQuote = () => {
+        if (!draft.draftId) return;
+        quoting.mutate(
+            { draftId: draft.draftId, version: draft.version },
+            {
+                onSuccess: (quote) => {
+                    flow.dispatch({ type: "quoted", quote });
+                    announce({ message: fillTemplate(QUOTE_COPY.announce.arrived, { amount: formatMoney(quote.price.totalCents, quote.price.currency) }) });
+                },
+                onError: (error) => {
+                    flow.watch(error);
+                    setProblem(quoteProblem(error, draft.lane, new Date().getTime()));
+                    setUnpriced(unpricedReason(error, draft.lane, new Date().getTime()));
+                },
+            },
+        );
+    };
+
+    const request = () => {
         if (!draft.draftId) return;
         setProblem(null);
         setUnpriced(null);
         if (draft.quote) setPreviousCents(draft.quote.price.totalCents);
-        try {
-            const quote = await quoting.mutateAsync({ draftId: draft.draftId, version: draft.version });
-            flow.dispatch({ type: "quoted", quote });
-            announce({ message: fillTemplate(QUOTE_COPY.announce.arrived, { amount: formatMoney(quote.price.totalCents, quote.price.currency) }) });
-        } catch (error) {
-            flow.watch(error);
-            setProblem(quoteProblem(error, draft.lane, new Date().getTime()));
-            setUnpriced(unpricedReason(error, draft.lane, new Date().getTime()));
-        }
+        fetchQuote();
     };
 
-    const fix = (next: Exclude<PostFix, "onboarding">) => (next === "lane" ? flow.go("lane") : void request());
+    const fix = (next: Exclude<PostFix, "onboarding">) => (next === "lane" ? flow.go("lane") : request());
 
-    const onOpen = useEffectEvent(() => void request());
+    const onOpen = useEffectEvent(fetchQuote);
 
     useEffect(() => {
         if (asked.current) return;
@@ -95,7 +105,7 @@ export default function PostQuoteStep({ flow, live, custom }: Props) {
                 <>
                     <PostQuotePanel quote={draft.quote} live={live} previousCents={previousCents} />
                     {operationsPriced ? null : (
-                        <Button tone="outline" size="sm" icon={Renew} pending={pending} pendingLabel={QUOTE_COPY.requoting} onPress={() => void request()} className="self-start">
+                        <Button tone="outline" size="sm" icon={Renew} pending={pending} pendingLabel={QUOTE_COPY.requoting} onPress={request} className="self-start">
                             {QUOTE_COPY.requote}
                         </Button>
                     )}

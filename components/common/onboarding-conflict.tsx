@@ -2,14 +2,8 @@
 import { formatDistanceToNow } from "date-fns";
 import Button from "@/components/ui/button";
 import { ONBOARDING_COPY } from "@/lib/data/onboarding/copy";
-import type { StepConflict } from "@/lib/types";
+import type { ConflictRow, StepConflict } from "@/lib/types";
 import { fillTemplate } from "@/lib/utils/fill-template";
-
-export interface ConflictRow {
-    label: string;
-    theirs: string;
-    mine: string;
-}
 
 interface Props {
     conflict: StepConflict;
