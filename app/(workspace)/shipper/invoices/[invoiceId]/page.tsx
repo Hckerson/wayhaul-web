@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import InvoiceDetail from "@/components/common/invoice-detail";
 import WorkspacePage from "@/components/common/workspace-page";
-import { CAPABILITY_ROLES } from "@/lib/auth/capabilities";
+import { can, CAPABILITY_ROLES } from "@/lib/auth/capabilities";
 import { requireRoles } from "@/lib/auth/guards";
 import { readInvoice } from "@/lib/billing/server-read";
 import { INVOICE_COPY } from "@/lib/data/billing/invoice-copy";
@@ -18,13 +18,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function InvoicePage({ params }: Props) {
-    await requireRoles(CAPABILITY_ROLES.payInvoices);
+    const { roles } = await requireRoles(CAPABILITY_ROLES.readInvoices);
     const { invoiceId } = await params;
     const invoice = await readInvoice(invoiceId);
 
     return (
         <WorkspacePage>
-            <InvoiceDetail initial={invoice} trail={invoiceTrail()} />
+            <InvoiceDetail initial={invoice} trail={invoiceTrail()} canPay={can(roles, "payInvoices")} />
         </WorkspacePage>
     );
 }

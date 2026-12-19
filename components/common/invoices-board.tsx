@@ -23,13 +23,14 @@ import { pluralize } from "@/lib/utils/plural";
 
 interface Props {
     initial: InvoiceFilters;
+    canPay: boolean;
 }
 
 const { table, bulk } = INVOICES_COPY;
 
 const CSV = "text/csv;charset=utf-8";
 
-export default function InvoicesBoard({ initial }: Props) {
+export default function InvoicesBoard({ initial, canPay }: Props) {
     const pathname = usePathname();
     const wide = useWide();
     const facets = useLoadFacets();
@@ -97,7 +98,7 @@ export default function InvoicesBoard({ initial }: Props) {
                     onSort={(sort) => change({ sort })}
                     back={back}
                     selection={
-                        wide
+                        wide && canPay
                             ? {
                                   keys: picked,
                                   onChange: setPicked,
