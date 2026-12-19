@@ -34,7 +34,7 @@ const REFRESHED = ["conflict", "precondition"];
 
 export default function InvoicePayment({ invoice }: Props) {
     const methods = usePaymentMethods();
-    const pay = usePayInvoices(invoice.id);
+    const pay = usePayInvoices();
     const announce = useAnnounce();
     const now = useNow();
     const slow = useSlow(pay.isPending, PAYMENT_LIMITS.slowMs);
