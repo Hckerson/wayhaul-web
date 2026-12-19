@@ -6,9 +6,8 @@ import Button from "@/components/ui/button";
 import Skeleton from "@/components/ui/skeleton";
 import StatusLabel from "@/components/ui/status-label";
 import { TIME_MS } from "@/lib/constants";
-import { OPS_DASHBOARD_COPY } from "@/lib/data/ops/dashboard-copy";
+import { LIVE_COPY as copy, LIVE_STALE_MINUTES } from "@/lib/data/live-copy";
 import { useNow } from "@/lib/hooks/use-now";
-import { OPS_DASHBOARD } from "@/lib/ops/constants";
 import { failureFrom } from "@/lib/utils/action-result";
 
 interface LiveQuery<T> {
@@ -23,17 +22,15 @@ interface LiveQuery<T> {
 interface Props<T> {
     label: string;
     query: LiveQuery<T>;
-    wall: boolean;
+    wall?: boolean;
     children: (data: T) => ReactNode;
 }
 
-const copy = OPS_DASHBOARD_COPY.live;
-
-export default function OpsLiveState<T>({ label, query, wall, children }: Props<T>) {
+export default function LiveSection<T>({ label, query, wall = false, children }: Props<T>) {
     const now = useNow();
     const { data } = query;
     if (data === undefined) return query.isError ? <SectionFailure label={label} failure={failureFrom(query.error)} onRetry={() => void query.refetch()} /> : <Skeleton lines={3} />;
-    const stale = now !== null && now - query.dataUpdatedAt > OPS_DASHBOARD.staleMinutes * TIME_MS.minute;
+    const stale = now !== null && now - query.dataUpdatedAt > LIVE_STALE_MINUTES * TIME_MS.minute;
 
     return (
         <div className="flex flex-col gap-3">

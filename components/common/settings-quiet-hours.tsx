@@ -8,7 +8,7 @@ import type { QuietHoursDto } from "@/lib/contract/schemas";
 import { SETTINGS_COPY } from "@/lib/data/settings/copy";
 import { useNotificationPreferences } from "@/lib/hooks/use-notification-preferences";
 import { QUIET_TIMES } from "@/lib/settings/constants";
-import { refusalText } from "@/lib/settings/refusal";
+import { refusalText } from "@/lib/utils/refusal-text";
 import { fillTemplate } from "@/lib/utils/fill-template";
 import { quietHoursSchema } from "@/lib/validations/settings";
 

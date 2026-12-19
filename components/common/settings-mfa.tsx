@@ -14,7 +14,7 @@ import { SETTINGS_COPY } from "@/lib/data/settings/copy";
 import { useReauthGate } from "@/lib/hooks/use-reauth-gate";
 import { useMfa } from "@/lib/hooks/use-security";
 import { SETTINGS } from "@/lib/settings/constants";
-import { refusalText } from "@/lib/settings/refusal";
+import { refusalText } from "@/lib/utils/refusal-text";
 import { dateFormatter } from "@/lib/utils/date-formatter";
 import { fillTemplate } from "@/lib/utils/fill-template";
 import { pluralize } from "@/lib/utils/plural";

@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import OpsCoverageRow from "@/components/common/ops-coverage-row";
-import OpsLiveState from "@/components/common/ops-live-state";
+import LiveSection from "@/components/common/live-section";
 import OpsRetenderDialog from "@/components/common/ops-retender-dialog";
 import Button from "@/components/ui/button";
 import Checkbox from "@/components/ui/checkbox";
@@ -39,7 +39,7 @@ export default function OpsCoverageRisk({ canAct, wall }: Props) {
         <Panel label={copy.label} flush>
             <div className="flex flex-col gap-3 px-4 py-3">
                 <p className="text-text-secondary text-xs">{copy.intro}</p>
-                <OpsLiveState label={copy.label} query={live} wall={wall}>
+                <LiveSection label={copy.label} query={live} wall={wall}>
                     {({ total }) =>
                         total === 0 ? (
                             <p className="text-text-secondary text-sm">{copy.empty}</p>
@@ -74,7 +74,7 @@ export default function OpsCoverageRisk({ canAct, wall }: Props) {
                             </div>
                         )
                     }
-                </OpsLiveState>
+                </LiveSection>
             </div>
             <OpsRetenderDialog loads={selected} isOpen={confirming} onClose={() => setConfirming(false)} onDone={() => setChosen(new Set())} />
         </Panel>

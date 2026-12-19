@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import OpsLiveState from "@/components/common/ops-live-state";
+import LiveSection from "@/components/common/live-section";
 import Panel from "@/components/ui/panel";
 import StatusLabel from "@/components/ui/status-label";
 import { appRoutes } from "@/lib/app-routes";
@@ -21,7 +21,7 @@ export default function OpsTrackingHealth({ wall }: Props) {
 
     return (
         <Panel label={copy.label}>
-            <OpsLiveState label={copy.label} query={query} wall={wall}>
+            <LiveSection label={copy.label} query={query} wall={wall}>
                 {(health) => (
                     <>
                         {health.compliance === null ? (
@@ -48,7 +48,7 @@ export default function OpsTrackingHealth({ wall }: Props) {
                         ) : null}
                     </>
                 )}
-            </OpsLiveState>
+            </LiveSection>
         </Panel>
     );
 }

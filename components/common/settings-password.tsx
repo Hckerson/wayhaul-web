@@ -10,7 +10,7 @@ import { SETTINGS_COPY } from "@/lib/data/settings/copy";
 import { useCapsLock } from "@/lib/hooks/use-caps-lock";
 import { useChangePassword } from "@/lib/hooks/use-security";
 import { SETTINGS } from "@/lib/settings/constants";
-import { refusalText } from "@/lib/settings/refusal";
+import { refusalText } from "@/lib/utils/refusal-text";
 import { dateFormatter } from "@/lib/utils/date-formatter";
 import { fillTemplate } from "@/lib/utils/fill-template";
 import { changePasswordSchema } from "@/lib/validations/settings";
