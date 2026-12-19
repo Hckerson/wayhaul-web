@@ -16,11 +16,12 @@ interface Props {
     sentAt: string | null;
     now: number | null;
     delivery: Delivery | null;
+    internal?: boolean;
 }
 
 const { conversation: copy } = MESSAGING_COPY;
 
-export default function MessageItem({ author, body, attachments, sentAt, now, delivery }: Props) {
+export default function MessageItem({ author, body, attachments, sentAt, now, delivery, internal = false }: Props) {
     const mine = author === null;
     const failed = delivery?.state === "failed";
 
@@ -30,11 +31,13 @@ export default function MessageItem({ author, body, attachments, sentAt, now, de
                 <span className="text-text font-medium">{author ? author.authorName : copy.you}</span>
                 {author ? <span>{`${copy.roles[author.authorRole]} · ${author.authorOrganisation}`}</span> : null}
                 {sentAt ? <time dateTime={sentAt}>{messageTime(sentAt, now)}</time> : null}
+                {internal ? <span className="text-signal-warning">{copy.internal}</span> : null}
             </header>
             <div
                 className={clsx(
                     "flex flex-col gap-2 px-3 py-2 text-sm",
                     mine ? "bg-background-muted" : "border-border border-l-2",
+                    internal && "border-signal-warning border-l-2 border-dashed",
                     failed && "border-error border-l-2",
                     delivery?.state === "sending" && "opacity-70",
                 )}

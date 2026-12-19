@@ -3,6 +3,7 @@ import ConnectivityBar from "@/components/common/connectivity-bar";
 import NotificationBell from "@/components/common/notification-bell";
 import QuickFind from "@/components/common/quick-find";
 import SessionTimeout from "@/components/common/session-timeout";
+import ViewAsBar from "@/components/common/view-as-bar";
 import WorkspaceAccount from "@/components/common/workspace-account";
 import WorkspaceNavDrawer from "@/components/common/workspace-nav-drawer";
 import WorkspaceNavRail from "@/components/common/workspace-nav-rail";
@@ -29,6 +30,7 @@ export default function WorkspaceFrame({ session, children }: Props) {
                     </div>
                 </div>
                 <ConnectivityBar />
+                <ViewAsBar />
             </header>
             <div className="flex flex-1">
                 <WorkspaceNavRail />
