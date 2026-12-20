@@ -15,7 +15,7 @@ Every built page on the dev server at `localhost:3100`, by area. State rows come
 | Operations (Theo / Nadia) | ops@haulr.test / ops2@haulr.test |
 | Finance (Priya) | finance@haulr.test |
 | Compliance (Marcus) | compliance@haulr.test |
-| Support | support@haulr.test |
+| Support (Sam / Lee) | support@haulr.test / support2@haulr.test |
 | Internal admin (Iris) | admin@haulr.test |
 | Single sign-on user (Harbor Foods) | lena@harborfoods.example |
 
@@ -176,5 +176,20 @@ Every built page on the dev server at `localhost:3100`, by area. State rows come
 | PG-53 | Not found | [/this-does-not-exist](http://localhost:3100/this-does-not-exist) |
 | PG-55 | Access denied (sign in as ops@haulr.test) | [/finance](http://localhost:3100/finance) |
 | — | Primitives (dev only) | [/primitives](http://localhost:3100/primitives) |
+| PG-24 | Support queue | support@haulr.test | [/support-console](http://localhost:3100/support-console) |
+| PG-24 | Urgent, near breach; read-only view-as (claim, then view as Dana) | support@haulr.test | [?ticket=TKT-Q8RZ2M](http://localhost:3100/support-console?ticket=TKT-Q8RZ2M) |
+| PG-24 | Write consent (claim, then view as Ray) | support@haulr.test | [?ticket=TKT-L5WD7N](http://localhost:3100/support-console?ticket=TKT-L5WD7N) |
+| PG-24 | View-as banner on the member's workspace | support@haulr.test, during a session | [/dashboard](http://localhost:3100/dashboard) |
+| PG-24 | Session ended or expired | support@haulr.test | [?ticket=TKT-L5WD7N&viewAs=expired](http://localhost:3100/support-console?ticket=TKT-L5WD7N&viewAs=expired) |
+| PG-24 | Unmatched requester (look up HL-3RW8TNPE) | support@haulr.test | [?ticket=TKT-C2VJ8H](http://localhost:3100/support-console?ticket=TKT-C2VJ8H) |
+| PG-24 | Held by Lee | support@haulr.test | [?ticket=TKT-F6TN4B](http://localhost:3100/support-console?ticket=TKT-F6TN4B) |
+| PG-24 | Waiting, with internal notes | support@haulr.test | [?ticket=TKT-4H2K9Q](http://localhost:3100/support-console?ticket=TKT-4H2K9Q) |
+| PG-24 | Requester's view (notes hidden) | dispatch@northline.example | [/support](http://localhost:3100/support) |
+| PG-24 | Refused | ops@haulr.test | [/support-console](http://localhost:3100/support-console) |
 
-Being built, not listed above: PG-63 Audit Log ([/settings/audit](http://localhost:3100/settings/audit), Worker one), PG-24 Support Console (Worker two), PG-03 Carrier Public Profile (Worker three).
+## Organisation settings
+
+| ID | State | Sign in as | Link |
+| --- | --- | --- | --- |
+| PG-63 | Audit log | dispatch@northline.example | [/settings/audit](http://localhost:3100/settings/audit) |
+| PG-63 | View-as sessions in the organisation's log | ray@ridgeway.example, after a Ridgeway session | [/settings/audit](http://localhost:3100/settings/audit) |

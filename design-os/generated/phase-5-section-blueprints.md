@@ -1,6 +1,6 @@
 # Phase 5 — Section Blueprints
 
-`Haulr Design OS` · `Version 1.3.41` · `2026-12-19` · Previous: [Phase 4 — Page Blueprints](./phase-4-page-blueprints.md) · Next: [Phase 6 — Interaction Contracts](./phase-6-interaction-contracts.md)
+`Haulr Design OS` · `Version 1.3.43` · `2026-12-19` · Previous: [Phase 4 — Page Blueprints](./phase-4-page-blueprints.md) · Next: [Phase 6 — Interaction Contracts](./phase-6-interaction-contracts.md)
 
 Every page from [Phase 4](./phase-4-page-blueprints.md) is broken into sections, one per job. A section is a unit of behaviour: what it is responsible for, the data it needs, how the user interacts with it, and what happens when it is loading, empty or failing. Sections never say what they show, which components or controls they use, how they are arranged, their order on screen, their size, imagery or animation.
 
@@ -1058,7 +1058,7 @@ IDs: `SH-` shared sections (defined once, reused by reference), `SC-<page>.<n>` 
 #### SC-24.3 — Requester context
 - **Purpose:** Give the agent the requester's situation.
 - **Responsibilities:** Report organisation, role, account standing, recent loads, open exceptions and prior tickets; route to each; offer view-as from the ticket where resolution needs it (BR-27, XS-16).
-- **Data requirements:** `use-requester-context(userId)` → organisation, roles, standing blockers, recent loads (last 10), open exceptions and prior tickets; read-all scope for `internal.support` (Phase 3 §5.1), with money fields shaped as for internal read roles.
+- **Data requirements:** `useRequesterContext(reference)` in `use-tickets.ts` (keyed by ticket; unmatched requesters are linked by email or load reference) → organisation, roles, standing blockers, recent loads (last 10), open exceptions and prior tickets; read-all scope for `internal.support` (Phase 3 §5.1), with money fields shaped as for internal read roles.
 - **Interaction model:** Navigate to any listed record (read-only for support); look up by email or load reference when unmatched, the lookup result linking the ticket to the matched user; start view-as (SC-24.4) with a member and reason, read-only unless the organisation granted write consent on the ticket.
 - **Device needs:** DV-DESK: consult while working the ticket conversation, without switching tools. DV-AT: full parity with DV-DESK.
 - **Accessibility requirements:** A labelled region naming the requester; values as labelled term and value pairs in text; standing blockers and exception severities as text (IC-59); the lookup is a labelled search (IC-19) whose result count is announced politely.
@@ -2637,7 +2637,7 @@ IDs: `SH-` shared sections (defined once, reused by reference), `SC-<page>.<n>` 
 #### SC-63.2 — Audit export
 - **Purpose:** Produce audit evidence files.
 - **Responsibilities:** Export the current filters as CSV or JSON via IC-65, with a checksum file. List recent audit exports.
-- **Data requirements:** `useRequestExport({ dataset: 'audit', filters })`.
+- **Data requirements:** `useRequestAuditExport` and `useAuditExports` in `use-audit.ts` (the audit export runs as an export job).
 - **Interaction model:** IC-65.
 - **Device needs:** DV-DESK; DV-AT full parity.
 - **Accessibility requirements:** Per IC-65.
