@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { TEXT_ENTRY } from "@/lib/ui/constants";
 
-const TEXT_ENTRY = "input, textarea, select, [contenteditable='true']";
 const APPLE = /Mac|iPhone|iPad/;
 
 const never = () => () => undefined;

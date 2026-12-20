@@ -1,3 +1,4 @@
+import { decodeJwt } from "jose";
 import { nanoid } from "nanoid";
 import { NextResponse, type NextRequest } from "next/server";
 import {
@@ -6,8 +7,13 @@ import {
     LOGIN_ROUTE,
     PROTECTED_ROUTE_PREFIXES,
     SESSION_COOKIE,
+    SESSION_MAX_AGE,
     SIGNED_IN_ACCESS_ROUTES,
+    VIEW_AS_ORIGIN_COOKIE,
 } from "@/lib/constants";
+import { appRoutes } from "@/lib/app-routes";
+import { SUPPORT_CONSOLE, VIEW_AS } from "@/lib/support/constants";
+import { cookieOptions } from "@/lib/utils/cookie-options";
 import { contentSecurityPolicy, CSP_HEADER, NONCE_HEADER } from "@/lib/security/headers";
 import { verifySessionToken } from "@/lib/utils/verify-session-token";
 
@@ -31,10 +37,34 @@ const secured = (request: NextRequest) => {
     return response;
 };
 
+const ticketOf = (token: string) => {
+    try {
+        const { vas } = decodeJwt(token);
+        return typeof vas === "object" && vas !== null && "ticket" in vas && typeof vas.ticket === "string" ? vas.ticket : null;
+    } catch {
+        return null;
+    }
+};
+
+const viewAsExpired = async (request: NextRequest, token: string) => {
+    const origin = request.cookies.get(VIEW_AS_ORIGIN_COOKIE)?.value;
+    const ticket = ticketOf(token);
+    if (!origin || !ticket || !(await verifySessionToken(origin))) return null;
+    const destination = new URL(appRoutes.supportConsole(), request.url);
+    destination.searchParams.set(SUPPORT_CONSOLE.ticketParam, ticket);
+    destination.searchParams.set(VIEW_AS.endedParam, "expired");
+    const redirect = NextResponse.redirect(destination);
+    redirect.cookies.set(SESSION_COOKIE, origin, cookieOptions(SESSION_MAX_AGE));
+    redirect.cookies.delete(VIEW_AS_ORIGIN_COOKIE);
+    return redirect;
+};
+
 export const proxy = async (request: NextRequest) => {
     const { pathname } = request.nextUrl;
     const token = request.cookies.get(SESSION_COOKIE)?.value;
     const session = token ? await verifySessionToken(token) : null;
+    const restored = token && !session ? await viewAsExpired(request, token) : null;
+    if (restored) return restored;
 
     if (session && closedWhenSignedIn(pathname)) {
         return NextResponse.redirect(new URL(DASHBOARD_ROUTE, request.url));

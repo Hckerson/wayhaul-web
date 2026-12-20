@@ -4,6 +4,7 @@ import { CANCELLATION, CURRENCY, LOAD_PAGE_SIZE, STOP_INSTRUCTIONS } from "@/lib
 import { FREIGHT_MESSAGES, loadMissing, sees, staleLoad, visibleLoad, withCaller } from "@/lib/mocks/freight-access";
 import { freightStore } from "@/lib/mocks/freight-store";
 import { fail, ok } from "@/lib/mocks/http";
+import { complianceExceptionOf } from "@/lib/mocks/compliance-loads";
 import { findLoads } from "@/lib/mocks/load-query";
 import { toLoadDetail, toLoadSummary } from "@/lib/mocks/load-views";
 import { etaOf } from "@/lib/mocks/fleet";
@@ -22,7 +23,7 @@ export const listLoads = withCaller(({ path }, _params, caller) => {
     const items = found.slice(start, start + limit);
 
     return ok(HTTP_STATUS.ok, {
-        items: items.map((load) => toLoadSummary(load, caller, now)),
+        items: items.map((load) => ({ ...toLoadSummary(load, caller, now), ...(caller.staff && query.data.affectedByCompliance === "true" ? { complianceExceptionId: complianceExceptionOf(load.id, now) } : {}) })),
         nextCursor: start + limit < found.length ? (items.at(-1)?.id ?? null) : null,
         total: found.length,
     });

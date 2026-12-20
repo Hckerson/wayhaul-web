@@ -2,7 +2,7 @@ import type { AccountSide } from "@/lib/types/auth";
 import type { RoleKey } from "@/lib/types/enums";
 import type { LaneQuery } from "@/lib/types/quote";
 import type { InvitationStatus, TeamRole } from "@/lib/types/team";
-import type { TicketCategory, TicketStatus, TicketUrgency } from "@/lib/types/support";
+import type { HandOffTeam, TicketCategory, TicketStatus, TicketUrgency, ViewAsClaims } from "@/lib/types/support";
 
 export interface MockUser {
     id: string;
@@ -54,6 +54,15 @@ export interface MockTicket {
     urgency: TicketUrgency;
     status: TicketStatus;
     updated: string;
+    description: string;
+    load: string | null;
+    createdAt: string;
+    firstResponseAt: string | null;
+    assignee: { id: string; name: string } | null;
+    writeConsent: boolean;
+    handoff: { team: HandOffTeam; reason: string; by: string; at: string } | null;
+    linkedUser: string | null;
+    version: number;
 }
 
 export interface MockOrganisation {
@@ -79,3 +88,11 @@ export interface MockSavedEstimate {
     rate: number;
     saved: string;
 }
+
+export interface MockViewAsClaims {
+    act: { sub: string; name: string };
+    vas: ViewAsClaims;
+    exp: number;
+}
+
+export type MockTicketSeed = Omit<MockTicket, "updated" | "createdAt" | "firstResponseAt" | "version"> & { minutesAgo: number; respondedMinutesAgo: number | null };

@@ -1,7 +1,7 @@
 import { importSPKI, jwtVerify } from "jose";
 import { z } from "zod";
 import { API_MOCKS } from "@/lib/constants";
-import { createUserDtoSchema } from "@/lib/contract/schemas";
+import { createUserDtoSchema, viewAsSessionDtoSchema } from "@/lib/contract/schemas";
 import { ROLE_KEYS } from "@/lib/enums/role-key";
 import { MOCK_TOKEN_ALGORITHM, MOCK_TOKEN_SECRET } from "@/lib/mocks/session-token";
 import { serverEnv } from "@/lib/validations/env";
@@ -16,6 +16,8 @@ const sessionPayloadSchema = z.object({
     roles: z.array(z.enum(ROLE_KEYS)).optional(),
     iat: z.number(),
     exp: z.number(),
+    act: z.object({ sub: z.string().min(1), name: z.string() }).optional(),
+    vas: z.object({ ticket: z.string(), mode: viewAsSessionDtoSchema.shape.mode, member: z.string(), organisation: z.string() }).optional(),
 });
 
 export type SessionPayload = z.infer<typeof sessionPayloadSchema>;

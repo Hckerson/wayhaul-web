@@ -104,7 +104,7 @@ export const quoteDraft = withCaller(({ path, body }, { draftId }, caller) => {
     if (scenario) return scenario;
     const now = new Date().getTime();
     const burst = quoteBurst(extras.quotes, now);
-    if (burst.limited) return playScenario({ kind: "rate-limited", retryAfter: MOCK_POSTING.quoteBurst.retryAfter }, path);
+    if (burst.limited) return playScenario({ kind: "rate-limited", retryAfter: MOCK_POSTING.quoteBurst.retryAfter }, path) ?? invalid(path);
     if (!futureStops(toDraftDto(load).stops)) return unprocessable(path, messages.pastWindow);
 
     const quote = priceDraft(load, extras.freight, caller, now);

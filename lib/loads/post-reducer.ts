@@ -55,7 +55,7 @@ export const openSteps = (draft: PostDraft) => ({
 
 export const stepStates = (draft: PostDraft, current: PostStep) => {
     const open = openSteps(draft);
-    const stateOf = (step: PostStep) => {
+    const stateOf = (step: PostStep): "done" | "current" | "open" | "locked" => {
         if (step === current) return "current";
         if (!open[step]) return "locked";
         return stepIndex(step) < stepIndex(draft.reached) ? "done" : "open";

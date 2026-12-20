@@ -1,4 +1,5 @@
-import type { AnyMetricPeriod, ApprovalQuery, AuditQuery, AttentionScope, ClaimQuery, CoverageRiskQuery, DocumentVaultQuery, ExceptionQuery, FacilityListParams, FleetQuery, ImportRowsParams, InvoiceListParams, LaneQuery, LoadBoardQuery, LoadListParams, MetricScope, PageParams, QuoteDeskQuery, RecommendationQuery, SettlementListParams, ThreadListParams, TicketStatus, TimelineParams, VehicleQuery } from "@/lib/types";
+import type { ExportJobDto } from "@/lib/contract/schemas";
+import type { AnyMetricPeriod, ApprovalQuery, AuditQuery, AttentionScope, ClaimQuery, CoverageRiskQuery, DocumentVaultQuery, ExceptionQuery, FacilityListParams, FinancePageQuery, FleetQuery, ImportRowsParams, InvoiceListParams, LaneQuery, LoadBoardQuery, LoadListParams, MetricScope, MonitoringQuery, PageParams, QuoteDeskQuery, RecommendationQuery, SettlementListParams, ThreadListParams, SupportQueueQuery, TicketStatus, TimelineParams, VehicleQuery, VettingQueueQuery } from "@/lib/types";
 import { queryString } from "@/lib/utils/query-string";
 
 export const apiRoutes = {
@@ -16,6 +17,7 @@ export const apiRoutes = {
     loadFacets: () => "/api/loads/facets",
     exportJob: (exportId: string) => `/api/exports/${encodeURIComponent(exportId)}`,
     exportDownload: (exportId: string) => `/api/exports/${encodeURIComponent(exportId)}/download`,
+    exports: (dataset: ExportJobDto["dataset"]) => `/api/exports${queryString({ dataset })}`,
     load: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}`,
     loadDraft: (draftId: string) => `/api/loads/drafts/${encodeURIComponent(draftId)}`,
     loadFleet: (loadId: string) => `/api/loads/${encodeURIComponent(loadId)}/fleet`,
@@ -53,6 +55,12 @@ export const apiRoutes = {
     exceptionSummary: () => "/api/ops/exception-summary",
     coverageRisk: (query: CoverageRiskQuery) => `/api/ops/coverage-risk${queryString(query)}`,
     trackingHealth: () => "/api/ops/tracking-health",
+    podReviews: (query: FinancePageQuery) => `/api/finance/pod-reviews${queryString(query)}`,
+    payoutFailures: (query: FinancePageQuery) => `/api/finance/payout-failures${queryString(query)}`,
+    supportQueue: (query: SupportQueueQuery) => `/api/support/queue${queryString(query)}`,
+    supportTicket: (reference: string) => `/api/support/tickets/${encodeURIComponent(reference)}`,
+    requesterContext: (reference: string) => `/api/support/tickets/${encodeURIComponent(reference)}/requester`,
+    viewAsSession: () => "/api/support/view-as",
     driverTrips: () => "/api/driver/trips",
     driverTrip: (loadId: string) => `/api/driver/trips/${encodeURIComponent(loadId)}`,
     driverDocument: (loadId: string, documentId: string) =>
@@ -93,6 +101,8 @@ export const apiRoutes = {
     complianceStatus: (query?: { org?: string }) => `/api/compliance/status${queryString(query)}`,
     carrierVetting: (carrierId: string) => `/api/compliance/carriers/${encodeURIComponent(carrierId)}/vetting`,
     auditLog: (query: AuditQuery) => `/api/audit-log${queryString(query)}`,
+    vettingQueue: (query: VettingQueueQuery) => `/api/compliance/vetting-queue${queryString(query)}`,
+    monitoringEvents: (query: MonitoringQuery) => `/api/compliance/monitoring-events${queryString(query)}`,
     standing: () => "/api/standing",
     attention: (scope: AttentionScope) => `/api/attention${queryString({ scope })}`,
     settlementSummary: () => "/api/settlements/summary",

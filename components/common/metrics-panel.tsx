@@ -8,6 +8,8 @@ import SegmentedControl from "@/components/ui/segmented-control";
 import { useAnnounce } from "@/components/providers/announcer-provider";
 import type { MetricDto } from "@/lib/contract/schemas";
 import { AGENT_METRICS_COPY, METRICS_COPY as copy } from "@/lib/data/dashboard/copy";
+import { FINANCE_COPY } from "@/lib/data/finance/copy";
+import { agingHref } from "@/lib/finance/aging";
 import { useMetrics } from "@/lib/hooks/use-metrics";
 import type { AnyMetricPeriod, ChoiceOption, MetricScope } from "@/lib/types";
 import { fillTemplate } from "@/lib/utils/fill-template";
@@ -24,11 +26,14 @@ interface Variant {
     initial: AnyMetricPeriod;
     sample: { one: string; other: string };
     empty: string;
+    href?: (id: MetricDto["id"]) => string | undefined;
 }
 
 const VARIANTS: Record<MetricScope, Variant> = {
     shipper: { label: copy.label, periods: copy.periods, initial: "week", sample: copy.sample, empty: copy.empty },
     agent: { ...AGENT_METRICS_COPY, initial: "shift" },
+    receivables: { ...FINANCE_COPY.receivables, periods: [{ value: "now", label: FINANCE_COPY.receivables.period }], initial: "now", href: agingHref },
+    quickPay: { ...FINANCE_COPY.quickPay, periods: copy.periods, initial: "week" },
 };
 
 interface Props {
@@ -47,7 +52,7 @@ export default function MetricsPanel({ scope = "shipper" }: Props) {
     };
 
     return (
-        <Panel label={variant.label} aside={<SegmentedControl label={copy.period} options={variant.periods} value={period} onChange={choose} size="sm" />}>
+        <Panel label={variant.label} aside={variant.periods.length > 1 ? <SegmentedControl label={copy.period} options={variant.periods} value={period} onChange={choose} size="sm" /> : null}>
             <SectionState label={variant.label} query={metrics}>
                 {(set) =>
                     quiet(set.metrics) ? (
@@ -56,7 +61,7 @@ export default function MetricsPanel({ scope = "shipper" }: Props) {
                         <div className="flex flex-col gap-3">
                             <div className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3">
                                 {set.metrics.map((metric) => (
-                                    <MetricTile key={metric.id} metric={metric} currency={set.currency} />
+                                    <MetricTile key={metric.id} metric={metric} currency={set.currency} href={variant.href?.(metric.id)} />
                                 ))}
                             </div>
                             <p className="text-text-muted flex flex-wrap gap-x-3 text-xs">

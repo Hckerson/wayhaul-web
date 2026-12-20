@@ -134,6 +134,8 @@ export const CHECK_EDGE = { on: "border-text", off: "border-text-muted", invalid
 
 export const COPY_RESET_MS = 2000;
 
+export const TEXT_ENTRY = "input, textarea, select, [contenteditable='true']";
+
 export const MINUTE_STEP = 15;
 
 export const WINDOW_MINUTES = 120;

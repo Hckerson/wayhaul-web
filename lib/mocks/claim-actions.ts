@@ -20,7 +20,7 @@ type Step = (claim: MockClaim, caller: MockCaller, at: string, role: ClaimRole) 
 
 const later = (days: number) => new Date(new Date().getTime() + days * TIME_MS.day).toISOString();
 
-const moveTo = (claim: MockClaim, status: MockClaim["status"], by: string, at: string, turn: ClaimRole | null, days = CLAIMS.responseDays) => {
+const moveTo = (claim: MockClaim, status: MockClaim["status"], by: string, at: string, turn: ClaimRole | null, days: number = CLAIMS.responseDays) => {
     if (claim.status !== status) claim.history.push({ status, by, at });
     claim.status = status;
     claim.turn = turn ? { party: turn, deadline: later(days) } : null;

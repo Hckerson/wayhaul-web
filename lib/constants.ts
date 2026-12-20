@@ -10,6 +10,8 @@ export const SESSION_COOKIE = "session";
 
 export const MFA_COOKIE = "mfa_challenge";
 
+export const VIEW_AS_ORIGIN_COOKIE = "session_origin";
+
 export const AUTH_ROUTE_PREFIX = ROUTE_PREFIXES.auth;
 
 export const LOGIN_ROUTE = appRoutes.login();

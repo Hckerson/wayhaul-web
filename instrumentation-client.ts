@@ -7,7 +7,6 @@ if (publicEnv.NEXT_PUBLIC_SENTRY_DSN) {
     Sentry.init({
         dsn: publicEnv.NEXT_PUBLIC_SENTRY_DSN,
         release: publicEnv.NEXT_PUBLIC_RELEASE,
-        sendDefaultPii: false,
         tracesSampleRate: OBSERVABILITY.tracesSampleRate,
         beforeSend: scrubEvent,
     });

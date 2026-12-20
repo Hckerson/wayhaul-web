@@ -1,6 +1,6 @@
 # Phase 5 — Section Blueprints
 
-`Haulr Design OS` · `Version 1.3.39` · `2026-12-14` · Previous: [Phase 4 — Page Blueprints](./phase-4-page-blueprints.md) · Next: [Phase 6 — Interaction Contracts](./phase-6-interaction-contracts.md)
+`Haulr Design OS` · `Version 1.3.43` · `2026-12-19` · Previous: [Phase 4 — Page Blueprints](./phase-4-page-blueprints.md) · Next: [Phase 6 — Interaction Contracts](./phase-6-interaction-contracts.md)
 
 Every page from [Phase 4](./phase-4-page-blueprints.md) is broken into sections, one per job. A section is a unit of behaviour: what it is responsible for, the data it needs, how the user interacts with it, and what happens when it is loading, empty or failing. Sections never say what they show, which components or controls they use, how they are arranged, their order on screen, their size, imagery or animation.
 
@@ -1015,7 +1015,7 @@ IDs: `SH-` shared sections (defined once, reused by reference), `SC-<page>.<n>` 
 #### SC-23.1 — POD verification queue
 - **Purpose:** Verify PODs that failed automatic checks.
 - **Responsibilities:** Present the document and load context (consignee, delivery time, piece count, signature presence); verify or reject with reason; request recapture from the carrier; invoicing starts on verification (BR-13, BR-14).
-- **Data requirements:** `use-pod-queue({ cursor })`, `use-verify-pod`; reason vocabulary from constants; document via signed URL (SEC-7).
+- **Data requirements:** `usePodQueue`, `useVerifyPod` in `use-finance.ts`; reason vocabulary from constants; document via signed URL (SEC-7).
 - **Interaction model:** Keyboard-driven review: verify, reject with reason (IC-12 for reject), next (IC-49 shortcuts). Verification is SU-1 with the item removed and the next one opened; reject requires a reason and notifies the carrier to recapture.
 - **Device needs:** DV-DESK: review dozens of PODs in sequence with the keyboard. DV-AT: full parity with DV-DESK, including the document's text metadata.
 - **Accessibility requirements:** Document has text metadata (IC-58); decisions announced politely (IC-14) with the load reference; shortcuts are discoverable and remappable (IC-49, WCAG 2.1.4); focus moves to the next item after a decision.
@@ -1034,7 +1034,7 @@ IDs: `SH-` shared sections (defined once, reused by reference), `SC-<page>.<n>` 
 #### SC-23.4 — Payout failures
 - **Purpose:** Resolve failed carrier payouts.
 - **Responsibilities:** Report failures with reason (processor code mapped to plain words); retry after correction; contact the carrier.
-- **Data requirements:** `use-payout-failures({ cursor })`, `use-retry-payout`; cursor-paginated, page size 50 (maximum 200).
+- **Data requirements:** `usePayoutFailures`, `useRetryPayout` in `use-finance.ts`; cursor-paginated, page size 50 (maximum 200).
 - **Interaction model:** Retry (IC-12 confirmation stating amount and payee), message the carrier admin (SH-04 on the settlement's load thread); a retry is offered only once the payout method has changed or the processor reason allows it (G-5 explains otherwise).
 - **Device needs:** DV-DESK: work through failures with processor detail and messaging in one session. DV-PHONE: not required. DV-AT: full parity with DV-DESK.
 - **Accessibility requirements:** Reason text in plain words, never a raw processor code alone; amounts with currency; payee named in text; retry result announced politely (IC-14) and focus moved to the next failure (SSB-6).
@@ -1058,7 +1058,7 @@ IDs: `SH-` shared sections (defined once, reused by reference), `SC-<page>.<n>` 
 #### SC-24.3 — Requester context
 - **Purpose:** Give the agent the requester's situation.
 - **Responsibilities:** Report organisation, role, account standing, recent loads, open exceptions and prior tickets; route to each; offer view-as from the ticket where resolution needs it (BR-27, XS-16).
-- **Data requirements:** `use-requester-context(userId)` → organisation, roles, standing blockers, recent loads (last 10), open exceptions and prior tickets; read-all scope for `internal.support` (Phase 3 §5.1), with money fields shaped as for internal read roles.
+- **Data requirements:** `useRequesterContext(reference)` in `use-tickets.ts` (keyed by ticket; unmatched requesters are linked by email or load reference) → organisation, roles, standing blockers, recent loads (last 10), open exceptions and prior tickets; read-all scope for `internal.support` (Phase 3 §5.1), with money fields shaped as for internal read roles.
 - **Interaction model:** Navigate to any listed record (read-only for support); look up by email or load reference when unmatched, the lookup result linking the ticket to the matched user; start view-as (SC-24.4) with a member and reason, read-only unless the organisation granted write consent on the ticket.
 - **Device needs:** DV-DESK: consult while working the ticket conversation, without switching tools. DV-AT: full parity with DV-DESK.
 - **Accessibility requirements:** A labelled region naming the requester; values as labelled term and value pairs in text; standing blockers and exception severities as text (IC-59); the lookup is a labelled search (IC-19) whose result count is announced politely.
@@ -2637,7 +2637,7 @@ IDs: `SH-` shared sections (defined once, reused by reference), `SC-<page>.<n>` 
 #### SC-63.2 — Audit export
 - **Purpose:** Produce audit evidence files.
 - **Responsibilities:** Export the current filters as CSV or JSON via IC-65, with a checksum file. List recent audit exports.
-- **Data requirements:** `useRequestExport({ dataset: 'audit', filters })`.
+- **Data requirements:** `useRequestAuditExport` and `useAuditExports` in `use-audit.ts` (the audit export runs as an export job).
 - **Interaction model:** IC-65.
 - **Device needs:** DV-DESK; DV-AT full parity.
 - **Accessibility requirements:** Per IC-65.

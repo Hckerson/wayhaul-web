@@ -52,6 +52,16 @@ export const MOCK_STAFF_USERS: readonly MockUser[] = [
         mfa: false,
     },
     {
+        id: "usr_support2",
+        name: "Lee Haddad",
+        email: "support2@haulr.test",
+        password: "hunter22",
+        role: "ADMIN",
+        roles: ["internal.support"],
+        verified: true,
+        mfa: false,
+    },
+    {
         id: "usr_admin",
         name: "Iris Calder",
         email: "admin@haulr.test",

@@ -18,7 +18,7 @@ interface Props {
 }
 
 const { tools: copy } = INVOICES_COPY;
-const ANY = "all";
+const ANY = "all" as const;
 const STATUS_OPTIONS = [{ value: ANY, label: copy.anyStatus }, ...INVOICE_STATUSES.map((value) => ({ value, label: copy.statuses[value] }))];
 const DUE_OPTIONS = [ANY, ...INVOICE_DUE].map((value) => ({ value, label: copy.dues[value] }));
 

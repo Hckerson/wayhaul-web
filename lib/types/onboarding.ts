@@ -72,3 +72,9 @@ export interface ProcessorSetup {
     open: UseMutationResult<SetupSessionDto, Error, void>;
     attach: UseMutationResult<PaymentMethodDto, Error, AttachPaymentMethodDto>;
 }
+
+export interface ConflictRow {
+    label: string;
+    theirs: string;
+    mine: string;
+}

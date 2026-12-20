@@ -3,7 +3,7 @@ import SectionFailure from "@/components/common/section-failure";
 import Button from "@/components/ui/button";
 import Panel from "@/components/ui/panel";
 import ProgressLine from "@/components/ui/progress-line";
-import { changeText, reasonWord, vettingTime } from "@/lib/compliance/view";
+import { actionLabel, changeText, reasonWord, vettingTime } from "@/lib/compliance/view";
 import { HISTORY_COPY } from "@/lib/data/compliance/decision-copy";
 import { useAuditLog } from "@/lib/hooks/use-admin";
 import { failureFrom } from "@/lib/utils/action-result";
@@ -30,7 +30,7 @@ export default function VettingHistory({ carrierId }: Props) {
                     <ol className="flex flex-col">
                         {entries.map((entry) => (
                             <li key={entry.id} className="border-border flex flex-col gap-0.5 border-b py-2 text-xs first:pt-0 last:border-b-0">
-                                <p className="text-text">{copy.actions[entry.action]}</p>
+                                <p className="text-text">{actionLabel(entry.action)}</p>
                                 <p className="text-text-muted">{fillTemplate(copy.entry, { actor: entry.actor.name, date: vettingTime(entry.at) })}</p>
                                 {entry.reason ? <p className="text-text-secondary">{reasonWord(entry.reason)}</p> : null}
                                 {entry.changes.map((change) => (

@@ -40,8 +40,8 @@ export const toListItem = (invoice: InvoiceDto, now: number): InvoiceListItemDto
 });
 
 const invoicesOf = (caller: MockCaller) =>
-    can(caller.user.roles, "payInvoices")
-        ? [...freightStore().loads.values()].filter((load) => load.shipper === caller.organisation && INVOICED_STATUSES.includes(load.status)).map(invoiceOf)
+    can(caller.user.roles, "readInvoices")
+        ? [...freightStore().loads.values()].filter((load) => (caller.staff || load.shipper === caller.organisation) && INVOICED_STATUSES.includes(load.status)).map(invoiceOf)
         : [];
 
 const KEYS = {

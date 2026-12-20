@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import OpsExceptionCounts from "@/components/common/ops-exception-counts";
-import OpsLiveState from "@/components/common/ops-live-state";
+import LiveSection from "@/components/common/live-section";
 import Button from "@/components/ui/button";
 import Panel from "@/components/ui/panel";
 import { useAnnounce } from "@/components/providers/announcer-provider";
@@ -72,7 +72,7 @@ export default function OpsExceptionVolume({ wall }: Props) {
                 ) : null
             }
         >
-            <OpsLiveState label={copy.label} query={query} wall={wall}>
+            <LiveSection label={copy.label} query={query} wall={wall}>
                 {(data) => (
                     <>
                         {data.open === 0 ? (
@@ -99,7 +99,7 @@ export default function OpsExceptionVolume({ wall }: Props) {
                         ) : null}
                     </>
                 )}
-            </OpsLiveState>
+            </LiveSection>
         </Panel>
     );
 }

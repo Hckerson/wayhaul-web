@@ -19,8 +19,8 @@ describe("feature flags", () => {
     });
 
     it("lets the environment switch a flag", () => {
-        vi.stubEnv(flagVariable("viewAs"), "on");
-        expect(readFlags().viewAs).toBe(true);
+        vi.stubEnv(flagVariable("viewAs"), "off");
+        expect(readFlags().viewAs).toBe(false);
     });
 
     it("refuses a malformed override", () => {

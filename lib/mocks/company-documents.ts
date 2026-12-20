@@ -6,6 +6,7 @@ import { MOCK_DOCUMENT_MESSAGES } from "@/lib/data/mocks/documents";
 import { MOCK_FREIGHT } from "@/lib/data/mocks/loads";
 import { COMPANY_DOCUMENTS, COMPANY_TYPES, COMPANY_UPLOAD_ROLES, VAULT_ROLES } from "@/lib/documents/constants";
 import { DOCUMENT_RULES } from "@/lib/loads/constants";
+import { recordCallerAudit } from "@/lib/mocks/audit-store";
 import { companyStore, latestOf, orgDocumentOf, requirementOf } from "@/lib/mocks/company-document-store";
 import { SIGNATURES } from "@/lib/mocks/documents";
 import { fail, ok } from "@/lib/mocks/http";
@@ -85,5 +86,16 @@ export const completeCompanyUpload = withCaller(({ path }, { documentId }, calle
     document.scanStatus = "pending";
     document.review = { status: "pending", reason: null, note: null, reviewedAt: null };
     document.reviewAt = new Date().getTime() + COMPANY_DOCUMENTS.reviewSeconds * TIME_MS.second;
+    const fields = MOCK_DOCUMENT_MESSAGES.auditFields;
+    recordCallerAudit(caller, {
+        action: "company_document.uploaded",
+        target: { type: "companyDocument", id: document.id, label: document.fileName },
+        reason: null,
+        changes: [
+            { field: fields.version, before: document.version > 1 ? String(document.version - 1) : null, after: String(document.version) },
+            { field: fields.file, before: null, after: document.fileName },
+            ...(document.expiresAt ? [{ field: fields.expires, before: null, after: document.expiresAt.slice(0, 10) }] : []),
+        ],
+    });
     return ok(HTTP_STATUS.ok, orgDocumentOf(caller, document, null));
 });

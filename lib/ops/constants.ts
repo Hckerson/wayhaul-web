@@ -49,7 +49,6 @@ export const EXCEPTION_TONU_CENTS = 25_000;
 
 export const OPS_DASHBOARD = {
     refreshMs: 30_000,
-    staleMinutes: 5,
     riskHours: 24,
     pageSize: 50,
     pageMax: 200,

@@ -32,3 +32,7 @@ export const EXPIRING_TYPES: readonly CompanyDocumentRequirementDto["type"][] = 
 export const VAULT_TYPES = ["bol", "pod", "rateConfirmation", "lumperReceipt", "damagePhoto", "invoice", "insuranceCertificate", "w9", "carrierAgreement"] as const satisfies readonly OrgDocumentDto["type"][];
 
 export const isCompanyType = (type: OrgDocumentDto["type"]): type is CompanyDocumentRequirementDto["type"] => COMPANY_TYPES.carrier.some((entry) => entry === type);
+
+export const PREVIEW_ZOOM = { min: 1, max: 3, step: 0.5 } as const;
+
+export const PREVIEWABLE_TYPES = ["application/pdf", "image/jpeg", "image/png"] as const;

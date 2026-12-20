@@ -13,7 +13,7 @@ import { REAUTH_COPY } from "@/lib/data/auth/reauth";
 import { SETTINGS_COPY } from "@/lib/data/settings/copy";
 import { useReauthGate } from "@/lib/hooks/use-reauth-gate";
 import { useSessions } from "@/lib/hooks/use-security";
-import { refusalText } from "@/lib/settings/refusal";
+import { refusalText } from "@/lib/utils/refusal-text";
 import { failureFrom } from "@/lib/utils/action-result";
 import { fillTemplate } from "@/lib/utils/fill-template";
 

@@ -13,6 +13,7 @@ export const MOCK_PROFILES: Record<string, MockProfileSeed> = {
 };
 
 export const MOCK_PROFILE_MESSAGES = {
+    auditFields: { name: "Name", phone: "Phone" },
     managed: "Your name and email are managed by {provider}",
     invalid: "Validation failed",
     stale: "Your profile changed since you opened it",

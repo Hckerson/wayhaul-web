@@ -36,7 +36,7 @@ export const readCarrierOnboarding = withCaller(({ path }, _params, caller) => {
     }
     const record = ownCarrier(caller);
     if (!record) return fail(caller.side === "carrier" ? HTTP_STATUS.notFound : HTTP_STATUS.forbidden, CARRIER_MESSAGES.missing, path);
-    return ok(HTTP_STATUS.ok, carrierView(record, { readOnly: !hasAnyRole(caller.user.roles, ADMIN), viewAs: false }));
+    return ok(HTTP_STATUS.ok, carrierView(record, { readOnly: !hasAnyRole(caller.user.roles, ADMIN) || caller.viewAs?.vas.mode === "read", viewAs: Boolean(caller.viewAs) }));
 });
 
 export const registryRecordOf = ({ usdot, mc, legalName, address, status, authorityType, inactiveReason, registeredYearsAgo }: MockRegistryRecord): AuthorityRecordDto => ({

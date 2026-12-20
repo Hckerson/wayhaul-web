@@ -82,7 +82,7 @@ const riskOf = (load: MockLoad, now: number): CoverageRiskItemDto => {
         band: score >= OPS_DASHBOARD.riskBands.high ? "high" : score >= OPS_DASHBOARD.riskBands.medium ? "medium" : "low",
         score,
         tenderState,
-        offersSent: tender ? progressOf(tender, load, now).steps.filter((step) => step.outcome !== "pending").length : 0,
+        offersSent: tender ? progressOf(tender, load, now).steps.filter((step) => step.outcome !== "waiting").length : 0,
         exceptionId: exception?.id ?? null,
     };
 };

@@ -36,6 +36,7 @@ export interface MockMessage {
     body: string;
     attachmentIds: readonly string[];
     sentAt: number;
+    internal?: boolean;
 }
 
 export interface MockAttachment extends MessageAttachmentDto {

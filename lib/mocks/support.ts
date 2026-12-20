@@ -17,7 +17,8 @@ export const createTicket: MockHandler = ({ body, path }) => {
     const blocked = scenario(input.data.email, path);
     if (blocked) return blocked;
     const { tickets } = mockStore();
-    const { key, email, subject, category, urgency } = input.data;
+    const { key, email, subject, category, urgency, description, load } = input.data;
+    const now = new Date().toISOString();
     const ticket: MockTicket = [...tickets.values()].find((candidate) => candidate.key === key) ?? {
         reference: `${TICKET_REFERENCE_PREFIX}${referenceCode()}`,
         key,
@@ -26,7 +27,16 @@ export const createTicket: MockHandler = ({ body, path }) => {
         category,
         urgency,
         status: "open",
-        updated: new Date().toISOString(),
+        updated: now,
+        description,
+        load: load || null,
+        createdAt: now,
+        firstResponseAt: null,
+        assignee: null,
+        writeConsent: false,
+        handoff: null,
+        linkedUser: null,
+        version: 1,
     };
     tickets.set(ticket.reference, ticket);
     return ok(201, { reference: ticket.reference, urgency: ticket.urgency });

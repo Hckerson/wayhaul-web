@@ -9,7 +9,7 @@ import type {
     PositionDto,
     StopDto,
 } from "@/lib/contract/schemas";
-import type { LoadStatus } from "./enums";
+import type { LoadStatus, RoleKey } from "./enums";
 import type { Equipment } from "./quote";
 
 export type ChargeParty = "shipper" | "carrier";
@@ -126,6 +126,8 @@ export interface MockExport {
     loadIds: readonly string[];
     createdAt: number;
     notified: boolean;
+    format?: "csv" | "json";
+    readerRoles?: readonly RoleKey[];
 }
 
 export interface MockCheckCall {

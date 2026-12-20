@@ -46,4 +46,5 @@ export const MOCK_DOCUMENT_MESSAGES = {
     mismatch: "The stored file does not match what was declared",
     restricted: "Your role cannot download some of these documents",
     zipName: "haulr-documents-{date}.zip",
+    auditFields: { version: "Version", expires: "Expires", file: "File" },
 } as const;

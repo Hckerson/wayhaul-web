@@ -58,8 +58,6 @@ export const useClaimNext = () => {
     return useMutation({ mutationFn: async () => unwrap(await claimNextException()), onSettled: () => client.invalidateQueries({ queryKey: exceptionKeys.all }) });
 };
 
-const readException = async (exceptionId: string, signal?: AbortSignal) => exceptionEnvelopeSchema.parse(await local.get(apiRoutes.exception(exceptionId), { signal })).data;
-
 export const useExceptions = (query: ExceptionQuery) =>
     useQuery({
         queryKey: exceptionKeys.list(query),
@@ -72,7 +70,7 @@ export const useExceptions = (query: ExceptionQuery) =>
 export const useException = (exceptionId: string | null) =>
     useQuery({
         queryKey: exceptionKeys.detail(exceptionId ?? ""),
-        queryFn: async ({ signal }) => readException(exceptionId ?? "", signal),
+        queryFn: async ({ signal }) => exceptionEnvelopeSchema.parse(await local.get(apiRoutes.exception(exceptionId ?? ""), { signal })).data,
         enabled: exceptionId !== null,
         refetchInterval: EXCEPTION_QUEUE.pollMs,
         ...READ_RETRY,
@@ -81,7 +79,7 @@ export const useException = (exceptionId: string | null) =>
 export const usePrefetchException = () => {
     const client = useQueryClient();
     return useCallback(
-        (exceptionId: string) => void client.prefetchQuery({ queryKey: exceptionKeys.detail(exceptionId), queryFn: async ({ signal }) => readException(exceptionId, signal), staleTime: EXCEPTION_QUEUE.pollMs }),
+        (exceptionId: string) => void client.prefetchQuery({ queryKey: exceptionKeys.detail(exceptionId), queryFn: async ({ signal }) => exceptionEnvelopeSchema.parse(await local.get(apiRoutes.exception(exceptionId), { signal })).data, staleTime: EXCEPTION_QUEUE.pollMs }),
         [client],
     );
 };

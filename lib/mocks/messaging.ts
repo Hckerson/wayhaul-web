@@ -8,6 +8,7 @@ import { freightStore } from "@/lib/mocks/freight-store";
 import { fail, ok } from "@/lib/mocks/http";
 import { accessOf, ensureThread, messagingStore, participantsOf, readKey } from "@/lib/mocks/messaging-store";
 import { attachmentDto, threadMessages, toMessage, toThread } from "@/lib/mocks/messaging-views";
+import { ticketReplied } from "@/lib/mocks/support-store";
 import type { MockMessage, MockThread } from "@/lib/types";
 import { queryOf } from "@/lib/validations/freight";
 import { markReadSchema, messageQuerySchema, sendMessageSchema, threadQuerySchema } from "@/lib/validations/messaging";
@@ -28,7 +29,7 @@ export const listThreads = withCaller(({ path }, _params, caller) => {
     const { unread, kind, q, cursor, limit = MESSAGING.pageSize } = query.data;
     const views = [...messagingStore().threads.values()].flatMap((thread) => {
         const access = accessOf(caller, thread);
-        return access && threadMessages(thread.id).length > 0 ? [toThread(thread, caller, access)] : [];
+        return access && threadMessages(thread.id, caller).length > 0 ? [toThread(thread, caller, access)] : [];
     });
     const shown = views
         .filter((view) => (unread !== "true" || view.unreadCount > 0) && (!kind || view.kind === kind) && (!q || view.reference.startsWith(q.toUpperCase())))
@@ -54,7 +55,7 @@ export const listMessages = withCaller(({ path }, { threadId }, caller) => {
     const query = messageQuerySchema.safeParse(queryOf(path));
     if (!query.success) return fail(HTTP_STATUS.badRequest, FREIGHT_MESSAGES.invalid, path);
     const { before, limit = MESSAGING.pageSize } = query.data;
-    const all = threadMessages(threadId);
+    const all = threadMessages(threadId, caller);
     const end = before ? Math.max(0, all.findIndex((message) => message.id === before)) : all.length;
     const page = all.slice(Math.max(0, end - limit), end);
     const now = new Date().getTime();
@@ -86,7 +87,7 @@ export const sendMessage = withCaller(({ path, body }, { threadId }, caller) => 
     if (!input.success) return fail(HTTP_STATUS.unprocessable, copy.empty, path);
     const store = messagingStore();
     const now = new Date().getTime();
-    const repeated = threadMessages(threadId).find((message) => message.clientId === input.data.clientId && message.authorId === caller.user.id);
+    const repeated = threadMessages(threadId, caller).find((message) => message.clientId === input.data.clientId && message.authorId === caller.user.id);
     if (repeated) return ok(HTTP_STATUS.ok, toMessage(repeated, caller, found.thread, now));
     if (input.data.body.toLowerCase().includes(MOCK_MESSAGING.flakyWord) && !store.flaky.has(input.data.clientId)) {
         store.flaky.add(input.data.clientId);
@@ -102,6 +103,7 @@ export const sendMessage = withCaller(({ path, body }, { threadId }, caller) => 
     store.messages.set(message.id, message);
     store.reads.set(readKey(threadId, caller.user.id), now);
     notify(found.thread, caller.user.id, now);
+    if (found.thread.kind === "ticket" && caller.staff) ticketReplied(found.thread.reference, caller);
     return ok(HTTP_STATUS.created, toMessage(message, caller, found.thread, now));
 });
 

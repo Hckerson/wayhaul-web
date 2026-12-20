@@ -93,6 +93,7 @@ export default function ConversationLog({ label, items, outbox, empty, hasEarlie
                         sentAt={message.sentAt}
                         now={now}
                         delivery={message.mine ? { state: "sent", seenBy: message.seenBy } : null}
+                        internal={message.internal}
                     />
                 ))}
                 {outbox.map((item) => (

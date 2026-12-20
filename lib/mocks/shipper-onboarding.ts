@@ -30,8 +30,8 @@ export const readShipperOnboarding = withCaller(({ path }, _params, caller) => {
     return ok(
         HTTP_STATUS.ok,
         onboardingView(record, {
-            readOnly: !can(caller.user.roles, "manageOnboarding"),
-            viewAs: false,
+            readOnly: !can(caller.user.roles, "manageOnboarding") || caller.viewAs?.vas.mode === "read",
+            viewAs: Boolean(caller.viewAs),
         }),
     );
 });

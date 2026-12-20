@@ -19,7 +19,7 @@ const paramsOf = (pattern: string, path: string): MockParams | null => {
     return params;
 };
 
-export const resolveRoute = (handlers: Record<string, MockHandler>, method: string, path: string) => {
+export const resolveRoute = <T = MockHandler,>(handlers: Record<string, T>, method: string, path: string) => {
     const exact = handlers[`${method} ${path}`];
     if (exact) return { handler: exact, params: {} };
 

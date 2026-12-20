@@ -384,6 +384,7 @@ export const loadSummaryDtoSchema = z.object({
     assignBy: z.string().nullable(),
     carrierPayCents: z.number().nullable(),
     openAmendment: amendmentSummaryDtoSchema.nullable(),
+    complianceExceptionId: z.string().nullable().optional(),
 });
 export type LoadSummaryDto = z.infer<typeof loadSummaryDtoSchema>;
 
@@ -1117,6 +1118,14 @@ export const metricDtoSchema = z.object({
         "claimed",
         "resolved",
         "medianResolve",
+        "agingCurrent",
+        "aging1to30",
+        "aging31to60",
+        "aging61to90",
+        "aging90plus",
+        "quickPayCount",
+        "quickPayFees",
+        "timeToPay",
     ]),
     value: z.number().nullable(),
     unit: z.enum([
@@ -1134,8 +1143,8 @@ export const metricDtoSchema = z.object({
 export type MetricDto = z.infer<typeof metricDtoSchema>;
 
 export const metricSetDtoSchema = z.object({
-    scope: z.enum(["shipper", "agent"]),
-    period: z.enum(["week", "30d", "quarter", "shift", "7d"]),
+    scope: z.enum(["shipper", "agent", "receivables", "quickPay"]),
+    period: z.enum(["week", "30d", "quarter", "shift", "7d", "now"]),
     from: z.string(),
     to: z.string(),
     currency: z.string(),
@@ -1537,6 +1546,8 @@ export const notificationDtoSchema = z.object({
         "tenderOffered",
         "invoiceIssued",
         "securityChanged",
+        "podRejected",
+        "auditExported",
     ]),
     loadId: z.string().nullable(),
     createdAt: z.string(),
@@ -1547,6 +1558,10 @@ export const notificationDtoSchema = z.object({
     approvalId: z.string().nullable().optional(),
     exceptionId: z.string().nullable().optional(),
     invoiceId: z.string().nullable().optional(),
+    exportDataset: z
+        .enum(["loads", "remittances", "documents", "audit"])
+        .nullable()
+        .optional(),
 });
 export type NotificationDto = z.infer<typeof notificationDtoSchema>;
 
@@ -1672,7 +1687,7 @@ export type TicketReceiptDto = z.infer<typeof ticketReceiptDtoSchema>;
 
 export const ticketListRequestDtoSchema = z.object({
     email: z.string(),
-    status: z.enum(["open", "waiting", "resolved"]).optional(),
+    status: z.enum(["open", "waiting", "resolved", "escalated"]).optional(),
 });
 export type TicketListRequestDto = z.infer<typeof ticketListRequestDtoSchema>;
 
@@ -1687,7 +1702,7 @@ export const ticketSummaryDtoSchema = z.object({
         "technical",
         "other",
     ]),
-    status: z.enum(["open", "waiting", "resolved"]),
+    status: z.enum(["open", "waiting", "resolved", "escalated"]),
     updated: z.string(),
 });
 export type TicketSummaryDto = z.infer<typeof ticketSummaryDtoSchema>;
@@ -1854,17 +1869,127 @@ export const loadExportFiltersDtoSchema = z.object({
 });
 export type LoadExportFiltersDto = z.infer<typeof loadExportFiltersDtoSchema>;
 
+export const auditExportFiltersDtoSchema = z.object({
+    actor: z.string().optional(),
+    actorType: z.enum(["member", "staff", "apiKey", "system"]).optional(),
+    action: z
+        .enum([
+            "vetting.decided",
+            "vetting.deferred",
+            "vetting.more_info_requested",
+            "vetting.signal_reviewed",
+            "vetting.source_refreshed",
+            "monitoring_event.acknowledged",
+            "load.draft_saved",
+            "load.posted",
+            "load.quote_requested",
+            "load.quote_withdrawn",
+            "load.booked",
+            "load.status_changed",
+            "load.instructions_updated",
+            "load.assigned",
+            "amendment.accepted",
+            "amendment.declined",
+            "amendment.withdrawn",
+            "bid.submitted",
+            "bid.responded",
+            "approval.decided",
+            "approval.delegated",
+            "approval.delegation_ended",
+            "tender.declined",
+            "tender.skipped",
+            "tender_rule.created",
+            "tender_rule.updated",
+            "tender_rule.deleted",
+            "preferred_carrier.added",
+            "preferred_carrier.removed",
+            "facility.created",
+            "facility.updated",
+            "facility.archived",
+            "facility.removed",
+            "tracking_link.created",
+            "tracking_link.revoked",
+            "tracking_link.sent",
+            "check_call.requested",
+            "document.uploaded",
+            "company_document.uploaded",
+            "document.bulk_downloaded",
+            "export.requested",
+            "audit_log.exported",
+            "claim.filed",
+            "claim.responded",
+            "claim.evidence_added",
+            "claim.resolved",
+            "claim.decided",
+            "invoice.paid",
+            "payment_method.added",
+            "payout_method.changed",
+            "settlement.quick_pay_requested",
+            "vehicle.added",
+            "vehicle.updated",
+            "vehicle.retired",
+            "driver.invited",
+            "driver.deactivated",
+            "driver.unavailable_set",
+            "driver.unavailable_ended",
+            "member.invited",
+            "member.role_changed",
+            "invitation.resent",
+            "invitation.revoked",
+            "invitation.accepted",
+            "import.created",
+            "import.updated",
+            "import.confirmed",
+            "profile.updated",
+            "avatar.changed",
+            "email.change_requested",
+            "email.change_cancelled",
+            "password.changed",
+            "mfa.enabled",
+            "mfa.removed",
+            "mfa.backup_codes_regenerated",
+            "session.revoked",
+            "notification_preferences.updated",
+            "saved_search.changed",
+            "onboarding.saved",
+            "onboarding.submitted",
+            "agreement.signed",
+            "credit.applied",
+            "message.sent",
+            "api_key.created",
+            "api_key.revoked",
+            "security_policy.updated",
+            "view_as.started",
+            "view_as.ended",
+            "ticket.replied",
+            "ticket.status_changed",
+            "ticket.assigned",
+            "ticket.handed_off",
+            "requester_context.viewed",
+            "record.changed",
+        ])
+        .optional(),
+    targetType: z.string().optional(),
+    targetId: z.string().optional(),
+    from: z.string().optional(),
+    to: z.string().optional(),
+});
+export type AuditExportFiltersDto = z.infer<typeof auditExportFiltersDtoSchema>;
+
 export const loadExportRequestDtoSchema = z.object({
-    format: z.enum(["csv"]),
+    format: z.enum(["csv", "json"]),
     loadIds: z.array(z.string()).optional(),
     filters: loadExportFiltersDtoSchema.optional(),
+    dataset: z.enum(["loads", "audit"]).optional(),
+    auditFilters: auditExportFiltersDtoSchema.optional(),
+    reason: z.string().optional(),
 });
 export type LoadExportRequestDto = z.infer<typeof loadExportRequestDtoSchema>;
 
 export const exportJobDtoSchema = z.object({
     id: z.string(),
-    dataset: z.enum(["loads", "remittances", "documents"]),
-    format: z.enum(["csv", "zip"]),
+    dataset: z.enum(["loads", "remittances", "documents", "audit"]),
+    format: z.enum(["csv", "zip", "json"]),
     status: z.enum(["queued", "running", "ready", "failed", "expired"]),
     rowCount: z.number(),
     progress: z.number(),
@@ -2916,6 +3041,7 @@ export const messageAttachmentDtoSchema = z.object({
 export type MessageAttachmentDto = z.infer<typeof messageAttachmentDtoSchema>;
 
 export const messageDtoSchema = z.object({
+    internal: z.boolean().optional(),
     id: z.string(),
     clientId: z.string(),
     threadId: z.string(),
@@ -2937,6 +3063,7 @@ export const messagePageDtoSchema = z.object({
 export type MessagePageDto = z.infer<typeof messagePageDtoSchema>;
 
 export const sendMessageDtoSchema = z.object({
+    internal: z.boolean().optional(),
     clientId: z.string(),
     body: z.string(),
     attachmentIds: z.array(z.string()),
@@ -4277,6 +4404,8 @@ export const notificationPreferenceDtoSchema = z.object({
         "tenderOffered",
         "invoiceIssued",
         "securityChanged",
+        "podRejected",
+        "auditExported",
     ]),
     channels: notificationChannelsDtoSchema,
     locked: z.boolean(),
@@ -4329,6 +4458,8 @@ export const updateNotificationPreferenceDtoSchema = z.object({
         "tenderOffered",
         "invoiceIssued",
         "securityChanged",
+        "podRejected",
+        "auditExported",
     ]),
     channel: z.enum(["inApp", "email", "sms"]),
     enabled: z.boolean(),
@@ -4797,11 +4928,103 @@ export const auditEntryDtoSchema = z.object({
         "vetting.more_info_requested",
         "vetting.signal_reviewed",
         "vetting.source_refreshed",
+        "monitoring_event.acknowledged",
+        "load.draft_saved",
+        "load.posted",
+        "load.quote_requested",
+        "load.quote_withdrawn",
+        "load.booked",
+        "load.status_changed",
+        "load.instructions_updated",
+        "load.assigned",
+        "amendment.accepted",
+        "amendment.declined",
+        "amendment.withdrawn",
+        "bid.submitted",
+        "bid.responded",
+        "approval.decided",
+        "approval.delegated",
+        "approval.delegation_ended",
+        "tender.declined",
+        "tender.skipped",
+        "tender_rule.created",
+        "tender_rule.updated",
+        "tender_rule.deleted",
+        "preferred_carrier.added",
+        "preferred_carrier.removed",
+        "facility.created",
+        "facility.updated",
+        "facility.archived",
+        "facility.removed",
+        "tracking_link.created",
+        "tracking_link.revoked",
+        "tracking_link.sent",
+        "check_call.requested",
+        "document.uploaded",
+        "company_document.uploaded",
+        "document.bulk_downloaded",
+        "export.requested",
+        "audit_log.exported",
+        "claim.filed",
+        "claim.responded",
+        "claim.evidence_added",
+        "claim.resolved",
+        "claim.decided",
+        "invoice.paid",
+        "payment_method.added",
+        "payout_method.changed",
+        "settlement.quick_pay_requested",
+        "vehicle.added",
+        "vehicle.updated",
+        "vehicle.retired",
+        "driver.invited",
+        "driver.deactivated",
+        "driver.unavailable_set",
+        "driver.unavailable_ended",
+        "member.invited",
+        "member.role_changed",
+        "invitation.resent",
+        "invitation.revoked",
+        "invitation.accepted",
+        "import.created",
+        "import.updated",
+        "import.confirmed",
+        "profile.updated",
+        "avatar.changed",
+        "email.change_requested",
+        "email.change_cancelled",
+        "password.changed",
+        "mfa.enabled",
+        "mfa.removed",
+        "mfa.backup_codes_regenerated",
+        "session.revoked",
+        "notification_preferences.updated",
+        "saved_search.changed",
+        "onboarding.saved",
+        "onboarding.submitted",
+        "agreement.signed",
+        "credit.applied",
+        "message.sent",
+        "api_key.created",
+        "api_key.revoked",
+        "security_policy.updated",
+        "view_as.started",
+        "view_as.ended",
+        "ticket.replied",
+        "ticket.status_changed",
+        "ticket.assigned",
+        "ticket.handed_off",
+        "requester_context.viewed",
+        "record.changed",
     ]),
     target: z.object({ type: z.string(), id: z.string(), label: z.string() }),
     reason: z.string().nullable(),
     changes: z.array(auditChangeDtoSchema),
     correlationId: z.string(),
+    actorType: z.enum(["member", "staff", "apiKey", "system"]),
+    apiKeyLabel: z.string().nullable(),
+    ip: z.string().nullable(),
+    userAgent: z.string().nullable(),
 });
 export type AuditEntryDto = z.infer<typeof auditEntryDtoSchema>;
 
@@ -4811,3 +5034,384 @@ export const auditLogPageDtoSchema = z.object({
     retentionYears: z.number(),
 });
 export type AuditLogPageDto = z.infer<typeof auditLogPageDtoSchema>;
+
+export const podReviewItemDtoSchema = z.object({
+    id: z.string(),
+    documentId: z.string(),
+    loadId: z.string(),
+    carrier: z.object({ id: z.string(), name: z.string() }),
+    consignee: z.string(),
+    deliveredAt: z.string().nullable(),
+    timeZone: z.string(),
+    pallets: z.number().nullable(),
+    pages: z.number(),
+    signed: z.boolean(),
+    checks: z.array(
+        z.enum([
+            "signatureMissing",
+            "pageMissing",
+            "consigneeMismatch",
+            "unreadable",
+            "pieceCount",
+        ]),
+    ),
+    submittedAt: z.string(),
+    version: z.number(),
+});
+export type PodReviewItemDto = z.infer<typeof podReviewItemDtoSchema>;
+
+export const podReviewPageDtoSchema = z.object({
+    items: z.array(podReviewItemDtoSchema),
+    nextCursor: z.string().nullable(),
+    total: z.number(),
+    checkedAt: z.string(),
+});
+export type PodReviewPageDto = z.infer<typeof podReviewPageDtoSchema>;
+
+export const decidePodDtoSchema = z.object({
+    decision: z.enum(["verify", "reject"]),
+    reason: z
+        .enum([
+            "unreadable",
+            "signatureMissing",
+            "incomplete",
+            "consigneeMismatch",
+            "wrongLoad",
+        ])
+        .nullable()
+        .optional(),
+    note: z.string().nullable().optional(),
+    version: z.number(),
+    idempotencyKey: z.string(),
+});
+export type DecidePodDto = z.infer<typeof decidePodDtoSchema>;
+
+export const podDecisionDtoSchema = z.object({
+    id: z.string(),
+    loadId: z.string(),
+    decision: z.enum(["verify", "reject"]),
+    decidedBy: z.string(),
+    decidedAt: z.string(),
+    loadStatus: z.string(),
+});
+export type PodDecisionDto = z.infer<typeof podDecisionDtoSchema>;
+
+export const payoutFailureDtoSchema = z.object({
+    settlementId: z.string(),
+    loadId: z.string(),
+    carrier: z.object({ id: z.string(), name: z.string() }),
+    payee: z.string(),
+    accountLast4: z.string(),
+    amountCents: z.number(),
+    currency: z.string(),
+    failedAt: z.string(),
+    code: z.string(),
+    reason: z.enum([
+        "accountClosed",
+        "invalidAccount",
+        "processorTimeout",
+        "processorUnavailable",
+    ]),
+    state: z.enum(["failed", "retried", "awaitingProcessor"]),
+    retryable: z.boolean(),
+    methodChangedAt: z.string().nullable(),
+    awaitingSince: z.string().nullable(),
+    retriedBy: z.string().nullable(),
+});
+export type PayoutFailureDto = z.infer<typeof payoutFailureDtoSchema>;
+
+export const payoutFailurePageDtoSchema = z.object({
+    items: z.array(payoutFailureDtoSchema),
+    nextCursor: z.string().nullable(),
+    total: z.number(),
+    checkedAt: z.string(),
+});
+export type PayoutFailurePageDto = z.infer<typeof payoutFailurePageDtoSchema>;
+
+export const retryPayoutDtoSchema = z.object({ idempotencyKey: z.string() });
+export type RetryPayoutDto = z.infer<typeof retryPayoutDtoSchema>;
+
+export const vettingQueueItemDtoSchema = z.object({
+    carrier: z.object({ id: z.string(), name: z.string() }),
+    status: z.enum([
+        "NotStarted",
+        "InProgress",
+        "PendingReview",
+        "Approved",
+        "Rejected",
+        "InfoRequested",
+        "Suspended",
+    ]),
+    submittedAt: z.string().nullable(),
+    dueAt: z.string().nullable(),
+    sla: z.enum(["onTime", "nearBreach", "breached", "none"]),
+    openSignals: z.number(),
+    approvalBlock: z.enum(["unsatisfactoryRating", "outOfService"]).nullable(),
+});
+export type VettingQueueItemDto = z.infer<typeof vettingQueueItemDtoSchema>;
+
+export const vettingQueuePageDtoSchema = z.object({
+    items: z.array(vettingQueueItemDtoSchema),
+    nextCursor: z.string().nullable(),
+    total: z.number(),
+    checkedAt: z.string(),
+});
+export type VettingQueuePageDto = z.infer<typeof vettingQueuePageDtoSchema>;
+
+export const monitoringAcknowledgementDtoSchema = z.object({
+    byName: z.string(),
+    at: z.string(),
+    note: z.string(),
+});
+export type MonitoringAcknowledgementDto = z.infer<
+    typeof monitoringAcknowledgementDtoSchema
+>;
+
+export const monitoringEventDtoSchema = z.object({
+    id: z.string(),
+    carrier: z.object({ id: z.string(), name: z.string() }),
+    type: z.enum([
+        "authorityRevoked",
+        "authorityReinstated",
+        "insuranceLapsed",
+        "insuranceExpiring",
+        "insuranceCancelled",
+        "documentRejected",
+        "safetyRatingChanged",
+        "outOfServiceOrder",
+    ]),
+    detail: z.string(),
+    effectiveAt: z.string(),
+    source: z.enum(["registry", "insurer", "documents"]),
+    action: z.enum(["suspended", "reminderSent", "none"]),
+    version: z.number(),
+    acknowledged: monitoringAcknowledgementDtoSchema.nullable(),
+});
+export type MonitoringEventDto = z.infer<typeof monitoringEventDtoSchema>;
+
+export const monitoringPageDtoSchema = z.object({
+    items: z.array(monitoringEventDtoSchema),
+    nextCursor: z.string().nullable(),
+    total: z.number(),
+    registry: z.object({
+        source: z.enum(["ok", "unavailable"]),
+        fetchedAt: z.string(),
+    }),
+});
+export type MonitoringPageDto = z.infer<typeof monitoringPageDtoSchema>;
+
+export const monitoringAcknowledgeInputDtoSchema = z.object({
+    version: z.number(),
+    note: z.string(),
+});
+export type MonitoringAcknowledgeInputDto = z.infer<
+    typeof monitoringAcknowledgeInputDtoSchema
+>;
+
+export const exportJobListDtoSchema = z.object({
+    items: z.array(exportJobDtoSchema),
+});
+export type ExportJobListDto = z.infer<typeof exportJobListDtoSchema>;
+
+export const ticketQueueItemDtoSchema = z.object({
+    reference: z.string(),
+    subject: z.string(),
+    category: z.enum([
+        "account",
+        "loads",
+        "billing",
+        "claims",
+        "technical",
+        "other",
+    ]),
+    urgency: z.enum(["urgent", "high", "normal"]),
+    status: z.enum(["open", "waiting", "resolved", "escalated"]),
+    requester: z.object({
+        name: z.string().nullable(),
+        email: z.string(),
+        organisation: z.string().nullable(),
+        matched: z.boolean(),
+    }),
+    createdAt: z.string(),
+    respondBy: z.string(),
+    firstResponseAt: z.string().nullable(),
+    assignee: z.object({ id: z.string(), name: z.string() }).nullable(),
+    mine: z.boolean(),
+    version: z.number(),
+});
+export type TicketQueueItemDto = z.infer<typeof ticketQueueItemDtoSchema>;
+
+export const ticketQueuePageDtoSchema = z.object({
+    items: z.array(ticketQueueItemDtoSchema),
+    nextCursor: z.string().nullable(),
+    total: z.number(),
+    checkedAt: z.string(),
+});
+export type TicketQueuePageDto = z.infer<typeof ticketQueuePageDtoSchema>;
+
+export const ticketDtoSchema = z.object({
+    reference: z.string(),
+    subject: z.string(),
+    category: z.enum([
+        "account",
+        "loads",
+        "billing",
+        "claims",
+        "technical",
+        "other",
+    ]),
+    urgency: z.enum(["urgent", "high", "normal"]),
+    status: z.enum(["open", "waiting", "resolved", "escalated"]),
+    requester: z.object({
+        name: z.string().nullable(),
+        email: z.string(),
+        organisation: z.string().nullable(),
+        matched: z.boolean(),
+    }),
+    createdAt: z.string(),
+    respondBy: z.string(),
+    firstResponseAt: z.string().nullable(),
+    assignee: z.object({ id: z.string(), name: z.string() }).nullable(),
+    mine: z.boolean(),
+    version: z.number(),
+    description: z.string(),
+    load: z.string().nullable(),
+    threadId: z.string(),
+    writeConsent: z.boolean(),
+    handoff: z
+        .object({
+            team: z.enum(["ops", "compliance", "finance"]),
+            reason: z.string(),
+            by: z.string(),
+            at: z.string(),
+        })
+        .nullable(),
+    canClaim: z.boolean(),
+});
+export type TicketDto = z.infer<typeof ticketDtoSchema>;
+
+export const ticketVersionDtoSchema = z.object({ version: z.number() });
+export type TicketVersionDto = z.infer<typeof ticketVersionDtoSchema>;
+
+export const handOffTicketDtoSchema = z.object({
+    version: z.number(),
+    team: z.enum(["ops", "compliance", "finance"]),
+    reason: z.string(),
+});
+export type HandOffTicketDto = z.infer<typeof handOffTicketDtoSchema>;
+
+export const ticketStatusChangeDtoSchema = z.object({
+    version: z.number(),
+    status: z.enum(["open", "waiting", "resolved"]),
+});
+export type TicketStatusChangeDto = z.infer<typeof ticketStatusChangeDtoSchema>;
+
+export const ticketNoteDtoSchema = z.object({
+    clientId: z.string(),
+    body: z.string(),
+});
+export type TicketNoteDto = z.infer<typeof ticketNoteDtoSchema>;
+
+export const requesterLookupDtoSchema = z.object({ query: z.string() });
+export type RequesterLookupDto = z.infer<typeof requesterLookupDtoSchema>;
+
+export const requesterContextDtoSchema = z.object({
+    matched: z.boolean(),
+    user: z
+        .object({
+            id: z.string(),
+            name: z.string(),
+            email: z.string(),
+            roles: z.array(z.string()),
+        })
+        .nullable(),
+    organisation: z
+        .object({
+            id: z.string(),
+            name: z.string(),
+            side: z.enum(["shipper", "carrier"]),
+            onboarded: z.boolean(),
+        })
+        .nullable(),
+    standing: z.array(standingBlockerDtoSchema),
+    suspended: z.boolean(),
+    loads: z.array(
+        z.object({
+            id: z.string(),
+            status: z.string(),
+            origin: z.string(),
+            destination: z.string(),
+            updatedAt: z.string(),
+        }),
+    ),
+    exceptions: z.array(
+        z.object({
+            id: z.string(),
+            type: z.string(),
+            severity: z.string(),
+            loadId: z.string(),
+        }),
+    ),
+    tickets: z.array(
+        z.object({
+            reference: z.string(),
+            subject: z.string(),
+            status: z.enum(["open", "waiting", "resolved", "escalated"]),
+            updated: z.string(),
+        }),
+    ),
+    members: z.array(
+        z.object({
+            id: z.string(),
+            name: z.string(),
+            roles: z.array(z.string()),
+        }),
+    ),
+    viewAs: z.object({
+        allowed: z.boolean(),
+        reason: z
+            .enum(["unmatched", "notHolder", "resolved", "switchedOff"])
+            .nullable(),
+        writeConsent: z.boolean(),
+    }),
+});
+export type RequesterContextDto = z.infer<typeof requesterContextDtoSchema>;
+
+export const startViewAsDtoSchema = z.object({
+    memberId: z.string(),
+    reason: z.string(),
+});
+export type StartViewAsDto = z.infer<typeof startViewAsDtoSchema>;
+
+export const viewAsSessionDtoSchema = z.object({
+    accessToken: z.string(),
+    ticket: z.string(),
+    mode: z.enum(["read", "write"]),
+    member: z.object({ id: z.string(), name: z.string() }),
+    organisation: z.object({ id: z.string(), name: z.string() }),
+    startedAt: z.string(),
+    expiresAt: z.string(),
+});
+export type ViewAsSessionDto = z.infer<typeof viewAsSessionDtoSchema>;
+
+export const viewAsStateDtoSchema = z.object({
+    ticket: z.string(),
+    mode: z.enum(["read", "write"]),
+    member: z.object({ id: z.string(), name: z.string() }),
+    organisation: z.object({ id: z.string(), name: z.string() }),
+    agent: z.object({ id: z.string(), name: z.string() }),
+    startedAt: z.string(),
+    expiresAt: z.string(),
+});
+export type ViewAsStateDto = z.infer<typeof viewAsStateDtoSchema>;
+
+export const endViewAsDtoSchema = z.object({
+    cause: z.enum(["ended", "expired"]),
+});
+export type EndViewAsDto = z.infer<typeof endViewAsDtoSchema>;
+
+export const viewAsEndDtoSchema = z.object({
+    ticket: z.string(),
+    durationSeconds: z.number(),
+});
+export type ViewAsEndDto = z.infer<typeof viewAsEndDtoSchema>;

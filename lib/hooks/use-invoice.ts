@@ -56,7 +56,7 @@ export const usePaymentMethods = () =>
         ...READ_RETRY,
     });
 
-export const usePayInvoices = (invoiceId: string) => {
+export const usePayInvoices = () => {
     const client = useQueryClient();
     return useMutation({
         mutationFn: async (input: InvoicePaymentRequestDto) => unwrap(await payInvoiceBatch(input)),

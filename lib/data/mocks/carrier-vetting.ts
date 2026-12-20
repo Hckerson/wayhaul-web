@@ -107,13 +107,15 @@ export const MOCK_VETTING_REGISTRY: Record<string, MockRegistryRecord> = Object.
 const ALL_STEPS = ["authority", "company", "documents", "payout", "review"] as const;
 const savedBy = (by: string) => Object.fromEntries(ALL_STEPS.map((step, index) => [step, { by, hoursAgo: 60 - index * 8 }] as const));
 
+const SLA_HOURS: Record<string, number> = { talon: -2, lowland: 3 };
+
 const seedOf = (key: string, carrier: VettingCarrier): MockCarrierSeed => ({
     saved: savedBy(carrier.admin.name),
     usdot: carrier.usdot,
     company: { contacts: [{ name: carrier.admin.name, email: carrier.admin.email, phone: null }], ...carrier.company },
     signed: true,
     payout: { label: "Bank account", last4: carrier.usdot.slice(-4) },
-    compliance: { status: carrier.status, reasons: carrier.reasons ?? [], expectedInHours: key === "talon" ? -2 : 16 },
+    compliance: { status: carrier.status, reasons: carrier.reasons ?? [], expectedInHours: SLA_HOURS[key] ?? 16 },
 });
 
 export const MOCK_VETTING_CARRIER_SEEDS: Record<string, MockCarrierSeed> = {

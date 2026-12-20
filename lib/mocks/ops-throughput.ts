@@ -4,6 +4,7 @@ import type { MetricDto } from "@/lib/contract/schemas";
 import { MOCK_AGENT_ACTIVITY, MOCK_OPS_DASHBOARD } from "@/lib/data/mocks/ops-dashboard";
 import { CURRENCY } from "@/lib/loads/constants";
 import { exceptionStore } from "@/lib/mocks/exception-store";
+import { FINANCE_METRICS } from "@/lib/mocks/finance-metrics";
 import { withCaller } from "@/lib/mocks/freight-access";
 import { fail, ok } from "@/lib/mocks/http";
 import { shipperMetrics } from "@/lib/mocks/metrics";
@@ -64,4 +65,8 @@ const agentMetrics = withCaller(({ path }, _params, caller) => {
     return ok(HTTP_STATUS.ok, { scope: "agent", period, from: new Date(now - span).toISOString(), to: new Date(now).toISOString(), currency: CURRENCY, metrics, checkedAt: new Date(now).toISOString() });
 });
 
-export const metricsByScope: MockHandler = (request, params) => (queryOf(request.path).scope === "agent" ? agentMetrics(request, params) : shipperMetrics(request, params));
+export const metricsByScope: MockHandler = (request, params) => {
+    const scope = queryOf(request.path).scope;
+    const handler = scope === "agent" ? agentMetrics : (FINANCE_METRICS[scope ?? ""] ?? shipperMetrics);
+    return handler(request, params);
+};

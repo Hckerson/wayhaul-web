@@ -15,9 +15,10 @@ import { fillTemplate } from "@/lib/utils/fill-template";
 interface Props {
     initial: InvoiceDto;
     trail: readonly Crumb[];
+    canPay: boolean;
 }
 
-export default function InvoiceDetail({ initial, trail }: Props) {
+export default function InvoiceDetail({ initial, trail, canPay }: Props) {
     const { data: invoice } = useInvoice(initial.id, initial);
 
     return (
@@ -32,9 +33,11 @@ export default function InvoiceDetail({ initial, trail }: Props) {
                     <InvoiceLines invoice={invoice} />
                     <InvoiceEvidence loadId={invoice.loadId} />
                 </div>
-                <div className="lg:sticky lg:top-[calc(var(--sticky-top)+1rem)]">
-                    <InvoicePayment invoice={invoice} />
-                </div>
+                {canPay ? (
+                    <div className="lg:sticky lg:top-[calc(var(--sticky-top)+1rem)]">
+                        <InvoicePayment invoice={invoice} />
+                    </div>
+                ) : null}
             </div>
         </div>
     );

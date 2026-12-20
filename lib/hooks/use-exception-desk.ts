@@ -30,21 +30,19 @@ export const useExceptionDesk = (initial: { filters: ExceptionFilters; exception
     const [selected, setSelected] = useState(initial.exception);
     const [key, setKey] = useState(() => nanoid());
     const queue = useExceptions(exceptionQuery(filters));
-    const detail = useException(selected);
-    const actions = useExceptionActions(selected ?? "");
-    const current = detail.data ?? null;
     const items = queue.data ?? [];
-    const upcoming = nextException(items, selected);
-    const back = `${pathname}${exceptionSearch(filters, selected)}`;
-    const missing = detail.isError && failureFrom(detail.error)?.errorClass === "not-found";
     const first = items[0]?.id ?? null;
+    const active = selected ?? first;
+    const detail = useException(active);
+    const actions = useExceptionActions(active ?? "");
+    const current = detail.data ?? null;
+    const upcoming = nextException(items, active);
+    const back = `${pathname}${exceptionSearch(filters, active)}`;
+    const missing = detail.isError && failureFrom(detail.error)?.errorClass === "not-found";
 
     useEffect(() => {
         window.history.replaceState(null, "", back);
     }, [back]);
-    useEffect(() => {
-        if (selected === null && first !== null) setSelected(first);
-    }, [selected, first]);
     useEffect(() => {
         if (current && upcoming) prefetch(upcoming.id);
     }, [current, upcoming, prefetch]);
@@ -111,7 +109,7 @@ export const useExceptionDesk = (initial: { filters: ExceptionFilters; exception
         actions,
         current,
         filters,
-        selected,
+        selected: active,
         missing,
         back,
         select,

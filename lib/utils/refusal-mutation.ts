@@ -10,7 +10,7 @@ const REFUSALS: readonly number[] = [HTTP_STATUS.forbidden, HTTP_STATUS.notFound
 
 const refusalSchema = z.object({ message: z.string().optional(), reason: z.string().optional() });
 
-export const settingsMutation = async <T>(path: string, body: unknown, envelope: z.ZodType<{ data: T }>, method: MutationMethod | "PUT" = "POST"): Promise<ActionResult<T>> => {
+export const refusalMutation = async <T>(path: string, body: unknown, envelope: z.ZodType<{ data: T }>, method: MutationMethod | "PUT" = "POST"): Promise<ActionResult<T>> => {
     const upstream = await backendFetch(path, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
     const reply = await readJson(upstream);
     if (!upstream.ok) {

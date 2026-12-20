@@ -25,4 +25,6 @@ export const PREFERENCE_EVENT_LABELS = {
     complianceChanged: "Compliance status changed",
     exportReady: "Export ready",
     securityChanged: "Sign-in security changed",
+    podRejected: "Proof of delivery rejected",
+    auditExported: "Audit log exported",
 } satisfies Record<NotificationEvent, string>;

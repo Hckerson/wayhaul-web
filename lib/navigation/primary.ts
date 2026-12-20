@@ -13,8 +13,12 @@ import {
     Home,
     Location,
     Notification,
+    RecentlyViewed,
     Partnership,
+    Finance,
+    Headset,
     Receipt,
+    Security,
     TaskApproved,
     Upload,
     UserMultiple,
@@ -26,6 +30,10 @@ import { appRoutes } from "@/lib/app-routes";
 import { CAPABILITY_ROLES } from "@/lib/auth/capabilities";
 import { ROLE_GROUPS } from "@/lib/auth/roles";
 import { CLAIM_ACT_ROLES } from "@/lib/claims/constants";
+import { AUDIT } from "@/lib/compliance/constants";
+import { AUDIT_COPY } from "@/lib/data/audit/copy";
+import { COMPLIANCE_ROLES } from "@/lib/compliance/constants";
+import { COMPLIANCE_DASHBOARD_COPY } from "@/lib/data/compliance/dashboard-copy";
 import { APPROVALS_COPY } from "@/lib/data/approvals/copy";
 import { INVOICES_COPY } from "@/lib/data/billing/invoices-copy";
 import { CARRIER_COPY } from "@/lib/data/carrier/dashboard-copy";
@@ -52,6 +60,10 @@ import { SETTLEMENTS_COPY } from "@/lib/data/settlements/copy";
 import { PREFERRED_COPY } from "@/lib/data/tenders/copy";
 import { VAULT_ROLES } from "@/lib/documents/constants";
 import { ROLE_KEYS } from "@/lib/enums/role-key";
+import { FINANCE_COPY } from "@/lib/data/finance/copy";
+import { FINANCE_ROLES } from "@/lib/finance/constants";
+import { SUPPORT_CONSOLE_COPY } from "@/lib/data/support/console-copy";
+import { SUPPORT_ROLES } from "@/lib/support/constants";
 import { OPS_DASHBOARD_ROLES } from "@/lib/ops/constants";
 import type { NavEntry, NavSide, RoleKey } from "@/lib/types";
 
@@ -62,7 +74,7 @@ export const NAV_SIDE_PREFIXES: Record<NavSide, readonly string[]> = {
     shipper: [appRoutes.shipperHome()],
     carrier: [appRoutes.carrierHome()],
     driver: [appRoutes.driverHome()],
-    internal: [appRoutes.operations(), appRoutes.compliance()],
+    internal: [appRoutes.operations(), appRoutes.compliance(), appRoutes.finance(), appRoutes.supportConsole()],
 };
 
 export const NAV_SIDE_ROLES: Record<NavSide, readonly RoleKey[]> = {
@@ -98,6 +110,10 @@ export const NAV_WORK: Record<NavSide, readonly NavEntry[]> = {
         { id: "operations", label: OPS_DASHBOARD_COPY.title, href: appRoutes.operations(), icon: Dashboard, roles: OPS_DASHBOARD_ROLES, exact: true, owns: [LOAD_RECORDS] },
         { id: "exceptions", label: EXCEPTION_COPY.title, href: appRoutes.exceptions(), icon: WarningAlt, roles: ["internal.ops"] },
         { id: "quotes", label: QUOTE_DESK_COPY.title, href: appRoutes.quoteDesk(), icon: Currency, roles: CAPABILITY_ROLES.priceQuotes },
+        { id: "compliance", label: COMPLIANCE_DASHBOARD_COPY.title, href: appRoutes.compliance(), icon: Security, roles: COMPLIANCE_ROLES },
+        { id: "finance", label: FINANCE_COPY.title, href: appRoutes.finance(), icon: Finance, roles: FINANCE_ROLES, exact: true },
+        { id: "finance-invoices", label: INVOICES_COPY.title, href: appRoutes.invoices(), icon: Receipt, roles: FINANCE_ROLES },
+        { id: "support-console", label: SUPPORT_CONSOLE_COPY.title, href: appRoutes.supportConsole(), icon: Headset, roles: SUPPORT_ROLES },
     ],
 };
 
@@ -106,6 +122,7 @@ export const NAV_SHARED: readonly NavEntry[] = [
     { id: "notifications", label: NOTIFICATIONS_PAGE_COPY.title, href: appRoutes.notifications(), icon: Notification, roles: ROLE_KEYS },
     { id: "documents", label: DOCUMENTS_COPY.title, href: appRoutes.documents(), icon: Document, roles: VAULT_ROLES },
     { id: "claims", label: CLAIMS_COPY.title, href: appRoutes.claims(), icon: WarningSquare, roles: CLAIM_ACT_ROLES },
+    { id: "audit", label: AUDIT_COPY.title, href: appRoutes.auditLog(), icon: RecentlyViewed, roles: [...AUDIT.orgReaders, ...AUDIT.orgStaffReaders] },
 ];
 
 export const NAV_SIDE_ORDER: readonly NavSide[] = ["shipper", "carrier", "driver", "internal"];

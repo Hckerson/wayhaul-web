@@ -54,3 +54,5 @@ export const reasonWord = (reason: string) => {
     const known = Object.entries(DECISION_COPY.reasons).find(([key]) => key === code);
     return known ? `${known[1]}: ${rest.join(": ")}` : reason;
 };
+
+export const actionLabel = (action: string) => Object.entries(HISTORY_COPY.actions).find(([key]) => key === action)?.[1] ?? action;

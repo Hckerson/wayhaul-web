@@ -34,6 +34,8 @@ export const NOTIFICATION_COPY = {
         tenderOffered: "{reference} was tendered to you. Accept it before the offer passes on.",
         invoiceIssued: "An invoice was issued for {reference}.",
         securityChanged: "Your sign-in security changed. If this wasn't you, contact support.",
+        podRejected: "Finance rejected the proof of delivery on {reference}. Upload a new one.",
+        auditExported: "A colleague exported your organisation's audit log.",
     } satisfies Record<NotificationDto["event"], string>,
     noLoad: "a load",
     noTicket: "your support ticket",

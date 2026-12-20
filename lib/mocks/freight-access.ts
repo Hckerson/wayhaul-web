@@ -9,13 +9,15 @@ import { freightStore } from "@/lib/mocks/freight-store";
 import { fail } from "@/lib/mocks/http";
 import { MOCK_TOKEN_ALGORITHM, MOCK_TOKEN_SECRET } from "@/lib/mocks/session-token";
 import { mockStore } from "@/lib/mocks/store";
-import type { AccountSide, MockHandler, MockLoad, MockParams, MockRequest, MockResponse, MockUser } from "@/lib/types";
+import type { AccountSide, MockHandler, MockLoad, MockParams, MockRequest, MockResponse, MockUser, MockViewAsClaims } from "@/lib/types";
+import { viewAsClaimsOf } from "@/lib/mocks/view-as-claims";
 
 export interface MockCaller {
     user: MockUser;
     organisation: string | null;
     side: AccountSide | null;
     staff: boolean;
+    viewAs?: MockViewAsClaims | null;
 }
 
 type CallerHandler = (request: MockRequest, params: MockParams, caller: MockCaller) => MockResponse | Promise<MockResponse>;
@@ -27,7 +29,7 @@ export const FREIGHT_MESSAGES = {
     reasonRequired: "A reason is required for this action",
 } as const;
 
-const callerOf = async ({ token }: MockRequest): Promise<MockCaller | null> => {
+export const callerOf = async ({ token }: MockRequest): Promise<MockCaller | null> => {
     if (!token) return null;
     const verified = await jwtVerify(token, MOCK_TOKEN_SECRET, { algorithms: [MOCK_TOKEN_ALGORITHM] }).catch(() => null);
     const store = mockStore();
@@ -40,6 +42,7 @@ const callerOf = async ({ token }: MockRequest): Promise<MockCaller | null> => {
         organisation,
         side: organisation ? MOCK_ORGANISATIONS[organisation].side : null,
         staff: hasAnyRole(user.roles, ROLE_GROUPS.internal),
+        viewAs: viewAsClaimsOf(verified?.payload),
     };
 };
 

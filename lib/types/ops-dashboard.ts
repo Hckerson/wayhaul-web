@@ -9,10 +9,10 @@ export type MetricScope = MetricSetDto["scope"];
 
 export type RiskBand = CoverageRiskItemDto["band"];
 
-export interface CoverageRiskQuery {
+export type CoverageRiskQuery = {
     cursor?: string;
     limit?: number;
-}
+};
 
 export interface MockAgentActivity {
     claimedMinutesAgo: number;

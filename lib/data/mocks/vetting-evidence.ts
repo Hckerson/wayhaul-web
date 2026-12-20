@@ -100,6 +100,7 @@ export const MOCK_VETTING_TEXT = {
     blocked: "Approval is refused while the safety rating is Unsatisfactory or an out-of-service order is active",
     conditional: "Accepting a Conditional rating needs a recorded reason",
     exceptionRule: "Carrier suspended by compliance: {reason}",
+    blockedReason: "The carrier is not eligible to book",
     exceptionEvidence: "{carrier} can't haul this load until reinstated",
     decisions: { approve: "Approve", requestInfo: "Request information", reject: "Reject", suspend: "Suspend", reinstate: "Reinstate", defer: "Defer" },
 } as const;

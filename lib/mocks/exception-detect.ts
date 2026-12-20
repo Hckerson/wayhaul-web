@@ -7,6 +7,7 @@ import { TRACKED_STATUSES, TRACKING } from "@/lib/loads/constants";
 import { minutesSince } from "@/lib/loads/tracking";
 import { stopMoment } from "@/lib/loads/view";
 import { amendments, proposerOf, statusOf as amendmentStatus } from "@/lib/mocks/amendment-store";
+import { complianceDetections } from "@/lib/mocks/compliance-affected";
 import { etaOf, latestPosition } from "@/lib/mocks/fleet";
 import { freightStore } from "@/lib/mocks/freight-store";
 import { deadlineOf, quoteRequests } from "@/lib/mocks/quote-request-store";
@@ -130,5 +131,6 @@ export const detect = (now: number): MockDetection[] => {
         ...loads.flatMap((load) => [...trackingGap(load, now), ...lateEta(load, now), ...unassigned(load, now), ...uncovered(load, now)]),
         ...lapsedAmendments(now),
         ...overdueQuotes(now),
+        ...complianceDetections(now),
     ];
 };

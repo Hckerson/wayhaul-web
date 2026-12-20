@@ -1,4 +1,5 @@
 import type { CarrierCompanyDto } from "@/lib/contract/schemas";
+import { MOCK_MONITORED_DOCUMENTS, MOCK_MONITORED_SEEDS, MOCK_MONITORING_OUTAGE_USER } from "@/lib/data/mocks/monitoring";
 import { MOCK_VETTING_CARRIER_SEEDS, MOCK_VETTING_COMPANY_DOCUMENTS, MOCK_VETTING_MEMBERSHIPS, MOCK_VETTING_ORGANISATIONS, MOCK_VETTING_USERS } from "@/lib/data/mocks/carrier-vetting";
 import type { MockCarrierSeed, MockCompanyDocumentSeed, MockOrganisation, MockUser } from "@/lib/types";
 
@@ -22,6 +23,7 @@ export const MOCK_CARRIER_ONBOARDING_USERS: readonly MockUser[] = [
     carrierAdmin("usr_kestrel", "Ingrid Solberg", "conflict@kestrelcarriers.example"),
     carrierAdmin("usr_kestrel2", "Marco Bianchi", "marco@kestrelcarriers.example"),
     ...MOCK_VETTING_USERS,
+    MOCK_MONITORING_OUTAGE_USER,
 ];
 
 export const MOCK_CARRIER_ONBOARDING_ORGANISATIONS: Record<string, MockOrganisation> = {
@@ -57,6 +59,7 @@ const saved = (by: string, ...steps: (keyof MockCarrierSeed["saved"])[]) => Obje
 
 export const MOCK_CARRIER_SEEDS: Record<string, MockCarrierSeed> = {
     ...MOCK_VETTING_CARRIER_SEEDS,
+    ...MOCK_MONITORED_SEEDS,
     pinecrest: { saved: {} },
     cedar: { saved: saved("Amara Osei", "authority", "company"), usdot: "3157204", company: fleetCompany },
     ironwood: {
@@ -95,6 +98,7 @@ export const MOCK_CARRIER_SEEDS: Record<string, MockCarrierSeed> = {
 
 export const MOCK_ONBOARDING_COMPANY_DOCUMENTS: Record<string, readonly MockCompanyDocumentSeed[]> = {
     ...MOCK_VETTING_COMPANY_DOCUMENTS,
+    ...MOCK_MONITORED_DOCUMENTS,
     cedar: [{ type: "insuranceCertificate", fileName: "cedar-ridge-coi-2026.pdf", by: "Amara Osei", ageDays: 1, expiresInDays: 330, liabilityCents: 100_000_000, cargoCents: 10_000_000, review: "accepted" }],
     ironwood: [
         {

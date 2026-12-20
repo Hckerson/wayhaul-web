@@ -18,6 +18,7 @@ import { useNow } from "@/lib/hooks/use-now";
 import { EXCEPTION_QUEUE, EXCEPTION_SHORTCUTS } from "@/lib/ops/constants";
 import { exceptionsFiltered, NO_EXCEPTION_FILTERS } from "@/lib/ops/exceptions";
 import { ageOf, shortTime } from "@/lib/tracking/view";
+import { TEXT_ENTRY } from "@/lib/ui/constants";
 import type { ExceptionFilters as Filters } from "@/lib/types";
 import { fillTemplate } from "@/lib/utils/fill-template";
 import { pluralize } from "@/lib/utils/plural";
@@ -35,7 +36,6 @@ interface Props {
 }
 
 const { queue: copy, shortcuts } = EXCEPTION_COPY;
-const TEXT_ENTRY = "input, textarea, select, [contenteditable='true']";
 
 export default function ExceptionQueue({ queue, filters, onFilters, selected, onSelect, onClaim, onResolve, onClaimNext, claimingNext }: Props) {
     const announce = useAnnounce();

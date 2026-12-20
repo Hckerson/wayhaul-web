@@ -1,11 +1,11 @@
 "use server";
 import { routes } from "@/lib/contract/routes";
-import type { VettingDecisionInputDto, VettingSignalReviewInputDto } from "@/lib/contract/schemas";
+import type { MonitoringAcknowledgeInputDto, VettingDecisionInputDto, VettingSignalReviewInputDto } from "@/lib/contract/schemas";
 import { invalidInput } from "@/lib/utils/action-result";
 import { COMPLIANCE_ROLES } from "@/lib/compliance/constants";
 import { backendMutation, pathSegment } from "@/lib/utils/backend-mutation";
 import { withSessionAction } from "@/lib/utils/with-action";
-import { carrierIdSchema, carrierVettingEnvelopeSchema, signalReviewSchema, vettingDecisionSchema } from "@/lib/validations/compliance";
+import { carrierIdSchema, carrierVettingEnvelopeSchema, monitoringAcknowledgeSchema, monitoringEventEnvelopeSchema, signalReviewSchema, vettingDecisionSchema } from "@/lib/validations/compliance";
 
 const vetting = carrierVettingEnvelopeSchema;
 
@@ -24,4 +24,9 @@ export const decideCarrierVetting = withSessionAction(async (_context, carrierId
     const id = carrierIdSchema.safeParse(carrierId);
     const parsed = vettingDecisionSchema.safeParse(input);
     return id.success && parsed.success ? backendMutation(routes.complianceDecide(pathSegment(id.data)), parsed.data, vetting) : invalidInput();
+}, COMPLIANCE_ROLES);
+
+export const acknowledgeMonitoringEvent = withSessionAction(async (_context, eventId: string, input: MonitoringAcknowledgeInputDto) => {
+    const parsed = monitoringAcknowledgeSchema.safeParse(input);
+    return eventId && parsed.success ? backendMutation(routes.complianceAcknowledgeMonitoring(pathSegment(eventId)), parsed.data, monitoringEventEnvelopeSchema) : invalidInput();
 }, COMPLIANCE_ROLES);

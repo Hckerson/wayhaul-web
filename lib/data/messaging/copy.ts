@@ -25,6 +25,7 @@ export const MESSAGING_COPY = {
         back: "All conversations",
     },
     conversation: {
+        internal: "Internal note, not visible to the requester",
         visibleTo: "Visible to {parties}",
         earlier: "Load earlier messages",
         loadingEarlier: "Loading…",
